@@ -5,12 +5,12 @@ import os, pickle, time as _time
 P_SEAT = dict(perrin=((.4, -1.72), 0), clemence=((-3.15, -.3), 76), mother=((-3.15, -.12), 84), father=((-3.5, -.5), 92), emile=((-2.95, -.62), 96), cat=((-3.15, -.3), 90))
 
 class P_Frame:
-    """Местные оси: точка o и поворот (градусы) в системе модели."""
-    def __init__(s, o=(0, 0, 0), rx=0, ry=0, rz=0):
-        s.o, s.R = np.array(o, float), np.array(rot(rx, ry, rz).to_3x3())
-    def P(s, v): return np.asarray(v, float) @ s.R.T + s.o
+    """Местные оси: точка o, поворот (градусы) и масштаб k в системе модели."""
+    def __init__(s, o=(0, 0, 0), rx=0, ry=0, rz=0, k=1.0):
+        s.k, s.o, s.R = k, np.array(o, float), np.array(rot(rx, ry, rz).to_3x3())
+    def P(s, v): return np.asarray(v, float) @ s.R.T * s.k + s.o
     def D(s, v): return np.asarray(v, float) @ s.R.T
-    def I(s, v): return (np.asarray(v, float) - s.o) @ s.R
+    def I(s, v): return (np.asarray(v, float) - s.o) @ s.R / s.k
 P_ID = P_Frame()
 
 class P_Man:
@@ -64,7 +64,7 @@ class P_Man:
             L = fr.I(P); hi = c.lo + (c.n - 1) * c.h
             Q = np.clip(L, c.lo, hi); out = np.linalg.norm(L - Q, axis=1)
             near = out < .3
-            if near.any(): d[near] = np.minimum(d[near], c.at(Q[near]) + out[near])
+            if near.any(): d[near] = np.minimum(d[near], (c.at(Q[near]) + out[near]) * fr.k)
         return d
     def shade(s, P, N):
         """Общее затенение щелей и мягкие тени к боковому окну и к крыше."""

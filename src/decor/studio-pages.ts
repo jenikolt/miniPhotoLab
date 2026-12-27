@@ -63,7 +63,7 @@ export const PAGES: Record<string, Page> = {
       g.fillStyle = '#23365e';
       g.fillRect(-4, -4, w + 8, h + 8);
       border(g, w, h, '#f1ead9', 8, 3);
-      text(g, 'NE BOUGEONS PLUS !', w / 2, h * 0.52, serif(h * 0.25, 700), '#f1ead9');
+      text(g, 'NE BOUGEONS PLUS !', w / 2, h * 0.52, serif(h * 0.2, 700), '#f1ead9');
     },
   },
   prices: {

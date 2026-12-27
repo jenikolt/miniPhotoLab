@@ -133,7 +133,7 @@ const LIGHT = /* glsl */ `
     float NV = clamp( dot( N, V ), 1e-3, 1.0 ), al = max( material.roughness * material.roughness, 0.004 ), roof = aENV.x, side = aENV.y, ruby = aENV.z;
     vec3 E = vec3( 0.0 ), S = vec3( 0.0 ), zone = artZone( aP + aG * 0.01 );
     /* общий рассеянный свет: в ателье зависит от штор, в тёмной комнате почти нет */
-    float amb = zone.x * ( 0.08 + 0.64 * roof + 0.13 * side ) + zone.y * mix( 0.42, 0.036, ruby ) + zone.z;
+    float amb = zone.x * ( 0.10 + 0.62 * roof + 0.13 * side ) + zone.y * mix( 0.42, 0.036, ruby ) + zone.z;
     vec3 tone = mix( vec3( 1.0 ), mix( vec3( 1.0, 0.955, 0.885 ), vec3( 1.0, 0.17, 0.055 ), ruby ), zone.y );
     irradiance *= aETINT.rgb * amb * tone; radiance *= aETINT.rgb * amb * tone;
     { float c = mix( 0.80, 1.0, smoothstep( 0.0, 0.35, aP.y + abs( N.y ) * 0.4 ) ) * mix( 0.82, 1.0, smoothstep( 0.0, 0.6, aP.z + 2.2 + max( N.z, 0.0 ) * 0.7 ) ); if ( aP.y < -0.02 ) c = 1.0; irradiance *= c; }
@@ -147,7 +147,7 @@ const LIGHT = /* glsl */ `
         float k = i == 0 ? side : roof; if ( k < 0.004 ) continue;
         vec3 c = i == 0 ? vec3( clamp( aP.x + 0.28, __X0__, __X1__ ), __YS__, __ZS__ ) : vec3( clamp( aP.x + 1.05, __X0__, __X1__ ), __YR__, __ZR__ );
         vec3 m = i == 0 ? vec3( 0.0, 0.0, 1.0 ) : vec3( 0.0, -0.832, 0.555 ), l = c - aP; float d2 = dot( l, l ), d = sqrt( d2 ); l /= d;
-        float e = k * aSKY.w * max( -dot( l, m ) * 0.9 + 0.1, 0.0 ) / ( 1.3 + d2 ) * ( i == 0 ? aFCOL.w : 1.9 ), sh = 1.0;
+        float e = k * aSKY.w * max( -dot( l, m ) * 0.9 + 0.1, 0.0 ) / ( 1.3 + d2 ) * ( i == 0 ? aFCOL.w : 1.55 ), sh = 1.0;
         #if NUM_DIR_LIGHT_SHADOWS > 2
           if ( i == 0 ) sh = artSoft( directionalShadowMap[ 1 ], vDirectionalShadowCoord[ 1 ], mix( 0.016, 0.085, far ) * uArt[ __SHAD__ ].x, uArt[ __SHAD__ ].z );
           else sh = artSoft( directionalShadowMap[ 2 ], vDirectionalShadowCoord[ 2 ], mix( 0.020, 0.095, far ) * uArt[ __SHAD__ ].y, uArt[ __SHAD__ ].w );

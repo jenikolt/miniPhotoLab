@@ -17,7 +17,6 @@ export async function print(k: Kit, job: Job): Promise<Result> {
   await k.room('balcony', async () => {
     k.loops('balcony');
     env.sun = env.sunTo = 1;
-    await k.dev.frame.place('desk');
     k.hide('mount');
     photo.wet.plate = photo.wet.sheet = 0;
     photo.sheet.bend?.(0);

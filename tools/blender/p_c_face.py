@@ -1,7 +1,7 @@
 # p_c_face.py — голова. Местные оси: y = 0 — линия глаз, x = 0 — середина, z = 0 — плоскость ушей, лицо к +Z; метры (высота головы около .23).
 # Веко — скорлупа на оси глаза под кожей: край выреза над ним даёт складку. Рот, щёки, брови двигает игра весами вокруг узлов mL, ckL, browL, jaw.
 P_FACE = dict(
-    wide=1.0, jaw=1.0, chin=1.0, chin_y=0.0, cheek=1.0, age=0.0, male=0.0, child=0.0, full=0.0,
+    tris=11000,     wide=1.0, jaw=1.0, chin=1.0, chin_y=0.0, cheek=1.0, age=0.0, male=0.0, child=0.0, full=0.0,
     ex=.0322, eye=.0176, open=1.0, lid=22.0, iris=(.30, .27, .16), iris_r=.0072, tilt=1.0, crease=1.0,
     nose_w=1.0, nose_l=0.0, nose_z=0.0, bridge=0.0, tip=1.0,
     mouth_w=1.0, lip=1.0, mouth_y=0.0, corner=0.0,
@@ -26,7 +26,7 @@ def p_head(man, fr, **o):
         c.ell((s * .041 * W, -.024, .0565), (.0215, .0165 * (1 + .1 * CH), .0185 * g.cheek), .03)
         if g.full: c.ell((s * .036 * W, -.05, .058), (.022, .023, .02 + g.full * .01), .022)
         c.ell((s * .0455 * W, .0165, .062), (.021, .012, .016), .02)
-        c.ell((s * .0535 * W, .014, .040), (.0155, .034, .030), .022)               # висок
+        c.ell((s * .0495 * W, .014, .040), (.0155, .034, .030), .022)               # висок
     c.ell((0, cy, .0775 + .003 * g.male), (.0155 * g.chin, .0125, .0125), .016)
     c.ell((0, my - .002, .0745), (.0285, .024, .019), .018)                     # валик вокруг рта
     # надбровье, глазницы
@@ -54,7 +54,6 @@ def p_head(man, fr, **o):
     P = [(s, ly(s) - .0004 * math.cos(s / w * 5), lz + .003 - .0125 * abs(s / w) ** 1.7) for s in np.linspace(-w * 1.03, w * 1.03, 13)]
     c.chain(P, [.0009] + [.0015] * 11 + [.0009], .0014, 2, op='-')
     c.chain([np.array(p) - (0, 0, .003) for p in P], .0010, .001, 1, op='-')
-    for s in (-1, 1): c.ell((s * w * 1.08, ly(w) - .0004, lz - .0095), (.0020, .0024, .0028), .004, op='-')
     # возраст: носогубные складки, мешки, щёки ниже
     if A:
         for s in (-1, 1):
@@ -128,12 +127,12 @@ def p_head(man, fr, **o):
     def lips(V):
         t = np.clip((np.abs(V[:, 1] - my - .0004)) / .003, 0, 1)
         return (.55 + .45 * t) * g.lips_tone * (1 - .18 * np.exp(-((np.abs(V[:, 0]) - w) / .004) ** 2))
-    man.mesh('m_head', c, g.skin, 15000, [(lipm, g.lips), (brow, g.brow_mat)] if bw else [(lipm, g.lips)],
+    man.mesh('m_head', c, g.skin, g.tris, [(lipm, g.lips), (brow, g.brow_mat)] if bw else [(lipm, g.lips)],
         {g.skin: skin, g.lips: lips, g.brow_mat: lambda V: np.full(len(V), g.brow_tone)}, fr, 0, keep, 1)
     # ----- глаза и веки -----
     S = 26
     for s, n in ((1, 'L'), (-1, 'R')):
-        E = np.array((s * g.ex, 0, Z)); F = P_Frame(fr.P(E)); F.R = fr.R.copy()
+        E = np.array((s * g.ex, 0, Z)); F = P_Frame(fr.P(E)); F.R = fr.R.copy(); F.k = fr.k
         man.node('eye' + n, (0, 0, 0), F, 'head'); man.node('lid' + n, (0, 0, 0), F, 'head')
         ir = math.asin(g.iris_r / .0162); q = np.array(g.iris)
         ang = [0, ir * .40, ir * .44, ir * .62, ir * .84, ir * .96, ir * 1.05, ir * 1.35, 1.05, 1.5, 2.1]

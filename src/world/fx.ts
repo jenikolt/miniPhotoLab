@@ -63,6 +63,8 @@ export function createFx(ctx: Ctx, chimneys: { at: V3; s: number }[]) {
     STEAM = [0.95, 0.97, 1.0],
     WARM = [1.0, 0.95, 0.84];
   near.mesh.userData.dynamic = out.mesh.userData.dynamic = true;
+  // объектив аппарата не видит слой 1: пылинки оставляли бы чёрточки на снимке
+  near.mesh.layers.set(1);
   out.mesh.layers.set(1);
   let next = 0,
     alive = 0;

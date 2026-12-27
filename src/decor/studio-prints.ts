@@ -78,7 +78,7 @@ export class Prints {
       q.textAlign = 'center';
       q.textBaseline = 'middle';
       q.font = serif(21, 700);
-      q.fillText('V VE PERRIN', a / 2, b / 2 + 1);
+      q.fillText('Vve PERRIN', a / 2, b / 2 + 1);
     });
     k.put(k.leaf(B * 0.7, B * 0.14, c), { at: [0, foot * 0.48, 0.0018] }, g);
     return g;

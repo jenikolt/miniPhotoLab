@@ -8,7 +8,7 @@ import { createEnv } from './env';
 /** Настройка света; на съёмке правится через scene.userData.light. dir — откуда светит. */
 export const LOOK = {
   sun: 0xffd9a0, sunK: 5.6, dir: [0.34, 0.8, 0.82] as [number, number, number],
-  sky: 0xdfeaf6, skyK: 14, sideK: 1.75, hemi: 1.05, ground: 0x9c8a74,
+  sky: 0xdfeaf6, skyK: 14, sideK: 2.15, hemi: 1.05, ground: 0x9c8a74,
   fill: 0xfff3e2, fillK: 1.0, env: 0.55, tint: 0xffffff,
   ruby: 0xff200e, rubyK: 0.62, yellow: 0xfff0d9, yellowK: 3.2,
   /** Сила света в середине ванночки на крупном плане. */ pool: 1.9,

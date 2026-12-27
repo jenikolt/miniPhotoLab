@@ -3,7 +3,7 @@
 import type { Live } from '../schema';
 type Of<S extends Live['step']> = Extract<Live, { step: S }>;
 /** Общие границы: ими же пользуется тест новичка. */
-export const READY = { face: 0.92, dev: 0.7, devMax: 1.75, print: 0.9, printMax: 1.3, tone: 0.4, toneMax: 1.2, focus: 0.1, still: 0.35, calm: 0.14 };
+export const READY = { face: 0.92, dev: 0.7, devMax: 1.75, print: 0.9, printMax: 1.3, tone: 0.4, toneMax: 1.2, focus: 0.07, still: 0.35, calm: 0.14 };
 function light(s: Of<'light'>) {
   if (s.sec > 9) return 'Темно. Потяните шторы, впустите свет';
   if (s.side < 0.25 && s.roof > 0.5) return 'Лицо плоское. Приоткройте боковую штору';

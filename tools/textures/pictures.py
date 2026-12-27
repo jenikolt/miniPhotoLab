@@ -43,11 +43,6 @@ def paris():
     save(Image.fromarray((a * 255).astype('uint8')), 'paris', 80)
 
 
-def portraits():
-    """Шесть карточек атласом 3 × 2: клетка 0 слева вверху."""
-    save(src('portraits').resize((1023, 682), Image.LANCZOS), 'portraits', 80)
-
-
 def painting(): save(src('painting').resize((576, 384), Image.LANCZOS), 'painting', 80)
 
 
@@ -59,6 +54,6 @@ def poster():
     save(im, 'poster', 82)
 
 
-for f in (backdrop, paris, portraits, painting, poster):
+for f in (backdrop, paris, painting, poster):
     if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:
         f()

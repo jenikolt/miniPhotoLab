@@ -42,7 +42,7 @@ void main() {
 }`;
 /** Пластина и отпечаток. MODE 0 — пластина на свету (альфа — плотность), 1 — на просвет, 2 — отпечаток, 3 — старая пластина через полвека, на просвет. */
 export const LOOK = /* glsl */ `
-varying vec2 vUv; uniform sampler2D tLat; uniform vec2 uRange; uniform float uHas, uDev, uUneven, uFix, uSun, uHard, uTone, uPfix; uniform int uMode;
+varying vec2 vUv; uniform sampler2D tLat; uniform vec2 uRange; uniform float uHas, uDev, uUneven, uFix, uSun, uHard, uTone, uPfix, uPunch; uniform int uMode;
 ${NOISE}
 float fogOf( float t ) { return 0.05 * min( 1.0, t ) + 0.05 * t * t; }
 float density( float L, float t ) {
@@ -92,5 +92,7 @@ void main() {
   vec3 k = mix( vec3( 0.66, 1.16, 1.14 ), tint( max( g, 0.0 ), P ), clamp( max( uPfix, uTone * 2.0 ), 0.0, 1.0 ) );
   vec3 paper = mix( vec3( 0.93, 0.885, 0.86 ), vec3( 0.93, 0.895, 0.80 ), uPfix ); paper *= 0.985 + 0.03 * vnoise( uv * vec2( 260.0, 360.0 ) );
   vec3 c = paper * pow( vec3( 10.0 ), -P * k ); c += vec3( 0.030, 0.015, 0.010 ) * smoothstep( 1.7, 2.6, P ) * ( 1.0 - uPfix );
+  /* в сцене блик света съедает чёрное: лист показываем контрастнее, чем он есть. Сырой отпечаток смотрят на солнце */
+  c = pow( c, vec3( 1.0 + uPunch * mix( 0.95, 0.4, max( uPfix, min( uTone * 2.0, 1.0 ) ) ) ) );
   gl_FragColor = vec4( pow( c, vec3( 1.0 / 2.2 ) ), 1.0 );
 }`;

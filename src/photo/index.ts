@@ -70,7 +70,7 @@ export function createPhoto(ctx: Ctx): PhotoLab {
     logM = pass(LOG, { tSum: { value: null }, uRange: range }),
     groundM = pass(GROUND_FRAG, { tMap: { value: lensed.texture }, uOn: { value: 0 } }),
     copyM = pass('varying vec2 vUv; uniform sampler2D tMap; void main() { gl_FragColor = vec4( texture2D( tMap, vUv ).rgb, 1.0 ); }', { tMap: { value: null } }),
-    U: Record<string, THREE.IUniform> = { tLat: { value: lat.texture }, uRange: range, uHas: { value: 0 }, uDev: { value: 0 }, uUneven: { value: 0 }, uFix: { value: 0 }, uSun: { value: 0 }, uHard: { value: 1 }, uTone: { value: 0 }, uPfix: { value: 0 }, uMode: { value: 0 } },
+    U: Record<string, THREE.IUniform> = { tLat: { value: lat.texture }, uRange: range, uHas: { value: 0 }, uDev: { value: 0 }, uUneven: { value: 0 }, uFix: { value: 0 }, uSun: { value: 0 }, uHard: { value: 1 }, uTone: { value: 0 }, uPfix: { value: 0 }, uPunch: { value: 1 }, uMode: { value: 0 } },
     lookM = pass(LOOK, U);
   // текстуры уже в sRGB: материал three сам переведёт их в линейный свет
   for (const t of [front, through, print]) (t.texture as THREE.Texture).colorSpace = THREE.SRGBColorSpace;
@@ -358,7 +358,9 @@ export function createPhoto(ctx: Ctx): PhotoLab {
         t = target(w, h, THREE.UnsignedByteType);
       uniforms();
       U.uMode.value = { print: 2, negative: 1, aged: 3 }[kind];
+      U.uPunch.value = 0;
       draw(lookM, t);
+      U.uPunch.value = 1;
       const c = canvasOf(t, w, h);
       t.dispose();
       if (!turned) return c;

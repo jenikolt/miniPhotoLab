@@ -178,7 +178,7 @@ export async function expose(k: Kit, job: Job, o: Order): Promise<Result> {
           rms = Math.sqrt(drift.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, drift.length));
         job.shot = {
           sec, need,
-          blur: Math.min(1, rms / (o.frame === 'group' ? 0.03 : 0.022)),
+          blur: Math.min(1, rms / (o.frame === 'group' ? 0.017 : 0.022)),
           soft: Math.min(1, Math.abs(job.focus) * 1.25),
           roof: env.roofTo, side: env.sideTo, bird: usedBird,
         };

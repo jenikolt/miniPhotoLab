@@ -1,4 +1,5 @@
 // Набор декоратора А: атлас (портреты, бумаги, мелкая краска одним материалом), модели, рамы, касания, слияние.
+import { PLACES } from '../world/furniture';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { dress, setLook } from '../art/shade';
@@ -217,11 +218,18 @@ export class Kit {
   }
   /** Точка крепления чужой модели: узел node внутри предмета name, в мире. */
   spot(name: string, node: string, fallback: At): THREE.Vector3 {
-    const m = this.ctx.fixed.getObjectByName(name),
-      o = m?.getObjectByName(node);
-    if (!m || !o) return new THREE.Vector3(...fallback);
-    m.updateWorldMatrix(true, true);
-    return o.getWorldPosition(new THREE.Vector3());
+    // мир склеен и имён не хранит: точка берётся из модели и места мебели в PLACES
+    const at = PLACES[name],
+      q = Array.isArray(at) ? at[0] : at,
+      m = this.ctx.assets.has(name) ? this.ctx.assets.model(name) : null;
+    m?.position.set(0, 0, 0);
+    m?.updateMatrixWorld(true);
+    const o = m?.getObjectByName(node);
+    if (!q || !o) {
+      console.warn(`Декор А: нет точки ${name}/${node}`);
+      return new THREE.Vector3(...fallback);
+    }
+    return o.getWorldPosition(new THREE.Vector3()).multiplyScalar(q.s ?? 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), q.ry ?? 0).add(new THREE.Vector3(...q.at));
   }
   finish() {
     this.atlas.tex.needsUpdate = true;

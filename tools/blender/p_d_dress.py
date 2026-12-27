@@ -109,7 +109,7 @@ def p_ribbon(man, name, fr, P, N, w, mat, wave=0.0, waves=0, th=.0012, tone=None
     R = []
     for j in range(n + 1):
         v = j / n; o = (wave * v ** .7 * np.sin(L * waves * 2 * PI) + flare * v ** 1.5)[:, None]
-        R.append(P + U * w * v + N * (o + .0008))
+        R.append(P + U * (np.asarray(w) * v)[..., None] * 1.0 + N * (o + .0008))
     V = np.concatenate(R); F = []
     for j in range(n):
         for i in range(k - 1): a = j * k + i; F += [(a, a + 1, a + k + 1), (a, a + k + 1, a + k)]
@@ -125,7 +125,7 @@ def p_ring(man, clays, y, n=120, lift=.001, o=(0, 0), frame=P_ID, far=.3):
     def near(P):
         d = np.full(len(P), 9.0); W = frame.P(P)
         for c, f in clays:
-            L = f.I(W); Q = np.clip(L, c.lo, c.lo + (c.n - 1) * c.h); d = np.minimum(d, c.at(Q) + np.linalg.norm(L - Q, axis=1))
+            L = f.I(W); Q = np.clip(L, c.lo, c.lo + (c.n - 1) * c.h); d = np.minimum(d, (c.at(Q) + np.linalg.norm(L - Q, axis=1)) * f.k)
         return d
     t = np.full(n, far)
     for _ in range(90): t = np.maximum(t - np.clip(near(C + D * t[:, None]), 0, .02) * .7, .002)
@@ -134,3 +134,45 @@ def p_ring(man, clays, y, n=120, lift=.001, o=(0, 0), frame=P_ID, far=.3):
     for _ in range(2):
         for Q in (P, N): Q[1:-1] = (Q[:-2] + 2 * Q[1:-1] + Q[2:]) / 4
     return P + unit(N) * lift, unit(N)
+
+def p_collar_band(man, clays, y, h, mat, o=(0, -.012), frame=P_ID, lift=.0015, th=.003, tone=None, name='neck', tilt=.004, far=.12, n=70, ruff=0, waves=0):
+    """Стоячий воротник: лента вокруг шеи; ruff — рюш по верхнему краю."""
+    P, N = p_ring(man, clays, lambda a: y - tilt * math.cos(a), n, lift, o, frame, far)
+    P[0] = P[-1] = (P[0] + P[-1]) / 2
+    p_ribbon(man, name, frame, P, N, h, mat, th=th, up=(0, 1, 0), tone=tone)
+    if ruff:
+        U = unit(np.array((0, 1.0, 0)) - N * N[:, 1:2]); p_ribbon(man, name, frame, P + U * h * .86 + N * th, N, ruff, 'lace', ruff * .28, waves or 34, .001, None, (0, 1, 0), 3, ruff * .4)
+    return P, N
+
+def p_shawl(man, c, fr, name, mat, inner, outer, lift=.005, th=.003, nj=8, stripes=None, tone=None, wave=0):
+    """Отложной воротник: сетка между внутренним и внешним контуром, прижатая к лепке. stripes — [(j0, j1, материал)] в долях."""
+    A, B = np.array(inner, float), np.array(outer, float); k = len(A)
+    J = np.unique(np.r_[np.linspace(0, 1, nj + 1), [q for s in (stripes or []) for q in s[:2]]]); G = []
+    for j in J:
+        Q = lerp(A, B, j); Q = c.snap(Q, 8); G.append(Q + c.normals(Q) * (lift + (.002 if 0 < j < 1 else 0)))
+    G = np.array(G); m = len(J); V = G.reshape(-1, 3); N = c.normals(V); F, M = [], []
+    for j in range(m - 1):
+        mm = next((s[2] for s in stripes or [] if s[0] - 1e-6 <= J[j] and J[j + 1] <= s[1] + 1e-6), mat)
+        for i in range(k - 1): a = j * k + i; F += [(a, a + 1, a + k + 1), (a, a + k + 1, a + k)]; M += [mm, mm]
+    a, b, d = (V[[f[i] for f in F]] for i in range(3))
+    if (np.cross(b - a, d - a) * N[[f[0] for f in F]]).sum() < 0: F = [f[::-1] for f in F]
+    n0 = len(V); rim = []
+    e = [(j * k + i) for j, i in [(m - 1, i) for i in range(k)]]; I = V - N * th
+    V2 = np.concatenate([V, I]); N2 = np.concatenate([N, N]); H = V.mean(0)
+    for x, y in zip(e[:-1], e[1:]):
+        t = [(x, y, y + n0), (x, y + n0, x + n0)]
+        w = np.cross(V2[y] - V2[x], V2[y + n0] - V2[x]); 
+        if w @ (V2[x] - V2[x - k]) < 0: t = [q[::-1] for q in t]
+        rim += t
+    man.raw(name, V2, N2, F + rim, M + [mat] * len(rim), tone, fr)
+
+def p_buttons(man, c, fr, name, mat, pts, r=.007, far=.3):
+    for x, y in pts:
+        P, N = p_on(c, x, y, far=far); q = P_Frame(fr.P(P + N * .001)); z = unit(fr.D(N)); u = unit(np.cross((0, 1, 0), z)); q.R = np.stack([u, np.cross(z, u), z], 1)
+        man.prim(name, lambda t: t.ball(mat, r, 0, 0, 0, 1, 1, .45, 10, 6), None, q)
+
+def p_shoe(c, x, z, s=1, ry=0, k=1.0, heel=.02, y=0.0):
+    """Ботинок носком к +Z."""
+    a = ry * D2R; q = lambda u, v, w: (x + (u * math.cos(a) + w * math.sin(a)) * k, y + v * k, z + (w * math.cos(a) - u * math.sin(a)) * k)
+    c.chain([q(0, .045, -.045), q(0, .05, .0), q(s * .004, .036, .07), q(s * .006, .028, .125)], np.array([.034, .037, .034, .024]) * k, .008, 4)
+    c.cap(q(0, .05, -.03), q(0, .12, -.03), .035 * k, .038 * k, .02)

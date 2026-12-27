@@ -38,6 +38,8 @@ export interface PhotoLab extends Photo {
   gain: number;
   /** Снимок лежачий: на пластине он повёрнут на четверть по часовой, на мольберте и в альбоме встаёт как надо. */
   turned: boolean;
+  /** Нынешняя область лица: [x, y, rx, ry]. */
+  readonly region: [number, number, number, number];
   /** Навести область лица на точки сцены (середины лиц), radius — метры. */
   aim(points: THREE.Vector3[], radius: number): void;
   /** Готовая картинка вместо съёмки: старая пластина. */

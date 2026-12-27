@@ -15,6 +15,8 @@ export interface Job {
   focus: number;
   process: Process;
   shot: Shot | null;
+  /** Где на снимке лицо: по этой области считается всё остальное. */
+  region: [number, number, number, number];
   place: 'sun' | 'shade';
   mount: MountId;
 }

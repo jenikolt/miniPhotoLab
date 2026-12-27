@@ -70,7 +70,7 @@ export async function print(k: Kit, job: Job): Promise<Result> {
     const look = btn('Заглянуть', () => {
         sticky = !sticky;
         goal = sticky ? 1 : 0;
-        look.textContent = sticky ? 'Закрыть рамку' : 'Заглянуть';
+        look.textContent = sticky ? k.content.STEP.print.act[1] : 'Заглянуть';
       }, 'ghost'),
       go = nextBtn(k.content.STEP.print.act[0], () => ok('next'));
     go.disabled = true;
@@ -177,7 +177,7 @@ export async function mount(k: Kit, job: Job): Promise<Result> {
         if (lever >= 0.98) void stamp();
       },
     });
-    k.panel('mount', { line: k.rules.coach({ step: 'mount', phase: 'press' }), foot: [nextBtn(k.content.STEP.mount.act[1] ?? 'Нажать рычаг', () => void (auto = true))] }, job);
+    k.panel('mount', { line: k.rules.coach({ step: 'mount', phase: 'press' }), foot: [nextBtn('Нажать рычаг', () => void (auto = true))] }, job);
     k.ui.hint({ at: k.at(k.dev.press.obj, 0, 0.3, 0.05), kind: 'down' });
   });
   return k.alive(t) ? 'next' : 'left';

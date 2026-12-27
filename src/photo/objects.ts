@@ -33,7 +33,7 @@ export function makeSheet(front: THREE.Texture) {
   const root = new THREE.Group() as THREE.Group & { bend?(k: number): void };
   root.name = 'sheet';
   root.userData.dynamic = true;
-  const N = 16,
+  const N = 32,
     g = face(0, false, 1, N),
     p = g.attributes.position as THREE.BufferAttribute,
     z0 = Array.from({ length: p.count }, (_, i) => p.getZ(i)),

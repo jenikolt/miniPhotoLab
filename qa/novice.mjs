@@ -49,7 +49,7 @@ try {
             x = r.x + r.width / 2,
             y = r.y + r.height / 2,
             top = document.elementFromPoint(x, y);
-          return r.width && !e.disabled && top && (top === e || e.contains(top)) ? { x, y, text: e.textContent.trim().slice(0, 50) } : null;
+          return r.width && !e.disabled && top && (top === e || e.contains(top)) ? { x, y, w: r.width, text: e.textContent.trim().slice(0, 50) } : null;
         },
         q = s => document.querySelector(s),
         dlg = q('dialog'),
@@ -90,6 +90,7 @@ try {
     }
     await p.mouse.up();
   };
+  const cur = [], w2 = q => q.w;
   let idle = 0, dir = 1, off = 9, was = '', stay = 0, orders = 0, ended = '', t0 = 0;
   const steps = [], grades = [];
   for (let n = 0; n < 900 && !ended; n++) {
@@ -137,9 +138,14 @@ try {
       continue;
     }
     if (o.scales.length === 2) {
-      // шторы
-      if (/Темно|темноват|боковую/.test(L) || !o.next) await drag(o.scales[/боковую/.test(L) || n % 2 ? 1 : 0], Math.min(70, w * 0.15), 0);
-      else if (/верх/.test(L)) await drag(o.scales[0], 40, 0);
+      // шторы: понемногу правее, пока игра не скажет, что хватит
+      const open = async i => {
+        cur[i] = Math.min(0.42, (cur[i] ?? -0.2) + 0.12);
+        await drag(o.scales[i], w2(o.scales[i]) * cur[i], 0);
+      };
+      if (/Темно|темноват/.test(L) || !o.next) await open(n % 2);
+      else if (/боковую/.test(L)) await open(1);
+      else if (/верх/.test(L)) await open(0);
       else {
         await shot('light-ok');
         await tap(o.next);

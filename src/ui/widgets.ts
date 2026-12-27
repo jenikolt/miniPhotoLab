@@ -12,14 +12,15 @@ export interface ScaleSpec {
   /** Палец отпущен. */
   done?(v: number): void;
 }
-/** Лента с делениями: тянут саму ленту, палец может стоять где угодно на ней. Значение 0..1. */
+/** Значение 0..1. С подписями краёв — прямой ползунок: ручка под пальцем. Без них — лента с делениями: тянут саму ленту, точнее пальца. */
 export function scale(s: ScaleSpec) {
   let v = s.value,
     id = -1,
     x0 = 0,
     v0 = 0;
-  const tape = el('i', 'tape'),
-    root = el('div', 'scale', el('b', '', s.label), el('div', 'win', tape, el('u'))),
+  const direct = !!s.ends,
+    tape = el('i', direct ? 'knob' : 'tape'),
+    root = el('div', 'scale', el('b', '', s.label), el('div', 'win', tape, direct ? null : el('u'))),
     win = root.lastElementChild as HTMLElement;
   if (s.ends) root.append(el('small', '', s.ends[0]), el('small', '', s.ends[1]));
   win.tabIndex = 0;
@@ -28,8 +29,13 @@ export function scale(s: ScaleSpec) {
   win.setAttribute('aria-valuemin', '0');
   win.setAttribute('aria-valuemax', '100');
   const show = () => {
-      tape.style.transform = `translateX(${(-v * 100).toFixed(2)}%)`;
+      if (direct) win.style.setProperty('--v', v.toFixed(4));
+      else tape.style.transform = `translateX(${(-v * 100).toFixed(2)}%)`;
       win.setAttribute('aria-valuenow', String(Math.round(v * 100)));
+    },
+    under = (e: PointerEvent) => {
+      const b = win.getBoundingClientRect();
+      set((e.clientX - b.left - 14) / (b.width - 28));
     },
     set = (n: number) => {
       v = clamp(n, 0, 1);
@@ -42,9 +48,12 @@ export function scale(s: ScaleSpec) {
     win.setPointerCapture(id);
     x0 = e.clientX;
     v0 = v;
+    if (direct) under(e);
   });
   win.addEventListener('pointermove', e => {
-    if (e.pointerId === id) set(v0 - (e.clientX - x0) / (win.clientWidth * (s.fine ?? 1.4)));
+    if (e.pointerId !== id) return;
+    if (direct) under(e);
+    else set(v0 - (e.clientX - x0) / (win.clientWidth * (s.fine ?? 1.4)));
   });
   const end = (e: PointerEvent) => {
     if (e.pointerId !== id) return;

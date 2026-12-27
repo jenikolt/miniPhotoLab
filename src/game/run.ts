@@ -36,6 +36,7 @@ export const newJob = (id: OrderId, who: Job['who'], seed = Math.floor(Math.rand
   focus: 0,
   process: { ...FRESH },
   shot: null,
+  region: [0.5, 0.5, 0.4, 0.4],
   place: 'sun',
   mount: 'cream',
 });
@@ -44,9 +45,11 @@ async function oldPlate(k: Kit, name: string) {
   img.src = k.ctx.assets.url(`photos/${name}.webp`);
   await img.decode();
   k.photo.load(img);
+  k.photo.face(0.5, 0.5, 0.4, 0.4);
+  k.photo.set({ dev: 1, uneven: 0, fix: 1 });
 }
 /** Вернуть пластину работы на место: из памяти браузера или из набора старых пластин. */
-export async function restore(k: Kit, j: Pick<Job, 'id' | 'who' | 'process'> & { turned?: boolean }) {
+export async function restore(k: Kit, j: Pick<Job, 'id' | 'who' | 'process'> & { turned?: boolean; region?: Job['region'] }) {
   if (typeof j.who === 'string') await oldPlate(k, j.who);
   else {
     const img = await k.store.plate(j.id);
@@ -54,6 +57,7 @@ export async function restore(k: Kit, j: Pick<Job, 'id' | 'who' | 'process'> & {
     k.photo.blank();
     k.photo.import(img);
     k.photo.turned = !!j.turned;
+    if (j.region) k.photo.face(...j.region);
   }
   k.photo.set({ ...j.process });
   return true;
@@ -109,7 +113,10 @@ export async function run(k: Kit, job: Job, resumed: boolean): Promise<boolean> 
     store.learn(s);
     job.process = { ...photo.process };
     job.turned = photo.turned;
-    if (s === 'expose') await store.putPlate(job.id, photo.export());
+    if (s === 'expose') {
+      job.region = photo.region;
+      await store.putPlate(job.id, photo.export());
+    }
     if (r === 'reshoot') {
       job.attempt++;
       job.step = 'light';
@@ -134,8 +141,8 @@ export async function run(k: Kit, job: Job, resumed: boolean): Promise<boolean> 
       return true;
     }
     job.attempt++;
-    // проявленную пластину второй раз не проявить: нужна новая съёмка
-    job.step = again === 'develop' ? 'light' : again === 'focus' || again === 'expose' ? 'light' : again;
+    // develop: мадам сняла две пластины подряд, вторая ждёт в кассете. Наводку и выдержку исправляет только новая съёмка
+    job.step = again === 'focus' || again === 'expose' ? 'light' : again;
   }
 }
 async function talk(k: Kit, o: Order, t: number) {

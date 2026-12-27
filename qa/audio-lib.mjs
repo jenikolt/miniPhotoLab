@@ -1,0 +1,237 @@
+// Общее для проверок звука: сборка модуля, измерения, поддельный Web Audio.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+const root = fileURLToPath(new URL('..', import.meta.url)),
+  out = await build({
+    stdin: {
+      contents:
+        ['bank', 'dsp', 'tunes', 'instruments', 'speech', 'loops', 'beds', 'sound', 'hand', 'places', 'life']
+          .map(n => `export * from './audio/${n}';`)
+          .join('') + `export { Emitter } from './core/events';export { POSES } from './core/layout';`,
+      resolveDir: root + 'src',
+    },
+    bundle: true,
+    write: false,
+    format: 'esm',
+    logLevel: 'error',
+  }),
+  types = readFileSync(root + 'src/core/types.ts', 'utf8'),
+  names = m => [...m[1].matchAll(/'(\w+)'/g)].map(m => m[1]);
+export const A = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64')),
+  SOUNDS = names(types.match(/SOUNDS = \[([\s\S]*?)\] as/)),
+  LOOPS = names(types.match(/type LoopName =([\s\S]*?);/)),
+  MOODS = names(types.match(/type Mood =([\s\S]*?);/)),
+  PEOPLE = Object.keys(A.TIMBRES);
+const run = g => {
+  for (;;) {
+    const r = g.next();
+    if (r.done) return r.value;
+  }
+};
+const takes = new Map();
+export const cook = (n, i = 0) => {
+  const k = n + i;
+  if (!takes.has(k)) takes.set(k, run(A.cook(A.BOOK[n], A.seedOf(n), i)));
+  return takes.get(k);
+};
+export const peak = d => d.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+/** Сила на частоте f (алгоритм Гёрцеля) с окном Ханна. */
+export function power(d, sr, f, at = 0, n = 8192) {
+  const c = 2 * Math.cos((2 * Math.PI * f) / sr);
+  let a = 0,
+    b = 0;
+  for (let i = 0; i < n; i++) {
+    const y = (d[at + i] ?? 0) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n)) + c * a - b;
+    b = a;
+    a = y;
+  }
+  return a * a + b * b - c * a * b;
+}
+/** Доля энергии в полосе по окнам всей записи. */
+export function share({ d, sr }, lo, hi) {
+  let a = 0,
+    b = 0;
+  for (let f = 40; f < Math.min(12000, sr * 0.45); f *= 1.06) {
+    let e = 0;
+    for (let at = 0; at + 4096 < d.length; at += Math.max(4096, d.length >> 4)) e += power(d, sr, f, at, 4096);
+    e *= f; // шаг сетки растёт вместе с частотой
+    b += e;
+    if (f >= lo && f < hi) a += e;
+  }
+  return a / b;
+}
+/** Высота голоса, Гц: максимум автокорреляции в окне. */
+export function pitch({ d, sr }, at, lo = 60, hi = 800) {
+  const n = 900;
+  let best = 0,
+    e0 = 1e-12,
+    lag = 0;
+  for (let i = 0; i < n; i++) e0 += (d[at + i] ?? 0) ** 2;
+  const r = [];
+  for (let l = Math.floor(sr / hi); l < sr / lo; l++) {
+    let s = 0,
+      e = 1e-12;
+    for (let i = 0; i < n; i++) {
+      s += (d[at + i] ?? 0) * (d[at + i + l] ?? 0);
+      e += (d[at + i + l] ?? 0) ** 2;
+    }
+    r[l] = s / Math.sqrt(e * e0);
+    if (r[l] > best) best = r[l];
+  }
+  for (let l = Math.floor(sr / hi) + 1; l < r.length - 1 && !lag; l++)
+    if (r[l] > best * 0.9 && r[l] >= r[l - 1] && r[l] >= r[l + 1]) lag = l;
+  return best > 0.55 && lag ? sr / lag : 0;
+}
+export const median = a => a.sort((x, y) => x - y)[a.length >> 1];
+export function fake() {
+  const live = new Set();
+  let sources = [];
+  class Param {
+    value = 0;
+    setValueAtTime(v) {
+      assert.ok(Number.isFinite(v));
+      this.value = v;
+    }
+    cancelScheduledValues() {}
+    setTargetAtTime(v, t, k) {
+      assert.ok(Number.isFinite(v) && Number.isFinite(t) && k > 0);
+      this.value = v;
+    }
+  }
+  class Node {
+    constructor(ac) {
+      this.ac = ac;
+      for (const p of ['gain', 'frequency', 'Q', 'pan', 'playbackRate', 'threshold', 'knee', 'ratio', 'attack', 'release'])
+        this[p] = new Param();
+    }
+    connect(n) {
+      live.add(this);
+      return n;
+    }
+    disconnect() {
+      live.delete(this);
+    }
+    start(t = 0) {
+      this.from = Math.max(t, this.ac.currentTime);
+      sources.push(this);
+    }
+    stop(t = 0) {
+      assert.ok(this.from !== undefined, 'stop раньше start');
+      this.till = t;
+    }
+  }
+  class AC {
+    currentTime = 0;
+    sampleRate = 48000;
+    state = 'suspended';
+    destination = new Node(this);
+    calls = [];
+    createBuffer(c, n, sr) {
+      const ch = Array.from({ length: c }, () => new Float32Array(n));
+      return { duration: n / sr, length: n, getChannelData: i => ch[i], copyToChannel: (d, i) => ch[i].set(d) };
+    }
+    async resume() {
+      this.state = 'running';
+      this.calls.push('resume');
+    }
+    async suspend() {
+      this.state = 'suspended';
+      this.calls.push('suspend');
+    }
+    go(dt) {
+      if (this.state !== 'running') return;
+      this.currentTime += dt;
+      const end = sources.filter(
+        s => Math.min(s.till ?? Infinity, s.loop ? Infinity : s.from + s.buffer.duration / s.playbackRate.value) <= this.currentTime,
+      );
+      sources = sources.filter(s => !end.includes(s));
+      for (const s of end) s.onended?.();
+    }
+    get playing() {
+      return sources.length;
+    }
+  }
+  for (const n of ['Gain', 'BiquadFilter', 'StereoPanner', 'BufferSource', 'Convolver', 'WaveShaper', 'DynamicsCompressor'])
+    AC.prototype['create' + n] = function () {
+      return new Node(this);
+    };
+  return { AC, live };
+}
+export function scene(qa = false, pose = 'home') {
+  const { AC, live } = fake(),
+    on = {};
+  let made = null;
+  globalThis.window = {
+    AudioContext: class extends AC {
+      constructor() {
+        super();
+        made = this;
+      }
+    },
+  };
+  globalThis.document = { hidden: false, addEventListener: (n, f) => (on[n] = f) };
+  globalThis.addEventListener = (n, f) => (on[n] = f);
+  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -9, 1],
+    ctx = {
+      camera: { matrixWorldInverse: { elements: I }, projectionMatrix: { elements: [2.4, 0, 0, 0, 0, 4.3] } },
+      env: { roof: 0.5, side: 0.5, ruby: 1, sun: 1, eye: 0, cloth: 0 },
+      rig: { pose },
+      entities: { people: { head: () => ({ x: -1, y: 1.6, z: 0 }) } },
+      events: new A.Emitter(),
+      quality: { mobile: false },
+      qa,
+    },
+    s = new A.Sound(ctx);
+  while (s.bank.left) s.bank.work(100);
+  const go = async (sec, f) => {
+    for (let i = 0; i < sec * 30; i++) {
+      f?.(i);
+      s.update(1 / 30);
+      made?.go(1 / 30);
+      if (i % 30 === 0) await null;
+    }
+  };
+  return { s, ctx, live, on, go, ac: () => made };
+}
+/** Когда стартуют ноты: по журналу источников. */
+export function starts(ac) {
+  const log = [],
+    make = ac.createBufferSource;
+  ac.createBufferSource = function () {
+    const n = make.call(this),
+      go = n.start.bind(n);
+    n.start = t => (log.push({ at: t, now: this.currentTime }), go(t));
+    return n;
+  };
+  return log;
+}
+/** Свести партитуру в node: ноты дорожки при ходе проявления k(t). Возвращает звук и число слышных нот. */
+export function mix(name, sec, k, seed = 7) {
+  const sr = 22050,
+    d = new Float32Array(sec * sr),
+    song = A.SONGS[name](),
+    spb = 60 / song.bpm;
+  let r = seed,
+    n = 0;
+  const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  for (let b = 0; b * song.beats * spb < sec; b++)
+    for (const h of song.bar(b, rnd)) {
+      const t = (b * song.beats + h.at) * spb,
+        g = h.g * song.g * A.layer(k(t), h.from);
+      if (g < 0.008 * song.g) continue;
+      n++;
+      const base = A.nearest(h.i, h.n),
+        buf = cook(A.keyOf(h.i, base)).d,
+        rate = A.DRUMS.has(h.i) ? 1 : 2 ** ((h.n - base) / 12),
+        off = h.len * spb * sr,
+        i0 = Math.round(t * sr);
+      for (let i = 0; i * rate < buf.length - 1 && i0 + i < d.length; i++) {
+        const p = i * rate,
+          q = p | 0;
+        d[i0 + i] += (buf[q] + (buf[q + 1] - buf[q]) * (p - q)) * g * (i > off ? Math.exp((off - i) / (0.11 * sr)) : 1);
+      }
+    }
+  return { d, sr, n };
+}

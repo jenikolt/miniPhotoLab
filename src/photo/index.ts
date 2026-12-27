@@ -222,6 +222,9 @@ export function createPhoto(ctx: Ctx): PhotoLab {
     set turned(v) {
       turned = v;
     },
+    get region() {
+      return [aim.x, aim.y, aim.rx, aim.ry] as [number, number, number, number];
+    },
     aim(points, radius) {
       let x = 0,
         y = 0;

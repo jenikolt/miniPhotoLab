@@ -38,3 +38,6 @@
 dialog.late { background: #1d1815; color: #ece2d0; }
 dialog.late .inner > h2 { color: #d9b45a; }
 @media (max-width: 620px) { .then { grid-template-columns: 1fr; } .aged { max-height: 44vh; } }
+/* штора: слева темно, справа свет, ручка под пальцем */
+.scale .win:has(.knob) { background: linear-gradient(90deg, #3a2a20, #8d7450 45%, #f6e7bd); cursor: ew-resize; }
+.scale .knob { position: absolute; top: 4px; bottom: 4px; width: 28px; left: calc((100% - 28px) * var(--v, 0)); border-radius: 5px; background: var(--wine); box-shadow: 0 0 0 2px var(--card), 0 2px 6px rgba(20, 10, 4, 0.5); }

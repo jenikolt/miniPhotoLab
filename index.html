@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Скрытое изображение</title>
+    <meta name="description" content="Париж, 1896 год, ателье под стеклянной крышей. Снимите портрет, проявите пластину при рубиновом свете и напечатайте снимок на солнце." />
+    <meta name="theme-color" content="#432818" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Фотоателье" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta property="og:title" content="Скрытое изображение" />
+    <meta property="og:description" content="Фотоателье в Париже 1896 года. Белый лист, на котором проступает ваш снимок." />
+    <meta property="og:image" content="https://jenikolt.github.io/miniPhotoLab/icons/icon-512.png" />
+    <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="stylesheet" href="app.css?d7412cb6">
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Трёхмерный макет парижского фотоателье"></canvas>
+    <div id="spots"></div>
+    <header id="top"><nav id="nav"></nav></header>
+    <div id="bubble" role="status"></div>
+    <div id="hint" aria-hidden="true" hidden></div>
+    <div id="tip" aria-hidden="true"></div>
+    <section id="panel" aria-label="Что делать" hidden>
+      <div id="trail"></div>
+      <div id="body"></div>
+      <div id="foot"></div>
+    </section>
+    <div id="fade"></div>
+    <div id="intro">
+      <div id="card">
+        <p id="over">Париж, 1896</p>
+        <h1 id="logo">Скрытое изображение</h1>
+        <p id="lead"></p>
+        <div id="load"><div id="loadbar"><i></i></div><span id="loadtext">Раздвигаем шторы</span></div>
+        <div id="starts" hidden></div>
+      </div>
+    </div>
+    <div id="modals"></div>
+    <div id="toast" role="alert"></div>
+    <noscript><p style="padding: 2rem">Чтобы войти в ателье, включите JavaScript.</p></noscript>
+    <script src="app.js?d7412cb6"></script>
+  </body>
+</html>

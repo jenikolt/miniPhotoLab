@@ -19,11 +19,19 @@ const M = (brow: number, tilt: number, smile: number, jaw: number, lid: number, 
 const MOODS: Record<Mood, Look> = {
   calm: M(0, 0, 0, 0, 0),
   smile: M(0.15, -0.1, 0.8, 0, 0.1),
-  laugh: M(0.5, -0.15, 1.15, 0.5, 0.3, -0.07),
+  laugh: M(0.5, -0.15, 1.2, 0.18, 0.35, -0.07),
   sad: M(0.35, -0.9, -0.55, 0, 0.16, 0.07, -0.02),
-  surprised: M(1, -0.1, -0.05, 0.55, -0.3, -0.03),
+  surprised: M(1, -0.1, -0.05, 0.32, -0.3, -0.03),
   cross: M(-0.75, 0.9, -0.5, 0, 0.1, 0.03),
   proud: M(0.4, 0, 0.35, 0, 0.12, -0.05, 0.035),
+};
+/** Спокойное лицо у каждого своё: прибавка к настроению calm. */
+const OWN: Partial<Record<PersonId, Look>> = {
+  clemence: M(0.05, 0, 0.18, 0, 0.05),
+  mother: M(0, 0.15, 0.35, 0, 0),
+  father: M(0.15, 0.1, 0.1, 0, 0, -0.02, 0.015),
+  emile: M(0.1, 0.1, 0.25, 0, 0),
+  perrin: M(0, 0, 0.3, 0, 0),
 };
 const KEYS = Object.keys(MOODS.calm) as (keyof Look)[];
 /** Куда идут плечо и предплечье в действии: направления в системе человека (правая рука, x — от тела), вес. */
@@ -111,7 +119,7 @@ export class Life {
     this.mood = 'calm';
     this.gaze = 'lens';
     this.k = this.want = this.lively;
-    Object.assign(this.now, MOODS.calm);
+    Object.assign(this.now, OWN[this.id] ?? MOODS.calm);
     this.reach.R = this.reach.L = this.yaw = this.pitch = 0;
   }
   play(a: Act, sec = a === 'nod' ? 1.4 : a === 'wave' || a === 'shoo' ? 2.4 : Infinity) {
@@ -139,6 +147,25 @@ export class Life {
     if (this.reach.R < 0.02 && this.reach.L < 0.02 && this.point(v0).distanceTo(this.last) < d) return false;
     this.last.copy(this.point(v0));
     return true;
+  }
+  /** Снимок в руках: карточка между кистями, лицом к хозяину. */
+  hold(card: THREE.Object3D) {
+    const { b, root } = this.f,
+      on = this.act === 'look' && this.reach.R > 0.35,
+      one = this.id === 'father';
+    card.visible = on;
+    if (!on) return;
+    b.handR.o.getWorldPosition(v0);
+    if (one) v1.copy(v0);
+    else b.handL.o.getWorldPosition(v1);
+    card.position.copy(v0).add(v1).multiplyScalar(0.5);
+    root.worldToLocal(card.position);
+    this.point(v0);
+    v1.copy(v0).sub(card.position).normalize();
+    card.position.y += 0.075;
+    card.position.z += 0.035;
+    if (one) card.position.x += 0.075;
+    card.rotation.x = Math.atan2(-v1.y, v1.z);
   }
   /** Точка в мире, куда смотрит. */
   private target(dt: number) {
@@ -171,15 +198,20 @@ export class Life {
       k = clamp(Math.max(base * 0.8, this.k), 0, 1);
     this.ph += dt * (0.45 + 0.9 * k);
     this.br += dt * (0.24 + 0.08 * k);
-    const want = MOODS[this.mood];
+    const want = (this.mood === 'calm' && OWN[this.id]) || MOODS[this.mood];
     for (const n of KEYS) this.now[n] = damp(this.now[n], want[n], 6, dt);
     for (const s of ['R', 'L'] as const) {
-      const r = REACH[act]?.[s];
+      const r = s === 'L' && this.id === 'father' ? undefined : REACH[act]?.[s]; // у отца в левой котелок
       this.reach[s] = damp(this.reach[s], r ? (REACH[act]!.k ?? 1) : 0, 5, dt);
       if (r) for (const i of [0, 1] as const) this.dir[s][i].set(r[i][0] * (s === 'R' ? -1 : 1), r[i][1], r[i][2]).normalize();
     }
     if (this.id === 'cat') this.cat(dt, k);
-    else this.pose(dt, k, 1);
+    else {
+      // место покоя — поза с нынешним настроением: осанка гордого отца сдвигом не считается
+      this.pose(0, 0, 0);
+      this.point(this.home);
+      this.pose(dt, k, 1);
+    }
   }
   private pose(dt: number, k: number, live: number) {
     const { b } = this.f,
@@ -192,15 +224,18 @@ export class Life {
       kid = this.id === 'emile' ? 1 : 0.55;
     // тело
     const br = Math.sin(this.br * TAU) * (0.25 + 0.75 * k) * live,
-      twist = k > 0.45 ? jerk(p * 0.55, s) * (k - 0.45) * 0.55 * kid : 0;
-    spin(b.body, a * 0.7 * wob(p, s) + (act === 'look' ? 0.02 : 0), a * 0.8 * wob(p * 0.8, s + 2) + twist * 0.45, a * wob(p * 0.9, s + 5));
+      twist = live && k > 0.45 ? jerk(p * 0.55, s) * (k - 0.45) * 0.55 * kid : 0;
+    spin(b.body, a * 0.7 * wob(p, s) + (live && act === 'look' ? 0.02 : 0), a * 0.8 * wob(p * 0.8, s + 2) + twist * 0.45, a * wob(p * 0.9, s + 5));
     spin(b.chest, -n.chest - 0.004 * br + a * 0.3 * wob(p * 1.2, s + 1), 0, -a * 0.35 * wob(p, s + 6));
     if (b.chest) b.chest.o.scale.set(1 + 0.004 * br, 1 + 0.002 * br, 1 + 0.01 * br);
     // голова: тянется к цели, глаза доводят остальное
-    const nod = act === 'nod' ? 0.13 * Math.sin(Math.min(1, (this.nodT += dt) / 1.3) * TAU * 1.5) * Math.sin(Math.min(1, this.nodT / 1.3) * Math.PI) : 0,
-      say = act === 'talk' ? wob(t * 1.6, s) * 0.035 : 0;
-    spin(b.neck, 0.35 * this.pitch + 0.3 * n.nod + say * 0.5, 0.35 * this.yaw + twist * 0.3, a * 0.5 * wob(p * 1.1, s + 8));
-    spin(b.head, 0.65 * this.pitch + 0.7 * n.nod + nod + say, 0.65 * this.yaw + twist * 0.5 + a * wob(p * 0.9, s + 9), a * 0.8 * wob(p * 1.3, s + 4) + (act === 'talk' ? 0.03 * wob(t, s + 3) : 0));
+    const nod = live && act === 'nod' ? 0.13 * Math.sin(Math.min(1, (this.nodT += dt) / 1.3) * TAU * 1.5) * Math.sin(Math.min(1, this.nodT / 1.3) * Math.PI) : 0,
+      yaw = this.yaw * live,
+      pitch = this.pitch * live,
+      say = live && act === 'talk' ? wob(t * 1.6, s) * 0.035 : 0;
+    spin(b.neck, 0.35 * pitch + 0.3 * n.nod + say * 0.5, 0.35 * yaw + twist * 0.3, a * 0.5 * wob(p * 1.1, s + 8));
+    spin(b.head, 0.65 * pitch + 0.7 * n.nod + nod + say, 0.65 * yaw + twist * 0.5 + a * wob(p * 0.9, s + 9), a * 0.8 * wob(p * 1.3, s + 4) + (say ? 0.03 * wob(t, s + 3) : 0));
+    if (!live) return;
     this.arms(k);
     if (!dt) return;
     this.eyes(dt, act === 'look' || (this.id === 'perrin' && act === 'retouch') ? 0.75 : this.gaze === 'lens' && this.id !== 'perrin' ? 0 : 0.55);
@@ -259,8 +294,8 @@ export class Life {
     spin(b.jaw, jaw * 0.16, 0, 0);
     for (const [s, q] of SIDES) {
       const c = n.brow + (this.act === 'talk' ? 0.25 * wob(t * 0.7, 3) : 0);
-      shift(b['m' + q], s * (0.0022 * sm - 0.0012 * jaw), 0.0036 * sm - 0.002 * jaw, -0.0012 * Math.max(0, sm));
-      shift(b['ck' + q], s * 0.0006 * sm, 0.0022 * Math.max(0, sm), 0.0007 * Math.max(0, sm));
+      shift(b['m' + q], s * (0.0034 * sm - 0.0014 * jaw), 0.0052 * sm - 0.002 * jaw, -0.0022 * Math.max(0, sm));
+      shift(b['ck' + q], s * 0.0008 * sm, 0.003 * Math.max(0, sm), 0.0012 * Math.max(0, sm));
       shift(b['brow' + q], -s * 0.001 * Math.max(0, n.tilt), 0.0042 * c, 0);
       spin(b['brow' + q], 0, 0, s * 0.2 * n.tilt);
     }

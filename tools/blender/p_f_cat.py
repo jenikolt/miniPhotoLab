@@ -1,0 +1,89 @@
+# p_f_cat.py — кот ателье: полосатый, белая манишка и носочки. Сидит на стопке нот (y = .62), хвост свисает сбоку.
+@p_person('cat')
+def cat(p):
+    m = P_Man(p, 'cat', .95); Y = .62; fr = P_Frame((.004, .958, .072), rx=3, ry=3, rz=-4)
+    m.node('body', (0, .66, -.05)); m.node('chest', (0, .78, .0), up='body'); m.node('neck', (0, .875, .035), up='chest')
+    c = m.clay((-.15, .60, -.18), (.15, .97, .17), .0033)
+    c.ell((0, .71, -.045), (.086, .090, .105)); c.chain([(0, .70, -.02), (0, .79, .015), (0, .865, .040), (0, .92, .055)], [.080, .069, .053, .043], .03, 4)
+    for s in (-1, 1):
+        c.ell((s * .060, .685, -.005), (.042, .062, .066), .02); c.ell((s * .066, .633, .050), (.020, .0135, .040), .012)
+        c.chain([(s * .030, .80, .058), (s * .031, .72, .080), (s * .031, .645, .088)], [.026, .0185, .0155], .014, 4); c.ell((s * .031, .633, .100), (.0185, .0135, .0235), .008)
+        for t in (-1, 0, 1): c.chain([(s * .031 + t * .0062, .640, .118), (s * .031 + t * .0062, .627, .122)], .0012, .002, 1, op='-')
+    fur = lambda X, Y_, Z: .0022 * np.sin(p_ang(X, Z) * 46 + 2.5 * np.sin(Y_ * 70)) * (.4 + .6 * np.sin(Y_ * 160 + p_ang(X, Z) * 5) ** 2)
+    c.push(fur); c.floor(Y, .004)
+    bib = lambda V: np.where(V[:, 2] > .02, .040 * np.sqrt(np.clip(1 - ((V[:, 1] - .845) / .085) ** 2, 0, 1)) - .004 - np.abs(V[:, 0]) + .0022 * np.sin(V[:, 1] * 300 + 1), -1.0)
+    sock = lambda V: np.where(V[:, 2] > .035, .662 - V[:, 1] + .0015 * np.sin(V[:, 0] * 400), -1.0)
+    def stripe(V):
+        X, Y_, Z = V.T; q = np.sin(Y_ * 105 + 2.2 * np.abs(np.sin(p_ang(X, Z) * 1.5)) + 1.2 * np.sin(np.abs(X) * 60)); d = .34 + .90 * p_sm(-.2, .45, q)
+        return d[:, None] * np.array((1.0, .98, .95))
+    m.mesh('m_torso', c, 'furTabby', 5200, [(bib, 'furWhite'), (sock, 'furWhite')], {'furTabby': stripe}, P_ID, 0, None, 1)
+    # голова
+    man = m; man.node('head', (0, -.022, -.012), fr, 'neck'); h = m.clay((-.075, -.075, -.075), (.075, .10, .085), .00125, fr)
+    h.ell((0, .006, .0), (.0570, .0475, .0500)); h.ell((0, -.040, -.030), (.040, .040, .036), .03)
+    for s in (-1, 1):
+        h.ell((s * .032, -.010, .016), (.0265, .0235, .028), .02); h.ell((s * .0105, -.0170, .0465), (.0135, .0105, .0130), .008)
+        h.ell((s * .0235, .0095, .0555), (.0145, .0110, .0120), .008, op='-')
+    h.ell((0, -.0285, .040), (.011, .0085, .013), .008); h.chain([(0, .012, .044), (0, -.006, .0535)], [.0085, .0065], .012, 2)
+    h.ell((0, -.0070, .0575), (.0056, .0040, .0045), .002)
+    h.chain([(0, -.011, .062), (0, -.0185, .0615)], .0009, .001, 1, op='-')
+    for s in (-1, 1): h.chain([(0, -.0185, .0615), (s * .006, -.0225, .0595), (s * .011, -.0218, .0565)], [.0006, .0005, .0001], .0008, 3, op='-')
+    R = .0128; ez = .0365
+    for s in (-1, 1):
+        E = np.array((s * .0235, .0085, ez)); h.ell(E, R + .0026, .004)
+        def hole(X, Y_, Z, s=s):
+            u = (X * s - .0235) / .0118; t = np.clip(1 - u * u, 0, 1); y0 = .0085 + .0022 * u
+            return np.maximum(np.maximum(np.maximum(Y_ - y0 - .0083 * t ** .6, y0 - .0070 * t ** .65 - Y_) * .8, (np.abs(u) - 1) * .0118), .03 - Z)
+        h.cut(hole, E - (.016, .014, .01), E + (.016, .014, .04), .001); h.ell(E, R + .0009, .0004, op='-')
+    h.push(lambda X, Y_, Z: .0011 * np.sin(np.arctan2(X, Y_ + .02) * 34 + 2 * np.sin(Z * 130)) * p_sm(.052, .034, Z), None, None)
+    near = lambda V: np.stack([np.linalg.norm(V - (s * .0235, .0085, .049), axis=1) for s in (-1, 1)]).min(0)
+    keep = lambda V: np.maximum.reduce([1 - p_sm(.012, .021, near(V)), .9 * (1 - p_sm(.012, .024, np.linalg.norm(V - (0, -.014, .058), axis=1))), .35 * (V[:, 2] > 0)])
+    muz = lambda V: np.where(V[:, 2] > .012, .0235 - np.sqrt((V[:, 0] * .92) ** 2 + (V[:, 1] + .0245) ** 2) + .0008 * np.sin(np.arctan2(V[:, 0], V[:, 1] + .024) * 12), -1.0)
+    nose = lambda V: np.where(V[:, 2] > .054, .0053 - np.sqrt((V[:, 0] * .85) ** 2 + ((V[:, 1] + .0060) * 1.35) ** 2), -1.0)
+    def mark(V):
+        X, Y_, Z = V.T; a = np.abs(X); T = np.ones(len(V)) * 1.02
+        f = np.sin(X * 560) * p_sm(.018, .030, Y_) * (a < .021); T -= .55 * p_sm(.0, .7, f)                  # «М» на лбу
+        T -= .55 * p_sm(.2, .8, np.sin(Y_ * 300 + a * 130)) * p_sm(.034, .044, a) * p_sm(.03, .0, Y_)            # щёки
+        T -= .55 * p_sm(.2, .8, np.sin(Z * 210)) * p_sm(-.004, -.02, Z)
+        r = near(V); T = T * (1 - .55 * np.exp(-((r - .0150) / .0030) ** 2) * (Z > .02))
+        return T
+    m.mesh('m_head', h, 'furTabby', 6000, [(muz, 'furWhite'), (nose, 'lips')], {'furTabby': mark, 'lips': lambda V: np.full((len(V), 3), (1.05, 1.5, 1.4))}, fr, 0, keep, 1)
+    for s, n in ((1, 'L'), (-1, 'R')):
+        E = np.array((s * .0235, .0085, ez)); F = P_Frame(fr.P(E)); F.R = fr.R.copy()
+        m.node('eye' + n, (0, 0, 0), F, 'head'); m.node('lid' + n, (0, 0, 0), F, 'head')
+        S = 30; A = np.concatenate([[0], np.linspace(.08, .95, 11), [1.2, 1.6, 2.1]]); V, Fc = [(0, 0, R)], []
+        for t in A[1:]:
+            for j in range(S): b = 2 * PI * j / S; V.append((R * math.sin(t) * math.cos(b), R * math.sin(t) * math.sin(b), R * math.cos(t)))
+        for j in range(S): Fc.append((0, 1 + j, 1 + (j + 1) % S))
+        for i in range(len(A) - 2):
+            for j in range(S): a, b, c_, d = 1 + i * S + j, 1 + i * S + (j + 1) % S, 1 + (i + 1) * S + (j + 1) % S, 1 + (i + 1) * S + j; Fc += [(a, d, c_), (a, c_, b)]
+        V = np.array(V); g = np.where(V[:, 2] > 0, .0036 * np.sqrt(np.clip(1 - (V[:, 1] / .0086) ** 2, 0, 1)) - np.abs(V[:, 0]) - .0002, -1.0)
+        V, N, Fc, side, _ = p_cut_mesh(V, unit(V), np.array(Fc), g); r = np.linalg.norm(V[:, :2], axis=1)
+        T = np.array((.62, .66, .34))[None] * (1.0 + .35 * np.clip(-V[:, 1:2] / R, -.4, 1)) * np.where((r > .0098) | (V[:, 2] < 0), .25, 1)[:, None]
+        m.raw('eye' + n, V, unit(V), Fc, np.where(side > 0, 'eyeDark', 'eyeWhite'), {'eyeWhite': lambda _, T=T: T, 'eyeDark': lambda V: np.full(len(V), .7)}, F)
+        d = unit(np.array((.34, .36, .9))); u1 = unit(np.cross((0, 1, 0), d)); u2 = np.cross(d, u1)
+        B = [E + d * (R + .0004)] + [E + unit(d * R + (u1 * math.cos(b) + u2 * math.sin(b)) * .0021) * (R + .0003) for b in np.arange(10) * PI / 5]
+        m.raw('head', B, [d] * 11, [(0, 1 + j, 1 + (j + 1) % 10) for j in range(10)], ['eyeWhite'] * 10, {'eyeWhite': lambda _: np.full(11, 1.95)}, fr, lit=1)
+        RL = R + .0006; phi = np.radians([31, 32, 36, 46, 58, 72]); X = np.radians(np.linspace(-50, 50, 15)); V, Fc = [], []
+        for i, f in enumerate(phi):
+            for x in X: q = RL if i else R + .0001; V.append((q * math.sin(x), q * math.cos(x) * math.sin(f), q * math.cos(x) * math.cos(f)))
+        for i in range(5):
+            for j in range(14): q = i * 15 + j; Fc += [(q, q + 1, q + 16), (q, q + 16, q + 15)]
+        V = np.array(V); m.raw('lid' + n, V, unit(V), Fc, ['furTabby'] * len(Fc), {'furTabby': lambda V: np.full(len(V), .55)}, F)
+        # ухо
+        q = P_Frame(fr.P((s * .033, .036, -.002))); q.R = fr.R @ np.array(rot(rx=-6, ry=s * 24, rz=-s * 16).to_3x3()); m.node('ear' + n, (0, 0, 0), q, 'head')
+        e = m.clay((-.032, -.022, -.02), (.032, .052, .02), .0014, q)
+        e.chain([(0, -.008, 0), (0, .012, 0), (s * .002, .040, .0)], [.0215, .0150, .0020], .004, 1, flat=((0, 0, 1), 2.6)); e.chain([(0, -.004, .0085), (0, .012, .0065), (s * .002, .033, .0025)], [.0150, .0100, .0010], .003, 1, op='-', flat=((0, 0, 1), 2.2))
+        ins = lambda V: np.where(V[:, 2] > -.004, .0150 - .0150 * np.clip(V[:, 1] + .004, 0, 1) / .037 - np.abs(V[:, 0]), -1.0)
+        m.mesh('ear' + n, e, 'furTabby', 700, [([ins, lambda V: V[:, 2] + .003], 'skinPale')], {'furTabby': lambda V: np.full(len(V), .72), 'skinPale': lambda V: np.full((len(V), 3), (.85, .70, .66))}, q, 0)
+        def wh(t):
+            for i, (a, l) in enumerate(((10, .050), (0, .056), (-11, .050), (-22, .040))): d = np.array((s * math.cos(a * D2R), math.sin(a * D2R) - .05, -.18)); o = np.array((s * .0145, -.014 - .0028 * i, .0545)); t.tube('eyeWhite', [o, o + d * l * .5 + (0, .002, 0), o + d * l], [.00055, .0004, .0001], 3)
+        m.prim('head', wh, None, fr, lit=1)
+    # хвост
+    P = [(.045, .650, -.120), (.115, .640, -.085), (.158, .622, -.020), (.176, .560, .030), (.178, .480, .050), (.186, .405, .075), (.212, .355, .100)]
+    up = 'body'
+    for i in range(6): m.node(f'tail{i}', P[i], up=up); up = f'tail{i}'
+    t = m.clay((-.02, .32, -.17), (.25, .70, .14), .0036); t.chain(P, [.021, .021, .0205, .020, .019, .0175, .010], .004, 6)
+    S = spline(P, 12); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(S, axis=0), axis=1))]
+    def ring(V): i = ((V[:, None] - S[None]) ** 2).sum(2).argmin(1); return np.where(L[i] > L[-1] - .035, .32, .42 + .75 * p_sm(-.2, .5, np.sin(L[i] * 150)))
+    m.mesh('m_tail', t, 'furTabby', 1500, [], {'furTabby': ring}, P_ID)
+    m.finish()

@@ -2,19 +2,19 @@
 import * as THREE from 'three';
 import { SEATS, SITTERS, type PersonId } from '../core/layout';
 import { tapBox } from '../core/taps';
-import type { Ctx, Mood, People } from '../core/types';
+import type { Ctx, People } from '../core/types';
 import { figure, type Figure } from './people-build';
 import { Life } from './people-life';
 
 const ALL: PersonId[] = ['perrin', ...SITTERS];
-/** Спокойное выражение у каждого своё. */
-const CALM: Partial<Record<PersonId, Mood>> = {};
 interface Person {
   id: PersonId;
   f: Figure;
   life: Life;
   body: THREE.Object3D;
+  card: THREE.Mesh | null;
 }
+const CARD = new THREE.BoxGeometry(0.135, 0.19, 0.003);
 export function createPeople(ctx: Ctx): { api: People; update(dt: number, t: number): void } {
   const map = {} as Record<PersonId, Person>,
     list: Person[] = [],
@@ -32,7 +32,19 @@ export function createPeople(ctx: Ctx): { api: People; update(dt: number, t: num
     const body = tapBox(f.root, [size.x * 0.8, size.y * 0.96, size.z * 0.8], [mid.x, mid.y, mid.z]),
       life = new Life(id, f);
     ctx.live.add(f.root);
-    map[id] = { id, f, life, body };
+    if (id === 'cat' && ctx.assets.has('music_books')) {
+      // стопка нот под котом: сиденье стула на .46
+      const books = ctx.assets.model('music_books');
+      books.position.y = 0.46;
+      f.root.add(books);
+    }
+    map[id] = { id, f, life, body, card: null };
+    if (id !== 'cat' && id !== 'perrin') {
+      // что рассматривают в «look»: снимок на картоне, зрителю видна изнанка
+      const card = (map[id].card = new THREE.Mesh(CARD, ctx.mats.get('cardboard')));
+      card.visible = false;
+      f.root.add(card);
+    }
     list.push(map[id]);
   }
   map.perrin.life.play('retouch');
@@ -43,7 +55,6 @@ export function createPeople(ctx: Ctx): { api: People; update(dt: number, t: num
         const on = ids.includes(p.id);
         if (on && !p.f.root.visible) {
           p.life.reset();
-          p.life.mood = CALM[p.id] ?? 'calm';
         }
         if (p.f.root.visible !== on) ctx.shadowsDirty();
         p.f.root.visible = on;
@@ -78,6 +89,7 @@ export function createPeople(ctx: Ctx): { api: People; update(dt: number, t: num
       for (const p of list)
         if (p.f.root.visible) {
           p.life.update(dt);
+          if (p.card) p.life.hold(p.card);
           // карту теней обновлять, только когда сдвиг заметен глазу
           if (p.life.stirred(since > 0.5 ? 0.0004 : 0.002)) moved = true;
         }

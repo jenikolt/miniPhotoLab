@@ -219,11 +219,11 @@ class P_Clay:
             m = o.modifiers.new('d', 'DECIMATE')
             m.ratio = tris / len(F)
             if keep is not None:
-                w = np.clip(1 - keep(V), 0, 1)
+                w = np.clip(1 - keep(V), .07, .7)   # ноль запер бы вершину
                 vg = o.vertex_groups.new(name='k')
                 for q in np.unique(np.round(w, 1)): vg.add(np.flatnonzero(np.round(w, 1) == q).tolist(), float(q), 'REPLACE')
                 m.vertex_group = 'k'
-                m.vertex_group_factor = 2.2
+                m.vertex_group_factor = .05   # прибавка к цене ребра — квадрат длины, поэтому мала
             vl = sc.view_layers[0]
             vl.update()
             e = o.evaluated_get(vl.depsgraph)

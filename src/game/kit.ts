@@ -85,7 +85,11 @@ export function createKit(ctx: Ctx, ui: UIRoot, store: Store) {
   people.cast = list => {
     cast(list);
     const h = ctx.live.getObjectByName('headrest');
-    if (h) h.visible = !list.length || list.includes('clemence');
+    if (h) {
+      h.visible = !list.length || list.includes('clemence');
+      // на снимке опоры не видно: хороший фотограф прятал её за моделью
+      h.traverse(o => o.layers.set(1));
+    }
     ctx.shadowsDirty();
   };
   const k = {

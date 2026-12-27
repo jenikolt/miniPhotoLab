@@ -141,7 +141,7 @@ def p_collar_band(man, clays, y, h, mat, o=(0, -.012), frame=P_ID, lift=.0015, t
     P[0] = P[-1] = (P[0] + P[-1]) / 2
     p_ribbon(man, name, frame, P, N, h, mat, th=th, up=(0, 1, 0), tone=tone)
     if ruff:
-        U = unit(np.array((0, 1.0, 0)) - N * N[:, 1:2]); p_ribbon(man, name, frame, P + U * h * .86 + N * th, N, ruff, 'lace', ruff * .28, waves or 34, .001, None, (0, 1, 0), 3, ruff * .4)
+        U = unit(np.array((0, 1.0, 0)) - N * N[:, 1:2]); p_ribbon(man, name, frame, P + U * h * .86 + N * th, N, ruff, 'lace', ruff * .28, waves or 26, .001, None, (0, 1, 0), 2, ruff * .4)
     return P, N
 
 def p_shawl(man, c, fr, name, mat, inner, outer, lift=.005, th=.003, nj=8, stripes=None, tone=None, wave=0):

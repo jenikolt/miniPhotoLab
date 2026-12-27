@@ -39,7 +39,6 @@ type Weigh = (p: THREE.Vector3) => W;
 /** Веса лица и шеи. Точки сустава — из узлов модели, оси лица — оси узла head. */
 function headWeights(b: Record<string, Bone>, toHead: THREE.Matrix4, cat: boolean): Weigh {
   const N = b.neck.at,
-    H = b.head.at,
     L = (n: string) => b[n]?.at.clone().applyMatrix4(toHead),
     mL = L('mL'), mR = L('mR'), ck = [L('ckL'), L('ckR')], br = [L('browL'), L('browR')],
     q = new THREE.Vector3(),
@@ -51,8 +50,7 @@ function headWeights(b: Record<string, Bone>, toHead: THREE.Matrix4, cat: boolea
     const w: W = {},
       toNeck = sm(N.y - 0.03, N.y + 0.015, p.y),
       c = q.y + 0.9 * Math.max(0, q.z),
-      hd = cat ? sm(-0.03, 0.01, q.y + 0.4 * q.z) : sm(-0.05, -0.004, c);
-    void H;
+      hd = cat ? sm(-0.03, 0.01, q.y + 0.4 * q.z) : sm(-0.05 * k, -0.004, c);
     w.chest = 1 - toNeck;
     w.neck = toNeck * (1 - hd);
     let rest = toNeck * hd;

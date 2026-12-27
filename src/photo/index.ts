@@ -36,7 +36,9 @@ export function createPhoto(ctx: Ctx): PhotoLab {
   }
   const cam = new THREE.PerspectiveCamera(FRAMES.portrait.fov, PLATE.w / PLATE.h, 0.35, 40);
   cam.position.set(...LENS);
+  let deep = false;
   const lens = (f: keyof typeof FRAMES) => {
+    deep = f === 'group';
     cam.fov = FRAMES[f].fov;
     cam.lookAt(LENS[0] - 2.4, FRAMES[f].y, LENS[2]);
     cam.updateProjectionMatrix();
@@ -98,14 +100,18 @@ export function createPhoto(ctx: Ctx): PhotoLab {
     turned = false;
   const defocus = (k: number) => {
     // ошибка k = ±1: резкость на 1.1 м ближе или дальше
-    lensM.uniforms.uFocus.value = 1 / (1 / FOCUS + k * 0.24);
-    lensM.uniforms.uCoc.value = 0.12;
+    // группу снимают с диафрагмой поменьше: резких планов больше, а промах наводки виден так же
+    const open = deep ? 0.045 : 0.12;
+    lensM.uniforms.uFocus.value = 1 / (1 / FOCUS + (k * 0.24 * 0.12) / open);
+    lensM.uniforms.uCoc.value = open;
   };
   /** Снять кадр объективом: сцена, глубина, размытие. */
   const shot = () => {
     const was = r.getRenderTarget(),
       vis = [plate.root.visible, sheet.root.visible];
     plate.root.visible = sheet.root.visible = glass.visible = false;
+    // в проверках время идёт без отрисовки: положения предметов надо обновить самим
+    if (ctx.qa) ctx.scene.updateMatrixWorld();
     r.setRenderTarget(raw);
     r.render(ctx.scene, cam);
     r.setRenderTarget(was);

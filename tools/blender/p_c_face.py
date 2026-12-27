@@ -1,7 +1,7 @@
 # p_c_face.py — голова. Местные оси: y = 0 — линия глаз, x = 0 — середина, z = 0 — плоскость ушей, лицо к +Z; метры (высота головы около .23).
 # Веко — скорлупа на оси глаза под кожей: край выреза над ним даёт складку. Рот, щёки, брови двигает игра весами вокруг узлов mL, ckL, browL, jaw.
 P_FACE = dict(
-    tris=11000,     wide=1.0, jaw=1.0, chin=1.0, chin_y=0.0, cheek=1.0, age=0.0, male=0.0, child=0.0, full=0.0,
+    tris=12500,     wide=1.0, jaw=1.0, chin=1.0, chin_y=0.0, cheek=1.0, age=0.0, male=0.0, child=0.0, full=0.0,
     ex=.0322, eye=.0176, open=1.0, lid=22.0, iris=(.30, .27, .16), iris_r=.0072, tilt=1.0, crease=1.0,
     nose_w=1.0, nose_l=0.0, nose_z=0.0, bridge=0.0, tip=1.0,
     mouth_w=1.0, lip=1.0, mouth_y=0.0, corner=0.0,
@@ -105,7 +105,7 @@ def p_head(man, fr, **o):
         q = np.stack([np.linalg.norm((V - (s * g.ex, 0, Z + .012)) / (1.25, 1, 1), axis=1) for s in (-1, 1)]).min(0); return 1 - p_sm(.016, .027, q)
     def keep(V):
         m = np.linalg.norm((V - (0, my, .095)) / (1.5, 1, 1), axis=1); n = np.linalg.norm(V - (0, ny - .004, .098), axis=1)
-        q = np.maximum.reduce([near_eye(V), 1 - p_sm(.012, .026, m), .8 * (1 - p_sm(.012, .026, n)), .45 * (V[:, 2] > .02), .4 * (np.abs(V[:, 0]) > .066)])
+        q = np.maximum.reduce([near_eye(V), 1 - p_sm(.012, .026, m), .8 * (1 - p_sm(.012, .026, n)), .55 * (V[:, 2] > .0), .75 * (np.abs(V[:, 0]) > .070 * W) * (V[:, 1] > -.06), 1 - p_sm(.003, .008, -brow(V))])
         return np.where(V[:, 1] < -.12, .1, q)
     def skin(V):
         X, Y, Zz = np.abs(V[:, 0]), V[:, 1], V[:, 2]
@@ -126,7 +126,7 @@ def p_head(man, fr, **o):
         return T
     def lips(V):
         t = np.clip((np.abs(V[:, 1] - my - .0004)) / .003, 0, 1)
-        return (.55 + .45 * t) * g.lips_tone * (1 - .18 * np.exp(-((np.abs(V[:, 0]) - w) / .004) ** 2))
+        return (np.array(g.lips_tone, float) * np.ones(3))[None] * ((.55 + .45 * t) * (1 - .18 * np.exp(-((np.abs(V[:, 0]) - w) / .004) ** 2)))[:, None]
     man.mesh('m_head', c, g.skin, g.tris, [(lipm, g.lips), (brow, g.brow_mat)] if bw else [(lipm, g.lips)],
         {g.skin: skin, g.lips: lips, g.brow_mat: lambda V: np.full(len(V), g.brow_tone)}, fr, 0, keep, 1)
     # ----- глаза и веки -----

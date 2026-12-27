@@ -15,7 +15,7 @@ def p_over(S, K, u, puff, W=1.0):
 def p_hair_up(man, fr, mat, W=1.0, knot=(0, .128, -.034), puff=.024, low=.006, front=1.0, n=33, r=.0098, tris=12000, seed=3, tone=(.5, 1.5), line=P_LINE, part=None, knotr=.03, grey=None, extra=None, wave=.004, h=.0018):
     """Высокая причёска: пряди от всего края вверх к узлу. part — x пробора; extra(c) — чёлка, локоны, шиньон."""
     c = man.clay((-.13, -.115, -.15), (.13, .215, .125), h, fr)
-    c.ell((0, .046, -.021), (.0755 * W, .083, .091))
+    c.ell((0, .046, -.021), (.0755 * W, .083, .091)) if part is None else c.ell((0, .046, -.0225), (.0775 * W, .0895, .0925))
     P = spline(line, 8); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
     R = random.Random(seed); K = np.array(knot, float)
     for i in range(n):
@@ -24,7 +24,7 @@ def p_hair_up(man, fr, mat, W=1.0, knot=(0, .128, -.034), puff=.024, low=.006, f
             S = np.array([np.interp(f, L, P[:, a]) for a in range(3)]) * (s * W, 1, 1)
             a = f / L[-1]; pf = (puff * front if a < .55 else puff * .55) * R.uniform(.86, 1.12)
             sway = R.uniform(-1, 1) * wave; q = []
-            kk = K if part is None or a > .5 else np.array((s * .03, K[1] - .012, K[2] + .012))
+            kk = K if part is None or a > .5 else np.array((s * .012, K[1] - .008, K[2] + .008))
             for u in (0, .10, .26, .46, .68, .88, 1):
                 b = p_over(S, kk, min(u, .93), low * .4 + (pf + low) * math.sin(min(1, u * 1.06) ** .72 * PI) ** .8, W)
                 if u == 0: b = S + unit(S - (0, .02, -.02)) * .0005
@@ -57,7 +57,7 @@ def p_curl(c, at, r=.0075, th=.0033, turns=1.35, s=1, out=(0, 0, 1), start=0.0, 
 def p_hair_down(man, fr, mat, ends, crown=(0, .119, -.03), n=40, r=.010, puff=.007, tris=6000, seed=4, tone=(.55, 1.45), W=1.0, wave=.004, h=.0018, groove=.0010, lift=.002, k=.0011, extra=None):
     """Короткая стрижка: пряди от пробора или макушки к линии ends (точки правой половины, спереди назад)."""
     c = man.clay((-.115, -.115, -.14), (.115, .155, .125), h, fr)
-    c.ell((0, .046, -.021), (.0755 * W, .0815, .091))
+    c.ell((0, .046, -.022), (.0785 * W, .0835, .092))
     P = spline(ends, 8); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; R = random.Random(seed); K = np.array(crown, float)
     for i in range(n):
         for s in (-1, 1):

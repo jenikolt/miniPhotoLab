@@ -13,15 +13,15 @@ export function createWalls(k: Kit, prints: Prints): Part {
     wall = (id: PrintId, h: number, z: number, y: number, o: Parameters<Prints['hang']>[5] = {}) => prints.hang(id, h, [X, y, z], -90, to, o);
   // перегородка: за двадцать лет развешано без плана, самые дорогие ближе к мадам
   wall('perrin', 0.4, -1.42, 1.82, { oval: true, mat: 0.04, bar: 0.034, wood: gold });
-  wall('dame', 0.36, -0.88, 1.86, { bar: 0.045, wood: gold });
+  wall('dame', 0.36, -0.92, 1.86, { bar: 0.045, wood: gold });
   wall('mariee', 0.27, -1.86, 1.94, { bar: 0.03 });
   wall('grandmere', 0.17, -1.86, 1.52, { oval: true, bar: 0.022, wood: 'walnutDark' });
   wall('jumelles', 0.2, -1.09, 1.36, { bar: 0.024 });
   wall('baryton', 0.22, -0.82, 1.38, { bar: 0.03, wood: 'walnutDark' });
-  wall('capitaine', 0.24, -0.44, 1.94, { bar: 0.028 });
-  wall('marin', 0.17, -0.5, 1.5, { oval: true, bar: 0.017, wood: gold });
-  wall('cuisinier', 0.22, -0.13, 1.93, { bar: 0.03, wood: 'walnutDark' });
-  wall('soldat', 0.18, -0.2, 1.5, { bar: 0.02, rz: 2.2 });
+  wall('capitaine', 0.24, -0.57, 1.94, { bar: 0.028 });
+  wall('marin', 0.17, -0.53, 1.5, { oval: true, bar: 0.017, wood: gold });
+  wall('cuisinier', 0.2, -0.305, 1.93, { bar: 0.028, wood: 'walnutDark' });
+  wall('soldat', 0.18, -0.27, 1.5, { bar: 0.02, rz: 2.2 });
   wall('famille', 0.3, -0.78, 2.42, { bar: 0.036 });
   wall('lutteur', 0.22, -1.32, 2.36, { bar: 0.026, wood: 'walnutDark' });
   wall('cycliste', 0.24, -0.3, 2.42, { bar: 0.026 });
@@ -30,8 +30,8 @@ export function createWalls(k: Kit, prints: Prints): Part {
   for (const [y, z, r] of [[2.05, -1.55, 38], [1.99, -1.57, 38]]) k.put(k.box(0.004, 0.022, 0.2, 0x17151a, 0.4), { at: [X - 0.05, y, z], rx: r }, to);
   // табличка для сидящего на стуле, под ней цены
   const st = PAGES.still;
-  k.put(k.leaf(st.w, st.h, page('still'), 0.9), { at: [X - 0.012, 1.98, 0.42 - 0.02], ry: -90 }, to).scale.setScalar(0.8);
-  prints.hang(page('prices'), 0.38, [X, 1.5, 0.33], -90, to, { ratio: 0.27 / 0.38, mat: 0, bar: 0.02, wood: 'walnutDark' });
+  k.put(k.leaf(st.w, st.h, page('still'), 0.9), { at: [X - 0.012, 2.52, 0.26], ry: -90 }, to).scale.setScalar(0.8);
+  prints.hang(page('prices'), 0.38, [X, 1.48, 0.29], -90, to, { ratio: 0.27 / 0.38, mat: 0, bar: 0.02, wood: 'walnutDark' });
   // простенок: над зеркалом и по бокам
   const Z = S.z0 + 0.006;
   prints.hang('veuve', 0.14, [0.29, 1.98, Z], 0, to, { oval: true, bar: 0.014, wood: gold, mat: 0.012 });
@@ -61,14 +61,14 @@ function poster(k: Kit, prints: Prints) {
 }
 /** Часы идут по времени сцены: без четверти три, свет ещё хорош. */
 function clock(k: Kit): Part {
-  const src = k.model('da_clock', { at: [S.x1 - 0.07, 1.58, 0.02], ry: -90 }, null),
+  const src = k.model('da_clock', { at: [S.x1 - 0.07, 1.6, -0.02], ry: -90 }, null, { all: true }),
     d = PAGES.dial,
     dial = k.mesh(k.map(new THREE.CircleGeometry(d.w / 2, 36), k.cell('dial', 0, 0, () => {})), 0xffffff, 0.3);
   dial.position.set(0, 0.485, 0.0625);
   src.add(dial);
   const { node, kids } = k.loose(src, ['pend', 'hour', 'minute']);
   void node;
-  k.tap('clock', 'Часы', ['Спешат на пять минут. Мадам: «Зато клиенты не опаздывают».', 'Маятник тише секундной стрелки. По нему здесь считали выдержку до вас.'], [0.18, 0.8, 0.34], [S.x1 - 0.1, 1.96, 0.02], { sound: 'tick' });
+  k.tap('clock', 'Часы', ['Спешат на пять минут. Мадам: «Зато клиенты не опаздывают».', 'Маятник тише секундной стрелки. По нему здесь считали выдержку до вас.'], [0.18, 0.8, 0.34], [S.x1 - 0.1, 1.98, -0.02], { sound: 'tick' });
   const start = 14.75 * 3600;
   return {
     update(_dt, t) {

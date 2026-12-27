@@ -49,12 +49,12 @@ export function createBalconyDecor(k: Kit): Part {
   const blown = (pts: [number, number][], color: number, at: readonly [number, number, number], ry: number) => {
     const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), 1).rotateX(-Math.PI / 2),
       a = g.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < a.count; i++) a.setY(i, Math.abs(a.getX(i)) * 0.35 + a.getZ(i) ** 2 * 3);
+    for (let i = 0; i < a.count; i++) a.setY(i, Math.abs(a.getX(i)) * 0.35 + a.getZ(i) ** 2 * 6);
     g.computeVertexNormals();
     k.put(k.solid(g, color, 0.15), { at, ry }, top);
   };
-  blown([[0.0015, -0.03], [0.002, -0.014], [0.014, -0.016], [0.011, -0.006], [0.022, 0.002], [0.012, 0.006], [0.013, 0.014], [0.005, 0.012], [0, 0.026], [-0.005, 0.012], [-0.013, 0.014], [-0.012, 0.006], [-0.022, 0.002], [-0.011, -0.006], [-0.014, -0.016], [-0.002, -0.014], [-0.0015, -0.03]], 0xb8651f, [-0.235, 0.004, 0.115], 40);
-  blown([[0, -0.04], [0.002, -0.022], [0.0075, -0.012], [0.008, 0.012], [0, 0.034], [-0.005, 0.014], [-0.0055, -0.012], [-0.001, -0.022]], 0x8f959c, [0.545, 0.004, 0.05], -58);
+  blown([[0.0015, -0.03], [0.002, -0.014], [0.014, -0.016], [0.011, -0.006], [0.022, 0.002], [0.012, 0.006], [0.013, 0.014], [0.005, 0.012], [0, 0.026], [-0.005, 0.012], [-0.013, 0.014], [-0.012, 0.006], [-0.022, 0.002], [-0.011, -0.006], [-0.014, -0.016], [-0.002, -0.014], [-0.0015, -0.03]], 0x8a4c22, [-0.235, 0.004, 0.115], 40);
+  blown([[0, -0.04], [0.002, -0.022], [0.0075, -0.012], [0.008, 0.012], [0, 0.034], [-0.005, 0.014], [-0.0055, -0.012], [-0.001, -0.022]], 0xb9bdc0, [0.545, 0.004, 0.05], -58);
   to.add(top);
   // ── голуби
   const birds = [
@@ -62,7 +62,7 @@ export function createBalconyDecor(k: Kit): Part {
     { at: [4.86, 0.975, back] as const, ry: -70 },
     { at: [B.x1 - 0.02, 0.975, 0.98] as const, ry: -110 },
   ].map((p, i) => {
-    const { node, kids } = k.loose(k.model('da_pigeon', { at: p.at, ry: p.ry, k: 1.05 }, null, { all: true, tint: i === 1 ? { woolGrey: 0x9a8f88, zinc: 0xc9beb4 } : undefined }), ['head', 'tail'], true);
+    const { node, kids } = k.loose(k.model('da_pigeon', { at: p.at, ry: p.ry, k: 1.05 }, null, { all: true, tint: i === 1 ? { woolGrey: 0x9a8f88, zinc: 0xc9beb4 } : undefined }), ['head']);
     return { node, head: kids.head, home: node.position.clone(), ry: node.rotation.y, ph: i * 2.3, fly: 0, back: 0 };
   });
   let gust = 0;

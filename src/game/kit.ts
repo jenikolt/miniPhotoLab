@@ -80,6 +80,14 @@ export function createKit(ctx: Ctx, ui: UIRoot, store: Store) {
   const thing = { plate: photo.plate, sheet: photo.sheet, mount } as Record<'plate' | 'sheet' | 'mount', THREE.Object3D>;
   /** Высота над слотом: пластина под листом, лист на картоне. */
   const lift = { plate: 0, sheet: 0, mount: 0 };
+  // подголовник стоит только у портрета: коту он ни к чему, а в группе торчит за отцом
+  const { cast } = people;
+  people.cast = list => {
+    cast(list);
+    const h = ctx.live.getObjectByName('headrest');
+    if (h) h.visible = !list.length || list.includes('clemence');
+    ctx.shadowsDirty();
+  };
   const k = {
     ctx,
     ui,

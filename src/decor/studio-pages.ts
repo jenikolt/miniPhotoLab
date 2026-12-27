@@ -150,7 +150,7 @@ export const PAGES: Record<string, Page> = {
     draw(g, w, h) {
       paper(g, w, h, '#efe5cc');
       ['10 h 20  soleil', '10 h 32  nuage', '10 h 33  soleil', '10 h 40  pigeon', '10 h 41  soleil'].forEach((s, i) => {
-        text(g, s, w * 0.07, h * (0.14 + i * 0.17), hand(14), i === 3 ? '#8f1d1d' : '#2d3f74', 'left');
+        text(g, s, w * 0.07, h * (0.14 + i * 0.17), hand(12), i === 3 ? '#8f1d1d' : '#2d3f74', 'left');
         rule(g, w * 0.05, w * 0.95, h * (0.2 + i * 0.17), 'rgba(60,80,140,.25)', 1);
       });
     },

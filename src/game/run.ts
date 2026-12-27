@@ -115,7 +115,8 @@ export async function run(k: Kit, job: Job, resumed: boolean): Promise<boolean> 
     job.turned = photo.turned;
     if (s === 'expose') {
       job.region = photo.region;
-      await store.putPlate(job.id, photo.export());
+      // не ждём: запись идёт сама, а без неё продолжение просто начнёт со света
+      void store.putPlate(job.id, photo.export());
     }
     if (r === 'reshoot') {
       job.attempt++;

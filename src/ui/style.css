@@ -176,4 +176,9 @@ canvas.pic, img.pic { display: block; width: 100%; background: #efe5cf; padding:
   #foot > * { flex: 1 1 40%; }
   h2 { font-size: 20px; }
 }
+/* компьютер и планшет боком: карточка справа, сцена не закрыта */
+@media (min-width: 900px) and (min-height: 521px) and (orientation: landscape) {
+  #panel { left: auto; right: calc(14px + var(--sar)); translate: 0; width: 372px; max-height: calc(100% - 92px); }
+  .lefty #panel { right: auto; left: calc(14px + var(--sal)); }
+}
 @media (prefers-reduced-motion: reduce) { #hint svg, .spot.mark i { animation-duration: 4s; } }

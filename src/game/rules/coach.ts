@@ -3,11 +3,11 @@
 import type { Live } from '../schema';
 type Of<S extends Live['step']> = Extract<Live, { step: S }>;
 /** Общие границы: ими же пользуется тест новичка. */
-export const READY = { face: 0.92, dev: 0.7, devMax: 1.75, print: 0.8, printMax: 1.3, tone: 0.4, toneMax: 1.2, focus: 0.1, still: 0.35 };
+export const READY = { face: 0.92, dev: 0.7, devMax: 1.75, print: 0.9, printMax: 1.3, tone: 0.4, toneMax: 1.2, focus: 0.1, still: 0.35, calm: 0.14 };
 function light(s: Of<'light'>) {
   if (s.sec > 9) return 'Темно. Потяните шторы, впустите свет';
   if (s.side < 0.25 && s.roof > 0.5) return 'Лицо плоское. Приоткройте боковую штору';
-  if (s.roof < 0.12 && s.side > 0.5) return 'Полщеки в тени. Мягче будет, если приоткрыть верх';
+  if (s.roof < 0.12 && s.side > 0.5) return 'Полщеки в тени. Так и снять или приоткрыть верх?';
   if (s.sec > 5.5) return 'Ещё темновато: сидеть смирно придётся долго';
   if (s.sec < 3) return 'Света много, сидеть недолго. Можно наводить';
   return 'Лицо хорошо вылеплено. Можно наводить';
@@ -23,6 +23,7 @@ function expose(s: Of<'expose'>) {
     k = s.t / Math.max(0.1, s.need);
   if (s.phase === 'ready') {
     if (wild) return s.order === 'family' ? 'Эмиль вертится. Подождите или выпустите птичку' : s.order === 'red' ? 'Пусть сядет поудобнее. Подождите' : 'Не сидится. Подождите или выпустите птичку';
+    if (s.fidget > READY.calm) return s.order === 'family' ? 'Эмиль ёрзает. Дождитесь, пока совсем затихнет' : 'Уже ёрзает. Дождитесь, пока совсем затихнет';
     if (s.bird) return 'Все смотрят на птичку. Снимайте крышку!';
     return s.order === 'family' ? 'Эмиль затих. Снимайте крышку!' : 'Снимите крышку и считайте вместе со мной';
   }
@@ -41,7 +42,7 @@ export const developed = (t: number, face: number) => (face >= READY.face && t >
 function develop(s: Of<'develop'>) {
   const ready = developed(s.t, s.face);
   if (ready && (s.t > 1.9 || s.face > 1.45)) return 'Хватит, чернеет уже вся пластина. Вынимайте!';
-  if (ready) return 'Лицо плотное, платье проступило. Вынимайте';
+  if (ready) return 'Лицо плотное, тени проступили. Вынимайте';
   if (s.peek) return s.t < 0.35 ? 'Едва видно. Опустите обратно' : 'Лицо ещё прозрачное. Опустите обратно';
   if (s.even < 0.5) return 'Раствор стоит, пойдут пятна. Качайте ванночку';
   if (s.t < 0.12) return 'Качайте ванночку влево и вправо, не спеша';

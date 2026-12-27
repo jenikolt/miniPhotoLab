@@ -21,24 +21,23 @@ const paint = (r = 0.42, o: Def = {}): Def => ({ r, grime: 0.08, peel: 0.03, wea
   wood = (r = 0.5, o: Def = {}): Def => ({ r, wood: 0.9, grime: 0.14, scratch: 0.18, dust: 0.2, ...o }),
   paper = (o: Def = {}): Def => ({ r: 0.86, fiber: 1, fiberK: 0.07, fiberT: 0.25, thin: 0.15, two: true, ...o }),
   cloth = (o: Def = {}): Def => ({ r: 0.92, fiber: 2, fiberK: 0.3, fiberT: 0.26, fuzz: 0.35, grime: 0.08, ...o }),
-  skin: Def = { r: 0.56, fuzz: 0.25, thin: 0.15 },
+  skin: Def = { r: 0.5, fuzz: 0.2, thin: 0.06, skin: 1 },
   hair: Def = { r: 0.5, brush: 0.35, brushT: 0.3, fuzz: 0.3 },
   /** Стекло и жидкость в нём. */
   clear = (alpha: number, r = 0.05, o: Def = {}): Def => ({ r, alpha, glass: true, two: true, env: 1.2, ...o }),
   liquid = (alpha: number): Def => ({ r: 0.05, alpha, thin: 0.6 }),
   silk = (o: Def = {}): Def => cloth({ r: 0.42, fiberK: 0.08, fuzz: 0.5, ...o });
-/** Черновая таблица ведущего: художник переписывает. */
 const DEF: Record<MatName, Def> = {
-  walnut: wood(), walnutDark: wood(0.4), oak: wood(0.55), mahogany: wood(0.32), parquet: wood(0.45),
+  walnut: wood(), walnutDark: wood(0.4), oak: wood(0.55), mahogany: wood(0.32), parquet: { r: 0.4, pat: 'parquet', patT: 1.1314, patWorld: true, grime: 0.3, scratch: 0.3, env: 0.9 },
   brass: metal(0.25, { env: 1.3 }), brassOld: metal(0.42), iron: metal(0.5), steel: metal(0.34), zinc: metal(0.55, { m: 0.7 }), copper: metal(0.3), castIron: metal(0.6, { m: 0.6 }), gold: metal(0.22, { env: 1.4 }),
-  plaster: { r: 0.92, grime: 0.12, peel: 0.05, peelT: 0.6 }, wallpaper: { r: 0.85, grime: 0.08 }, wallDark: { r: 0.9, grime: 0.15 }, paintGreen: paint(0.5), paintWhite: paint(0.45),
-  tileFloor: { r: 0.6, grime: 0.3 }, brick: { r: 0.9, grime: 0.5 }, slate: { r: 0.7, grime: 0.4 }, stone: { r: 0.85, grime: 0.3 }, glassFrame: paint(0.5),
+  plaster: { r: 0.92, grime: 0.12, peel: 0.05, peelT: 0.6 }, wallpaper: { r: 0.8, grime: 0.16, pat: 'wallpaper', patT: 0.36, patN: 0.35, patWorld: true, dust: 0.3 }, wallDark: { r: 0.9, grime: 0.15 }, paintGreen: paint(0.5), paintWhite: paint(0.45),
+  tileFloor: { r: 0.42, grime: 0.35, scratch: 0.2, pat: 'tile', patT: 1.05, patN: 0.5, patWorld: true }, brick: { r: 0.9, grime: 0.5 }, slate: { r: 0.7, grime: 0.4 }, stone: { r: 0.85, grime: 0.3 }, glassFrame: paint(0.5),
   velvetBlack: cloth({ fuzz: 0.9 }), velvetRose: cloth({ fuzz: 0.9 }), canvasBackdrop: cloth({ two: true, fiberK: 0.15 }), linen: cloth(), curtainBlue: cloth({ two: true, thin: 0.6 }), curtainWhite: cloth({ two: true, thin: 0.9 }), carpet: cloth({ fuzz: 0.5 }),
-  leatherBrown: { r: 0.45, fiber: 3, fiberK: 0.35 }, leatherBellows: { r: 0.5, fiber: 3, fiberK: 0.3 }, silkRed: silk(), silkCream: silk(), woolBlack: cloth(), woolGrey: cloth(), woolNavy: cloth(), cottonWhite: cloth({ fiberK: 0.08 }), lace: cloth({ two: true, fiberK: 0.5 }), tweed: cloth({ fiberK: 0.5 }), straw: cloth({ r: 0.7 }),
+  leatherBrown: { r: 0.45, fiber: 3, fiberK: 0.35 }, leatherBellows: { r: 0.5, fiber: 3, fiberK: 0.3 }, silkRed: silk(), silkCream: silk(), woolBlack: cloth(), woolGrey: cloth(), woolNavy: cloth(), cottonWhite: cloth({ fiberK: 0.08 }), lace: cloth({ two: true, fiberK: 0.1, pat: 'lace', patT: 0.1 }), tweed: cloth({ fiberK: 0.5 }), straw: cloth({ r: 0.7 }),
   skin, skinPale: skin, skinOld: skin, hairDark: hair, hairBrown: hair, hairRed: hair, hairGrey: hair, furTabby: cloth({ fuzz: 0.8 }), furWhite: cloth({ fuzz: 0.8 }), eyeWhite: { r: 0.2 }, eyeDark: { r: 0.12 }, lips: { r: 0.42 },
   paper: paper(), paperOld: paper(), card: paper({ r: 0.7, two: false }), cardboard: paper({ two: false, fiberK: 0.2 }), cork: { r: 0.9, grime: 0.6 }, wax: { r: 0.4 }, rubber: { r: 0.7 }, porcelain: { r: 0.14 }, enamelWhite: { r: 0.2 }, enamelChip: { r: 0.4 }, papierMache: { r: 0.8 }, feather: cloth({ two: true }), leaf: { r: 0.5, two: true, thin: 0.5 }, soil: { r: 1 }, bread: { r: 0.8 },
   glass: clear(0.14), glassAmber: clear(0.8, 0.08), glassGreen: clear(0.6), glassBlue: clear(0.6), glassFrost: clear(0.6, 0.5), liquidClear: liquid(0.35), liquidDev: liquid(0.6), liquidGold: liquid(0.5),
-  glowRuby: { r: 0.4, ei: 2.6, glow: 2 }, glowYellow: { r: 0.5, ei: 1.5, glow: 3 }, glowSky: { r: 0.5, ei: 1, glow: 1 }, glowEmber: { r: 0.6, ei: 1.6, glow: 1 },
+  glowRuby: { r: 0.4, ei: 0.8, glow: 2 }, glowYellow: { r: 0.5, ei: 1.5, glow: 3 }, glowSky: { r: 0.5, ei: 1, glow: 1 }, glowEmber: { r: 0.6, ei: 1.6, glow: 1 },
 };
 export function createMats(ctx: Ctx): Mats {
   const cache = new Map<string, THREE.MeshStandardMaterial>(),

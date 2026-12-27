@@ -6,7 +6,7 @@ import { patchStandard } from './shade';
 /** Художник: материалы, свет, фон. Кадр собирает post.ts. */
 export function createArt(ctx: Ctx): Part {
   // правка шейдера — до первой компиляции
-  patchStandard(n => ctx.assets.texture(n));
+  patchStandard(n => ctx.assets.texture(n), ctx.quality.level);
   ctx.mats = createMats(ctx);
   const lights = createLights(ctx);
   createBackdrop(ctx);

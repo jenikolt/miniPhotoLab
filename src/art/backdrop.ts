@@ -10,7 +10,7 @@ uniform vec4 uArt[ ${artUniform.value.length} ];
 float hash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 /* цвет по высоте взгляда: 0 — стол, 1 — верх */
 vec3 backdrop( float h ) {
-  return mix( vec3( 0.40, 0.34, 0.27 ), vec3( 0.66, 0.63, 0.57 ), smoothstep( -0.75, 0.25, h ) );
+  return mix( vec3( 0.125, 0.100, 0.078 ), vec3( 0.275, 0.262, 0.240 ), smoothstep( -0.75, 0.30, h ) );
 }`;
 export function createBackdrop(ctx: Ctx) {
   const uniforms = { uArt: artUniform },

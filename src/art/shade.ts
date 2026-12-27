@@ -1,8 +1,8 @@
 // Правка стандартного материала three, одна на всё приложение: северное остекление со шторами, рубиновый и жёлтый свет тёмной комнаты,
 // солнце только на балконе, фактура краски, металла, ткани и покрытий. Меняется ShaderLib, поэтому действует и на чужие MeshStandardMaterial, и на clone().
-// Источников three всего два (солнце с тенью и небо); остальной свет считается здесь по формулам — это дёшево и не растит число программ.
+// Источники three дают только тени и небо: солнце балкона, боковое и верхнее окно ателье (lights.ts). Сам свет окон и ламп считается здесь по формулам.
 import * as THREE from 'three';
-import { AT, GLASS, LAB } from '../core/layout';
+import { AT, GLASS, LAB, LENS, SEATS } from '../core/layout';
 import { A, artUniform, blank, sharedTexture } from './shared';
 
 /** Особенности материала. Числа уходят в униформы uLook, поэтому на всю палитру хватает нескольких программ; clone() их сохраняет. */
@@ -20,8 +20,9 @@ export interface Look {
   fiberK?: number;
   fiberT?: number;
   /** ворс: светлая кайма */ fuzz?: number;
-  /** просвечивает: еда, листья, ткань, 0..1 */ thin?: number;
-  /** рисунок покрытия: карта, метров на плитку, сила рельефа (0 — карта цветная), по миру ли */ pat?: 'parquet' | 'tile' | 'carpet' | 'paper';
+  /** просвечивает: листья, ткань, бумага, 0..1 */ thin?: number;
+  /** кожа: тень на краю теплеет, 0..1 */ skin?: number;
+  /** рисунок покрытия: карта, метров на плитку, сила рельефа (0 — карта цветная), по миру ли */ pat?: 'parquet' | 'tile' | 'wallpaper' | 'lace';
   patT?: number;
   patN?: number;
   patWorld?: boolean;
@@ -52,6 +53,7 @@ varying vec3 vArtP, vArtN;
 #define kGLOW uLook[ 4 ].w
 #define kSURF uLook[ 5 ].x
 #define kGLASS uLook[ 5 ].y
+#define kSKIN uLook[ 5 ].z
 #define kPAT uLook[ 6 ]
 #define aENV uArt[ ${A.ENV} ]
 #define aFILL uArt[ ${A.FILL} ]
@@ -67,8 +69,25 @@ float artSpec( vec3 N, vec3 V, vec3 l, float al, float NV ) {
   vec3 h = normalize( V + l ); float nh = clamp( dot( N, h ), 0.0, 1.0 ), nl = clamp( dot( N, l ), 0.0, 1.0 ), a2 = al * al, k = al * 0.5;
   return a2 / ( 3.1416 * pow( nh * nh * ( a2 - 1.0 ) + 1.0, 2.0 ) ) * 0.25 / ( ( NV * ( 1.0 - k ) + k ) * ( nl * ( 1.0 - k ) + k ) ) * nl;
 }
+/* рассеяние: у кожи красный заходит за край тени дальше синего, поэтому и пластина, и глаз видят живое лицо */
+vec3 artDiff( float nl, float wrap ) { return mix( vec3( max( nl * ( 1.0 - wrap ) + wrap, 0.0 ) ), max( ( vec3( nl ) + vec3( 0.30, 0.20, 0.16 ) ) / vec3( 1.30, 1.20, 1.16 ), 0.0 ), kSKIN ); }
+#if NUM_DIR_LIGHT_SHADOWS > 2
+/* мягкая тень от большого окна: у модели узкая, на полу и заднике широкая. r — размытие в долях карты */
+float artSoft( sampler2DShadow m, vec4 c, float r, float bias ) {
+  vec3 q = c.xyz / c.w; if ( q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0 || q.z > 1.0 ) return 1.0;
+  /* объектив копит кадры: для него зерно каждый раз своё и на снимке исчезает */
+  float a = 6.2832 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) + ( distance( cameraPosition, __LENS__ ) < 0.01 ? uArt[ __ZONE__ ].z * 7.31 : 0.0 ) ), s = 0.0;
+  for ( int i = 0; i < __TAPS__; i ++ ) { float k = ( float( i ) + 0.5 ) / __TAPS__.0, b = a + float( i ) * 2.39996; s += texture( m, vec3( q.xy + vec2( cos( b ), sin( b ) ) * sqrt( k ) * r, q.z - bias - r * 0.02 ) ); }
+  /* к краю карты тень сходит на нет */
+  vec2 e = min( q.xy, 1.0 - q.xy ); return mix( 1.0, s / __TAPS__.0, smoothstep( 0.0, 0.06, min( e.x, e.y ) ) );
+}
+#endif
 /* места макета: ателье, тёмная комната, балкон и улица */
-vec3 artZone( vec3 p ) { float l = step( ${f(LAB.x0 - 0.05)}, p.x ) * step( p.x, ${f(LAB.x1 + 0.05)} ) * step( p.z, ${f(LAB.z1 + 0.1)} ) * step( -0.02, p.y ), b = step( ${f(LAB.x1 + 0.05)}, p.x ); return vec3( ( 1.0 - l ) * ( 1.0 - b ), l, b ); }
+vec3 artZone( vec3 p ) {
+  float o = max( step( p.z, -2.33 ), step( p.x, -4.68 ) ), b = max( step( ${f(LAB.x1 + 0.05)}, p.x ), o );
+  float l = step( ${f(LAB.x0 - 0.05)}, p.x ) * step( p.z, ${f(LAB.z1 + 0.1)} ) * step( -0.02, p.y ) * ( 1.0 - b );
+  return vec3( ( 1.0 - l ) * ( 1.0 - b ), l, b );
+}
 `;
 /** Фактура: после нормалей и до расчёта света. */
 const SURFACE = /* glsl */ `
@@ -113,27 +132,37 @@ const LIGHT = /* glsl */ `
     float NV = clamp( dot( N, V ), 1e-3, 1.0 ), al = max( material.roughness * material.roughness, 0.004 ), roof = aENV.x, side = aENV.y, ruby = aENV.z;
     vec3 E = vec3( 0.0 ), S = vec3( 0.0 ), zone = artZone( aP + aG * 0.01 );
     /* общий рассеянный свет: в ателье зависит от штор, в тёмной комнате почти нет */
-    float amb = zone.x * ( 0.16 + 0.34 * roof + 0.16 * side ) + zone.y * mix( 0.42, 0.035, ruby ) + zone.z;
-    vec3 tone = mix( vec3( 1.0 ), mix( vec3( 1.0, 0.86, 0.62 ), vec3( 1.0, 0.10, 0.06 ), ruby ), zone.y );
+    float amb = zone.x * ( 0.07 + 0.56 * roof + 0.11 * side ) + zone.y * mix( 0.42, 0.055, ruby ) + zone.z;
+    vec3 tone = mix( vec3( 1.0 ), mix( vec3( 1.0, 0.86, 0.62 ), vec3( 0.55, 0.42, 0.62 ), ruby ), zone.y );
     irradiance *= aETINT.rgb * amb * tone; radiance *= aETINT.rgb * amb * tone;
     { float c = mix( 0.80, 1.0, smoothstep( 0.0, 0.35, aP.y + abs( N.y ) * 0.4 ) ) * mix( 0.82, 1.0, smoothstep( 0.0, 0.6, aP.z + 2.2 + max( N.z, 0.0 ) * 0.7 ) ); if ( aP.y < -0.02 ) c = 1.0; irradiance *= c; }
     /* заполняющий свет от зрителя: без тени */
-    { float fl = aFILL.w * clamp( dot( N, aFILL.xyz ) * 0.72 + 0.28, 0.0, 1.0 ) * ( zone.x * ( 0.35 + 0.4 * roof + 0.25 * side ) + zone.y * mix( 0.5, 0.03, ruby ) + zone.z * 0.5 ); E += aFCOL.rgb * tone * fl; S += aFCOL.rgb * tone * fl * artSpec( N, V, aFILL.xyz, al + 0.12, NV ) * 0.5; }
+    { float fl = aFILL.w * clamp( dot( N, aFILL.xyz ) * 0.72 + 0.28, 0.0, 1.0 ) * ( zone.x * ( 0.10 + 0.8 * roof + 0.10 * side ) + zone.y * mix( 0.5, 0.03, ruby ) + zone.z * 0.5 ); E += aFCOL.rgb * tone * fl; S += aFCOL.rgb * tone * fl * artSpec( N, V, aFILL.xyz, al + 0.12, NV ) * 0.5; }
     if ( zone.x > 0.5 ) {
-      /* остекление — две большие мягкие плоскости: отвесная (бок) и скат крыши (верх) */
+      /* остекление — две большие мягкие плоскости: отвесная (бок) и скат крыши (верх). Верх светит спереди сверху, бок — почти сбоку */
+      float far = smoothstep( 0.30, 1.0, distance( aP.xz, vec2( __SEAT__ ) ) );
+      vec2 own = vec2( 1.0 ); /* собственная тень модели от бока и верха, запечённая в вершинах: люди подставляют своё */
       for ( int i = 0; i < 2; i ++ ) {
         float k = i == 0 ? side : roof; if ( k < 0.004 ) continue;
-        vec3 c = i == 0 ? vec3( clamp( aP.x + 0.35, ${f(G.x0 + 0.6)}, ${f(G.x1 - 0.6)} ), ${f((G.y0 + G.y1) / 2 + 0.1)}, ${f(G.z1)} ) : vec3( clamp( aP.x + 0.3, ${f(G.x0 + 0.6)}, ${f(G.x1 - 0.6)} ), ${f((G.y1 + G.y2) / 2)}, ${f((G.z1 + G.z2) / 2)} );
-        vec3 m = i == 0 ? vec3( 0.0, 0.0, 1.0 ) : ${v3(0, -0.832, 0.555)}, l = c - aP; float d2 = dot( l, l ), d = sqrt( d2 ); l /= d;
-        float e = k * aSKY.w * max( -dot( l, m ) * 0.9 + 0.1, 0.0 ) / ( 0.75 + d2 ) * ( i == 0 ? 1.55 : 1.9 );
-        E += aSKY.rgb * e * max( dot( N, l ) * 0.86 + 0.14, 0.0 ); S += aSKY.rgb * e * min( artSpec( N, V, l, al + 0.10, NV ), 5.0 ) * 0.6;
+        vec3 c = i == 0 ? vec3( clamp( aP.x + 0.28, __X0__, __X1__ ), __YS__, __ZS__ ) : vec3( clamp( aP.x + 1.05, __X0__, __X1__ ), __YR__, __ZR__ );
+        vec3 m = i == 0 ? vec3( 0.0, 0.0, 1.0 ) : vec3( 0.0, -0.832, 0.555 ), l = c - aP; float d2 = dot( l, l ), d = sqrt( d2 ); l /= d;
+        float e = k * aSKY.w * max( -dot( l, m ) * 0.9 + 0.1, 0.0 ) / ( 0.75 + d2 ) * ( i == 0 ? aFCOL.w : 1.9 ), sh = 1.0;
+        #if NUM_DIR_LIGHT_SHADOWS > 2
+          if ( i == 0 ) sh = artSoft( directionalShadowMap[ 1 ], vDirectionalShadowCoord[ 1 ], mix( 0.016, 0.085, far ) * uArt[ __SHAD__ ].x, uArt[ __SHAD__ ].z );
+          else sh = artSoft( directionalShadowMap[ 2 ], vDirectionalShadowCoord[ 2 ], mix( 0.020, 0.095, far ) * uArt[ __SHAD__ ].y, uArt[ __SHAD__ ].w );
+        #endif
+        sh = min( sh, i == 0 ? own.x : own.y );
+        /* большое окно огибает предмет: полной черноты нет */
+        vec3 t = mix( vec3( sh ), pow( vec3( sh ), vec3( 0.80, 1.0, 1.06 ) ), kSKIN );
+        E += aSKY.rgb * e * artDiff( dot( N, l ), 0.12 ) * mix( vec3( 1.0 ), t, 0.86 ); S += aSKY.rgb * e * min( artSpec( N, V, l, al + 0.10, NV ), 5.0 ) * 0.6 * ( 0.25 + 0.75 * sh );
       }
     }
     if ( zone.y > 0.5 ) {
       /* рубиновый фонарь */
       vec3 l = ${v3(AT.lamp[0], AT.lamp[1], AT.lamp[2] + 0.1)} - aP; float d2 = dot( l, l ); l /= sqrt( d2 ) + 1e-4;
       float k = aRUBY.w * ruby / ( 0.16 + d2 ) * ( 0.35 + 0.65 * smoothstep( -0.5, 0.4, -l.z + 0.6 ) );
-      E += aRUBY.rgb * k * max( dot( N, l ) * 0.85 + 0.15, 0.0 ); S += aRUBY.rgb * k * min( artSpec( N, V, l, al + 0.04, NV ), 8.0 ) * 0.8;
+      /* рядом с фонарём свет рыжее, вдали густой: в темноте видно форму, а не заливку */ vec3 rc = aRUBY.rgb * k + vec3( 0.0, 0.085, 0.030 ) * k * k / ( k + 0.8 );
+      E += rc * artDiff( dot( N, l ), 0.10 ); S += ( rc + vec3( 0.0, 0.05, 0.02 ) * k ) * min( artSpec( N, V, l, al + 0.04, NV ), 8.0 ) * 0.8;
       /* окно под жёлтой занавеской в задней стене справа */
       l = ${v3(2.75, 1.9, -2.05)} - aP; d2 = dot( l, l ); l /= sqrt( d2 ) + 1e-4; k = aYEL.w * ( 1.0 - ruby ) / ( 0.6 + d2 );
       E += aYEL.rgb * k * max( dot( N, l ) * 0.8 + 0.2, 0.0 ); S += aYEL.rgb * k * min( artSpec( N, V, l, al + 0.08, NV ), 6.0 ) * 0.7;
@@ -147,7 +176,7 @@ const LIGHT = /* glsl */ `
   }`;
 let done = false;
 const MAPS: Record<string, THREE.Texture> = {};
-export function patchStandard(tex: (n: string) => THREE.Texture | null) {
+export function patchStandard(tex: (n: string) => THREE.Texture | null, level: number) {
   if (done) return;
   done = true;
   const P = THREE.ShaderLib.physical;
@@ -161,7 +190,7 @@ export function patchStandard(tex: (n: string) => THREE.Texture | null) {
     ['tFiber', 'fiber'],
   ])
     P.uniforms[u] = { value: sharedTexture(tex(n)) ?? blank() };
-  for (const n of ['parquet', 'tile', 'carpet', 'paper']) {
+  for (const n of ['parquet', 'tile', 'wallpaper', 'lace']) {
     MAPS[n] = sharedTexture(tex(n)) ?? blank();
     MAPS[n].anisotropy = 8;
   }
@@ -180,7 +209,6 @@ export function patchStandard(tex: (n: string) => THREE.Texture | null) {
   );
   P.vertexShader = v;
   let s = P.fragmentShader;
-  s = swap(s, '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + COMMON);
   s = swap(s, '#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + SURFACE);
   s = swap(
     s,
@@ -188,15 +216,23 @@ export function patchStandard(tex: (n: string) => THREE.Texture | null) {
     `#include <emissivemap_fragment>
   if ( kGLOW > 1.5 ) totalEmissiveRadiance *= kGLOW < 2.5 ? aENV.z : 1.0 - aENV.z; /* 2 — рубиновый свет, 3 — жёлтое окно */`,
   );
+  // своё место у каждого света three: 0 — солнце балкона, 1 и 2 — только тени окон ателье
   // солнце светит с юга, от зрителя: в комнаты через снятую стену оно не попадает, только на балкон и крыши
+  const loop = /#pragma unroll_loop_start\s+for \( int i = 0; i < NUM_DIR_LIGHTS[\s\S]+?#pragma unroll_loop_end/;
+  if (!loop.test(THREE.ShaderChunk.lights_fragment_begin)) console.warn('Шейдер three изменился: солнце');
   s = swap(
     s,
     '#include <lights_fragment_begin>',
-    swap(
-      THREE.ShaderChunk.lights_fragment_begin,
-      'getDirectionalLightInfo( directionalLight, directLight );',
-      `getDirectionalLightInfo( directionalLight, directLight );
-		directLight.color *= max( step( ${f(LAB.x1 + 0.04)}, aP.x ), step( aP.z, -2.35 ) );`,
+    THREE.ShaderChunk.lights_fragment_begin.replace(
+      loop,
+      () => `if ( artZone( aP + aG * 0.01 ).z > 0.5 ) {
+		getDirectionalLightInfo( directionalLights[ 0 ], directLight );
+		#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+		directionalLightShadow = directionalLightShadows[ 0 ];
+		directLight.color *= getShadow( directionalShadowMap[ 0 ], directionalLightShadow.shadowMapSize, 1.0, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ 0 ] );
+		#endif
+		RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+	}`,
     ),
   );
   s = swap(s, '#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n' + LIGHT);
@@ -207,7 +243,13 @@ export function patchStandard(tex: (n: string) => THREE.Texture | null) {
       outgoingLight = ( ( totalDiffuse + totalEmissiveRadiance ) * a + totalSpecular ) / max( diffuseColor.a, 1e-3 ); }
   #include <opaque_fragment>`,
   );
-  P.fragmentShader = s;
+  // общие функции стоят после карт теней: им нужны сэмплеры
+  s = swap(s, '#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + COMMON);
+  const N: Record<string, string> = {
+    TAPS: String([6, 10, 16][level]), ZONE: String(A.ZONE), SHAD: String(A.SHAD), LENS: v3(...LENS), SEAT: `${f(SEATS.clemence.at[0])}, ${f(SEATS.clemence.at[1])}`,
+    X0: f(G.x0 + 0.6), X1: f(G.x1 - 0.6), YS: f((G.y0 + G.y1) / 2 + 0.1), ZS: f(G.z1), YR: f((G.y1 + G.y2) / 2), ZR: f((G.z1 + G.z2) / 2),
+  };
+  P.fragmentShader = s.replace(/__([A-Z0-9]+)__/g, (_, k) => N[k]);
 }
 interface Dressed {
   artLook?: THREE.Vector4[];
@@ -231,7 +273,7 @@ export function dress<M extends THREE.MeshStandardMaterial>(m: M, k: Look, surf 
     v(k.brush, surf && k.brush ? 1 / (k.brushT ?? 0.5) : 0),
     v(k.fiber === 1 ? fk : 0, k.fiber === 2 ? fk : 0, k.fiber === 3 ? fk : 0, surf && k.fiber ? 1 / (k.fiberT ?? 0.4) : 0),
     v(under.r, under.g, under.b, k.glow),
-    v(surf && !k.glow && !k.glass ? 1 : 0, k.glass ? 1 : 0),
+    v(surf && !k.glow && !k.glass ? 1 : 0, k.glass ? 1 : 0, k.skin),
     v(k.pat ? 1 / (k.patT ?? 1) : 0, k.patN ? 2 : 1, k.patN, k.patWorld ? 1 : 0),
   ];
   if (k.pat) q.artPat = MAPS[k.pat];

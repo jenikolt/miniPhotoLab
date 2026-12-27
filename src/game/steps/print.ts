@@ -70,7 +70,7 @@ export async function print(k: Kit, job: Job): Promise<Result> {
     const look = btn('Заглянуть', () => {
         sticky = !sticky;
         goal = sticky ? 1 : 0;
-        look.textContent = sticky ? k.content.STEP.print.act[1] : 'Заглянуть';
+        look.textContent = sticky ? 'Вернуть на свет' : 'Заглянуть';
       }, 'ghost'),
       go = nextBtn(k.content.STEP.print.act[0], () => ok('next'));
     go.disabled = true;

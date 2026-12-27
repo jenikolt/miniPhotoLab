@@ -1,0 +1,54 @@
+# p_d_hair.py — волосы из прядей-валиков: каждая идёт от края волос к узлу поверх черепа. Местные оси головы (p_c_face.py).
+P_LINE = [(0, .080, .0765), (.022, .079, .073), (.043, .070, .0615), (.0585, .049, .047), (.066, .022, .036), (.0695, -.006, .021), (.0715, -.018, -.002),
+    (.069, -.034, -.034), (.055, -.062, -.062), (.031, -.082, -.072), (0, -.088, -.074)]
+
+def p_strands(c, axis=(0, -.03), n=84, amp=.0007, seed=0.0):
+    """Тонкие желобки вдоль прядей: вокруг оси узла."""
+    c.push(lambda X, Y, Z: amp * np.sin(np.arctan2(X - axis[0], Z - axis[1]) * n + 2.2 * np.sin(Y * 60 + seed) + seed))
+
+def p_over(S, K, u, puff, W=1.0):
+    """Точка на пути от S к узлу K над черепом: puff(u) — подъём над кожей."""
+    C = np.array((0, .036, -.01)); R = np.array((.0745 * W, .083, .0945))
+    q = lerp(np.array(S, float), np.array(K, float), u) - C
+    return C + q / np.linalg.norm(q / R) * (1 + puff / .084)
+
+def p_hair_up(man, fr, mat, W=1.0, knot=(0, .128, -.034), puff=.024, low=.006, front=1.0, n=33, r=.0098, tris=12000, seed=3, tone=(.62, 1.35), line=P_LINE, part=None, knotr=.03, grey=None, extra=None, wave=.004, h=.0018):
+    """Высокая причёска: пряди от всего края вверх к узлу. part — x пробора; extra(c) — чёлка, локоны, шиньон."""
+    c = man.clay((-.13, -.115, -.15), (.13, .215, .125), h, fr)
+    c.ell((0, .046, -.021), (.0755 * W, .083, .091))
+    P = spline(line, 8); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    R = random.Random(seed); K = np.array(knot, float)
+    for i in range(n):
+        for s in (-1, 1):
+            f = (i + (.5 if part is None else .3)) / n * L[-1]
+            S = np.array([np.interp(f, L, P[:, a]) for a in range(3)]) * (s * W, 1, 1)
+            a = f / L[-1]; pf = (puff * front if a < .55 else puff * .55) * R.uniform(.86, 1.12)
+            sway = R.uniform(-1, 1) * wave; q = []
+            kk = K if part is None or a > .5 else np.array((s * .03, K[1] - .012, K[2] + .012))
+            for u in (0, .10, .26, .46, .68, .88, 1):
+                b = p_over(S, kk, min(u, .93), low * .4 + (pf + low) * math.sin(min(1, u * 1.06) ** .72 * PI) ** .8, W)
+                if u == 0: b = S + unit(S - (0, .02, -.02)) * .0005
+                if u == 1: b = kk
+                b = b + np.array((sway * math.sin(u * 7 + i), 0, 0)) * (u < .9)
+                q.append(b)
+            rr = r * R.uniform(.85, 1.15)
+            c.chain(q, [rr * .42, rr * .82, rr, rr * 1.12, rr * 1.05, rr * .85, rr * .7], .0028, 3)
+    if knotr:
+        a = np.linspace(0, 4.4 * PI, 24); t = a / a[-1]
+        rad = knotr * (1 - .62 * t); y = K[1] + .002 + knotr * 1.25 * t
+        c.ell(K + (0, knotr * .4, 0), (knotr * .8, knotr * .9, knotr * .8), .004)
+        c.chain([K * (1, 0, 1) + (d * math.sin(q), yy, d * math.cos(q)) for d, yy, q in zip(rad, y, a)], knotr * (.44 - .10 * t), .0022, 2)
+    p_strands(c, (K[0], K[2]), 84, .0006, seed)
+    if extra: extra(c)
+    def tn(V):
+        a = np.arctan2(V[:, 0], V[:, 2] - K[2])
+        q = .5 + .5 * np.sin(a * 41 + 2 * np.sin(V[:, 1] * 50 + seed)) * np.sin(a * 17 + V[:, 1] * 30)
+        return tone[0] + (tone[1] - tone[0]) * q
+    man.mesh('m_hair', c, mat, tris, [(grey[0], grey[1])] if grey else [], {mat: tn, **({grey[1]: tn} if grey else {})}, fr, 0)
+    return c
+
+def p_curl(c, at, r=.0075, th=.0033, turns=1.35, s=1, out=(0, 0, 1), start=0.0, drop=.0):
+    """Завиток на лбу или у виска: плоская спираль, прижатая к коже (нормаль out)."""
+    n = unit(np.array(out, float)); u = unit(np.cross((0, 1, 0), n)); v = np.cross(n, u); at = np.array(at, float)
+    P = [at + (u * math.cos(a) * s + v * math.sin(a)) * r * (1 - .68 * t) + n * (.0025 * t + th * .4) + np.array((0, drop * (1 - t), 0)) for t, a in ((t, start + t * turns * 2 * PI) for t in np.linspace(0, 1, 11))]
+    c.chain(P, [th * .6, th, th, th, th, th, th, th, th, th * .9, th * .7], .0008, 2)

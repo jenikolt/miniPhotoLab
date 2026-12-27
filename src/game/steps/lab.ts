@@ -35,8 +35,8 @@ export async function develop(k: Kit, job: Job): Promise<Result> {
     uneven = 0,
     even = 0.5;
   const r = await new Promise<Result>(ok => {
-    const look = btn(k.content.STEP.develop.act[0], () => void lamp(!peek), 'ghost'),
-      go = nextBtn(k.content.STEP.develop.act[1], () => ok('next'));
+    const look = btn('Поднять к фонарю', () => void lamp(!peek), 'ghost'),
+      go = nextBtn(k.content.STEP.develop.act[0], () => ok('next'));
     go.disabled = look.disabled = true;
     async function lamp(on: boolean) {
       if (moving) return;
@@ -55,7 +55,7 @@ export async function develop(k: Kit, job: Job): Promise<Result> {
       }
       peek = on;
       moving = false;
-      look.textContent = on ? 'Опустить обратно' : k.content.STEP.develop.act[0];
+      look.textContent = on ? 'Опустить обратно' : 'Поднять к фонарю';
       look.disabled = go.disabled = false;
       k.ctx.gesture = on ? null : rock.gesture;
     }
@@ -237,7 +237,7 @@ export async function tone(k: Kit, job: Job): Promise<Result> {
   audio.play('plateOut');
   await k.put('sheet', 'fix', { sec: 1.1 });
   let f = 0;
-  await phase('fix', 'fix', 'Снимок готов', (dt, e) => {
+  await phase('fix', 'fix', acts[2], (dt, e) => {
     f = Math.min(1, f + (dt / 9) * (1 + e) * quick);
     photo.set({ pfix: f });
     return { t: f, can: f >= 1 };

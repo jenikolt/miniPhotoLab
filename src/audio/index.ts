@@ -1,5 +1,8 @@
 import type { Ctx, Part } from '../core/types';
-/** Заглушка ведущего: модуль ещё не написан. */
-export function createAudio(_ctx: Ctx): Part {
-  return {};
+import { Sound } from './sound';
+/** Звукорежиссёр: весь звук на Web Audio, без файлов. Заполняет ctx.audio. */
+export function createAudio(ctx: Ctx): Part {
+  const s = new Sound(ctx);
+  ctx.audio = s;
+  return { update: dt => s.update(dt) };
 }

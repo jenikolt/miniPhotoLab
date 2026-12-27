@@ -170,6 +170,7 @@ export async function expose(k: Kit, job: Job, o: Order): Promise<Result> {
         go.firstChild!.textContent = k.content.STEP.expose.act[1];
       } else {
         phase = 'done';
+        go.disabled = lure.disabled = true;
         k.photo.close();
         await k.dev.camera.cap(false);
         const mean = drift.reduce((a, b) => a + b, 0) / Math.max(1, drift.length),
@@ -221,7 +222,7 @@ export async function expose(k: Kit, job: Job, o: Order): Promise<Result> {
             void k.dev.bird(false);
             for (const s of o.sitters) k.people.look(s, 'lens');
           }
-          lure.disabled = bird < 7;
+          lure.disabled = bird < 7 || phase === 'done';
         }
         for (const s of o.sitters) k.people.fidget(s, phase === 'done' ? 0.3 : k.rules.fidget(o.id, s, clock, bird, job.seed));
         if (phase === 'open') {

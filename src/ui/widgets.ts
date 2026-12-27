@@ -53,7 +53,7 @@ export function scale(s: ScaleSpec) {
   win.addEventListener('pointermove', e => {
     if (e.pointerId !== id) return;
     if (direct) under(e);
-    else set(v0 - (e.clientX - x0) / (win.clientWidth * (s.fine ?? 1.4)));
+    else set(v0 - (e.clientX - x0) / (Math.min(win.clientWidth, 420) * (s.fine ?? 1.4)));
   });
   const end = (e: PointerEvent) => {
     if (e.pointerId !== id) return;

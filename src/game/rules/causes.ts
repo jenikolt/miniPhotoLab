@@ -3,7 +3,7 @@ import { HARD, type Process, type Stats } from '../../photo/model';
 import type { Flaw, OrderId, Shot, StepId } from '../schema';
 import { contrast, relief, shadows, veil } from './contrast';
 export type CauseId =
-  | 'dark.print' | 'dark.thin' | 'dark.shot' | 'dark.fix' | 'pale.print' | 'flat.sun' | 'flat.dev' | 'flat.light' | 'harsh.shade' | 'harsh.dev' | 'harsh.light'
+  | 'dark.print' | 'dark.thin' | 'dark.shot' | 'dark.fix' | 'pale.print' | 'pale.dense' | 'flat.sun' | 'flat.dev' | 'flat.light' | 'harsh.shade' | 'harsh.dev' | 'harsh.light'
   | 'blur.long' | 'blur.light' | 'blur.bird' | 'blur.still' | 'soft.focus' | 'streaks.rock' | 'fogged.dev' | 'fogged.fix' | 'empty.shot'
   | 'burnt.shot' | 'burnt.shade' | 'burnt.pale' | 'orange.tone' | 'cold.tone';
 export interface Found { flaw: Flaw; /** 0 — не видно, .4 — заметит мастер, 1 — заметит заказчик, 2 — снимок испорчен. */ sev: number; cause: CauseId; step: StepId }
@@ -17,9 +17,10 @@ interface Case { s: Stats; p: Process; shot: Shot | null; place: 'sun' | 'shade'
 /** Вялый снимок: берём первое средство, которое по модели и правда помогает. */
 function flatCause(c: Case): [CauseId, StepId] {
   const shade = { ...c.p, hard: HARD.shade };
+  if (c.shot && c.p.dev >= 0.8 && relief(c.shot) < 0.88) return ['flat.light', 'light'];
   if (c.place === 'sun' && (!c.shot || flatOf(contrast(c.s, shade, c.shot)) < SEEN)) return ['flat.sun', 'print'];
   if (!c.shot) return ['flat.sun', 'print'];
-  return c.p.dev < 0.8 && relief(c.shot) > 0.8 ? ['flat.dev', 'develop'] : c.p.dev < 0.65 ? ['flat.dev', 'develop'] : ['flat.light', 'light'];
+  return relief(c.shot) < 0.88 && c.p.dev > 0.65 ? ['flat.light', 'light'] : ['flat.dev', 'develop'];
 }
 function harshCause(c: Case): [CauseId, StepId] {
   if (!c.shot || (c.place === 'shade' && harshOf(contrast(c.s, { ...c.p, hard: HARD.sun }, c.shot)) < SEEN)) return ['harsh.shade', 'print'];
@@ -56,11 +57,12 @@ export function printFlaws(c: Case, tone: boolean): Found[] {
   const dark = ramp(s.pFace, 0.345, 0.275),
     pale = ramp(s.pFace, 0.52, 0.605);
   add('dark', dark, p.pfix < 0.6 ? ['dark.fix', 'tone'] : shot && s.nFace < 0.42 ? (p.dev < 0.75 ? ['dark.thin', 'develop'] : ['dark.shot', 'expose']) : ['dark.print', 'print']);
-  add('pale', pale, ['pale.print', 'print']);
+  add('pale', pale, shot && s.nFace > 1.75 ? ['pale.dense', 'develop'] : ['pale.print', 'print']);
   const k = contrast(s, p, shot);
   add('flat', flatOf(k), flatCause(c));
   add('harsh', harshOf(k), harshCause(c));
-  if (!out.some(f => f.flaw === 'burntLights') && pale < 1) add('burntLights', ramp(s.white, 0.3, 0.4), c.place === 'shade' ? ['burnt.shade', 'print'] : ['burnt.pale', 'print']);
+  // белое небо — ещё не изъян, изъян — голая бумага без рисунка
+  if (!out.some(f => f.flaw === 'burntLights') && pale < 1) add('burntLights', ramp(s.pHi, 0.92, 0.98), c.place === 'shade' ? ['burnt.shade', 'print'] : ['burnt.pale', 'print']);
   if (tone) {
     add('orange', ramp(p.tone, 0.38, 0.22), ['orange.tone', 'tone']);
     add('cold', ramp(p.tone, 1.24, 1.42), ['cold.tone', 'tone']);

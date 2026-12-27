@@ -1,0 +1,112 @@
+@font-face {
+  font-family: 'Old Standard TT';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('@fontsource/old-standard-tt/files/old-standard-tt-cyrillic-400-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+20BD, U+2116;
+}
+@font-face {
+  font-family: 'Old Standard TT';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('@fontsource/old-standard-tt/files/old-standard-tt-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0152-0153, U+2000-206F, U+2080-2089, U+2190-2193, U+2212;
+}
+@font-face {
+  font-family: 'Old Standard TT';
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  src: url('@fontsource/old-standard-tt/files/old-standard-tt-cyrillic-400-italic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+20BD, U+2116;
+}
+@font-face {
+  font-family: 'Old Standard TT';
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  src: url('@fontsource/old-standard-tt/files/old-standard-tt-latin-400-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0152-0153, U+2000-206F, U+2080-2089, U+2190-2193, U+2212;
+}
+@font-face {
+  font-family: 'Old Standard TT';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('@fontsource/old-standard-tt/files/old-standard-tt-cyrillic-700-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+20BD, U+2116;
+}
+@font-face {
+  font-family: 'Old Standard TT';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('@fontsource/old-standard-tt/files/old-standard-tt-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0152-0153, U+2000-206F, U+2080-2089, U+2190-2193, U+2212;
+}
+@font-face {
+  font-family: 'Marck Script';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('@fontsource/marck-script/files/marck-script-cyrillic-400-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+20BD, U+2116;
+}
+@font-face {
+  font-family: 'Marck Script';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('@fontsource/marck-script/files/marck-script-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0152-0153, U+2000-206F, U+2080-2089, U+2190-2193, U+2212;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('@fontsource/alegreya-sans/files/alegreya-sans-cyrillic-400-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+20BD, U+2116;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('@fontsource/alegreya-sans/files/alegreya-sans-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0152-0153, U+2000-206F, U+2080-2089, U+2190-2193, U+2212;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('@fontsource/alegreya-sans/files/alegreya-sans-cyrillic-500-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+20BD, U+2116;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('@fontsource/alegreya-sans/files/alegreya-sans-latin-500-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0152-0153, U+2000-206F, U+2080-2089, U+2190-2193, U+2212;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('@fontsource/alegreya-sans/files/alegreya-sans-cyrillic-700-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+20BD, U+2116;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('@fontsource/alegreya-sans/files/alegreya-sans-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0152-0153, U+2000-206F, U+2080-2089, U+2190-2193, U+2212;
+}

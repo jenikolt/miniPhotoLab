@@ -1,0 +1,1624 @@
+{
+ "files": {
+  "1242": {
+   "title": "Glass of water, filling #1",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/glass-of-water-filling-1-s1242.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1242.mp3",
+   "path": "bsb/1242.mp3",
+   "license": "CC0 1.0",
+   "use": "pour",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "1243": {
+   "title": "Glass of water, filling #2",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/glass-of-water-filling-2-s1243.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1243.mp3",
+   "path": "bsb/1243.mp3",
+   "license": "CC0 1.0",
+   "use": "pour",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "1268": {
+   "title": "Wooden drawer #2",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/wooden-drawer-2-s1268.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1268.mp3",
+   "path": "bsb/1268.mp3",
+   "license": "CC0 1.0",
+   "use": "boxOpen, boxClose",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "1270": {
+   "title": "Old glass door",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/old-glass-door-s1270.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1270.mp3",
+   "path": "bsb/1270.mp3",
+   "license": "CC0 1.0",
+   "use": "doorOpen",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "1271": {
+   "title": "Match #2",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/match-2-s1271.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1271.mp3",
+   "path": "bsb/1271.mp3",
+   "license": "CC0 1.0",
+   "use": "match",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "1384": {
+   "title": "Drops of water #1",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/drops-of-water-1-s1384.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1384.mp3",
+   "path": "bsb/1384.mp3",
+   "license": "CC0 1.0",
+   "use": "drip",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "1386": {
+   "title": "Drops of Water #3",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/drops-of-water-3-s1386.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1386.mp3",
+   "path": "bsb/1386.mp3",
+   "license": "CC0 1.0",
+   "use": "drip",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "1410": {
+   "title": "Closed book #1",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/closed-book-1-s1410.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1410.mp3",
+   "path": "bsb/1410.mp3",
+   "license": "CC0 1.0",
+   "use": "stamp",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "1411": {
+   "title": "Closed book #2",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/closed-book-2-s1411.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1411.mp3",
+   "path": "bsb/1411.mp3",
+   "license": "CC0 1.0",
+   "use": "stamp",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "1412": {
+   "title": "Closed book #3",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/closed-book-3-s1412.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1412.mp3",
+   "path": "bsb/1412.mp3",
+   "license": "CC0 1.0",
+   "use": "stamp",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "1476": {
+   "title": "Little meow of a cat #6",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/little-meow-of-a-cat-6-s1476.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1476.mp3",
+   "path": "bsb/1476.mp3",
+   "license": "CC0 1.0",
+   "use": "meow",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "1477": {
+   "title": "Little meow of a cat #7",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/little-meow-of-a-cat-7-s1477.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1477.mp3",
+   "path": "bsb/1477.mp3",
+   "license": "CC0 1.0",
+   "use": "meow",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "1478": {
+   "title": "Little meow of a cat #8",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/little-meow-of-a-cat-8-s1478.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1478.mp3",
+   "path": "bsb/1478.mp3",
+   "license": "CC0 1.0",
+   "use": "meow",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "1481": {
+   "title": "Little meow of a cat #11",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/little-meow-of-a-cat-11-s1481.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1481.mp3",
+   "path": "bsb/1481.mp3",
+   "license": "CC0 1.0",
+   "use": "meow",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "1714": {
+   "title": "Wind from inside #1",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/wind-from-inside-1-s1714.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1714.mp3",
+   "path": "bsb/1714.mp3",
+   "license": "CC0 1.0",
+   "use": "hush",
+   "did": [
+    "cut",
+    "eq",
+    "loop"
+   ]
+  },
+  "2213": {
+   "title": "Pages that turn #6",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/pages-that-turn-6-s2213.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/2213.mp3",
+   "path": "bsb/2213.mp3",
+   "license": "CC0 1.0",
+   "use": "page",
+   "did": [
+    "cut",
+    "nr"
+   ]
+  },
+  "2214": {
+   "title": "Pages that turn #7",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/pages-that-turn-7-s2214.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/2214.mp3",
+   "path": "bsb/2214.mp3",
+   "license": "CC0 1.0",
+   "use": "page",
+   "did": [
+    "cut",
+    "nr"
+   ]
+  },
+  "2215": {
+   "title": "Pages that turn #8",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/pages-that-turn-8-s2215.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/2215.mp3",
+   "path": "bsb/2215.mp3",
+   "license": "CC0 1.0",
+   "use": "page",
+   "did": [
+    "cut",
+    "nr"
+   ]
+  },
+  "2216": {
+   "title": "Pages that Turn #9",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/pages-that-turn-9-s2216.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/2216.mp3",
+   "path": "bsb/2216.mp3",
+   "license": "CC0 1.0",
+   "use": "page",
+   "did": [
+    "cut",
+    "nr"
+   ]
+  },
+  "2855": {
+   "title": "Fireplace #3",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/fireplace-3-s2855.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/2855.mp3",
+   "path": "bsb/2855.mp3",
+   "license": "CC0 1.0",
+   "use": "fire, lampPop",
+   "did": [
+    "cut",
+    "eq",
+    "loop"
+   ]
+  },
+  "2892": {
+   "title": "Flight bird #2",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/flight-bird-2-s2892.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/2892.mp3",
+   "path": "bsb/2892.mp3",
+   "license": "CC0 1.0",
+   "use": "pigeon",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "2893": {
+   "title": "Flight bird #3",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/flight-bird-3-s2893.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/2893.mp3",
+   "path": "bsb/2893.mp3",
+   "license": "CC0 1.0",
+   "use": "pigeon",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "3051": {
+   "title": "Squeaking parquet #1",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/squeaking-parquet-1-s3051.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/3051.mp3",
+   "path": "bsb/3051.mp3",
+   "license": "CC0 1.0",
+   "use": "lever",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "3053": {
+   "title": "Squeaking parquet #3",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/squeaking-parquet-3-s3053.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/3053.mp3",
+   "path": "bsb/3053.mp3",
+   "license": "CC0 1.0",
+   "use": "settle",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "3056": {
+   "title": "Squeaking parquet #6",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/squeaking-parquet-6-s3056.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/3056.mp3",
+   "path": "bsb/3056.mp3",
+   "license": "CC0 1.0",
+   "use": "lever",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "3058": {
+   "title": "Squeaking parquet #8",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/squeaking-parquet-8-s3058.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/3058.mp3",
+   "path": "bsb/3058.mp3",
+   "license": "CC0 1.0",
+   "use": "settle",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "3575": {
+   "title": "Birds in the City #1",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/birds-in-the-city-1-s3575.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/3575.mp3",
+   "path": "bsb/3575.mp3",
+   "license": "CC0 1.0",
+   "use": "street, city",
+   "did": [
+    "cut",
+    "eq",
+    "loop"
+   ]
+  },
+  "13849": {
+   "title": "8.wav",
+   "author": "adcbicycle",
+   "url": "https://freesound.org/people/adcbicycle/sounds/13849/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/13849.wav",
+   "path": "fsd/13849.wav",
+   "license": "CC0 1.0",
+   "use": "curtain, cloth",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "14186": {
+   "title": "38.wav",
+   "author": "adcbicycle",
+   "url": "https://freesound.org/people/adcbicycle/sounds/14186/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/14186.wav",
+   "path": "fsd/14186.wav",
+   "license": "CC0 1.0",
+   "use": "cloth",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "51038": {
+   "title": "Glass Tapped By Fingernail.wav",
+   "author": "RutgerMuller",
+   "url": "https://freesound.org/people/RutgerMuller/sounds/51038/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/51038.wav",
+   "path": "fsd/51038.wav",
+   "license": "CC0 1.0",
+   "use": "glassTap",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "93775": {
+   "title": "Female Laugh.wav",
+   "author": "rdneubauer",
+   "url": "https://freesound.org/people/rdneubauer/sounds/93775/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/93775.wav",
+   "path": "fsd/93775.wav",
+   "license": "CC0 1.0",
+   "use": "mother-laugh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "96718": {
+   "title": "5_gustav_becker_westminster_ticking.wav",
+   "author": "claudius9uk",
+   "url": "https://freesound.org/people/claudius9uk/sounds/96718/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/96718.wav",
+   "path": "fsd/96718.wav",
+   "license": "CC0 1.0",
+   "use": "clock",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "125403": {
+   "title": "Man clearing throat, coughing.aif",
+   "author": "jasonLON",
+   "url": "https://freesound.org/people/jasonLON/sounds/125403/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/125403.wav",
+   "path": "fsd/125403.wav",
+   "license": "CC0 1.0",
+   "use": "father-ahem",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "154453": {
+   "title": "Sigh 2.wav",
+   "author": "ecfike",
+   "url": "https://freesound.org/people/ecfike/sounds/154453/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/154453.wav",
+   "path": "fsd/154453.wav",
+   "license": "CC0 1.0",
+   "use": "father-sigh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "154529": {
+   "title": "Chuckle 2.wav",
+   "author": "ecfike",
+   "url": "https://freesound.org/people/ecfike/sounds/154529/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/154529.wav",
+   "path": "fsd/154529.wav",
+   "license": "CC0 1.0",
+   "use": "father-laugh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "162865": {
+   "title": "3 Glass Hits FF321.aif",
+   "author": "martinimeniscus",
+   "url": "https://freesound.org/people/martinimeniscus/sounds/162865/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/162865.wav",
+   "path": "fsd/162865.wav",
+   "license": "CC0 1.0",
+   "use": "plateIn, plateOut, glassTap",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "165197": {
+   "title": "Water_Schwapp_Bucket_Metal.wav",
+   "author": "Rincewind87",
+   "url": "https://freesound.org/people/Rincewind87/sounds/165197/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/165197.wav",
+   "path": "fsd/165197.wav",
+   "license": "CC0 1.0",
+   "use": "wash",
+   "did": [
+    "cut",
+    "eq",
+    "loop"
+   ]
+  },
+  "171233": {
+   "title": "clock / music-box spring mechanism wind-up",
+   "author": "OrbitalChiller",
+   "url": "https://freesound.org/people/OrbitalChiller/sounds/171233/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/171233.wav",
+   "path": "fsd/171233.wav",
+   "license": "CC0 1.0",
+   "use": "focusTick, bird",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "173080": {
+   "title": "cursive-writing.wav",
+   "author": "deameon1427",
+   "url": "https://freesound.org/people/deameon1427/sounds/173080/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/173080.wav",
+   "path": "fsd/173080.wav",
+   "license": "CC0 1.0",
+   "use": "pen",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "173081": {
+   "title": "pen-signature.wav",
+   "author": "deameon1427",
+   "url": "https://freesound.org/people/deameon1427/sounds/173081/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/173081.wav",
+   "path": "fsd/173081.wav",
+   "license": "CC0 1.0",
+   "use": "pen",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "181566": {
+   "title": "MatchStrike02.wav",
+   "author": "kingsrow",
+   "url": "https://freesound.org/people/kingsrow/sounds/181566/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/181566.wav",
+   "path": "fsd/181566.wav",
+   "license": "CC0 1.0",
+   "use": "match",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "182503": {
+   "title": "Birds Chirping 01 - Down small park lane",
+   "author": "swiftoid",
+   "url": "https://freesound.org/people/swiftoid/sounds/182503/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/eval/182503.wav",
+   "path": "fsd/182503.wav",
+   "license": "CC0 1.0",
+   "use": "bird, sparrows",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "182504": {
+   "title": "Horse Clip Clopping Downhill (stereo)",
+   "author": "swiftoid",
+   "url": "https://freesound.org/people/swiftoid/sounds/182504/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/eval/182504.wav",
+   "path": "fsd/182504.wav",
+   "license": "CC0 1.0",
+   "use": "carriage",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "183565": {
+   "title": "woman humming ",
+   "author": "PSsoundproject",
+   "url": "https://freesound.org/people/PSsoundproject/sounds/183565/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/183565.wav",
+   "path": "fsd/183565.wav",
+   "license": "CC0 1.0",
+   "use": "perrin-hum",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "184616": {
+   "title": "Young Female Child Laughing",
+   "author": "kim.headlee",
+   "url": "https://freesound.org/people/kim.headlee/sounds/184616/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/184616.wav",
+   "path": "fsd/184616.wav",
+   "license": "CC0 1.0",
+   "use": "emile-laugh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "184618": {
+   "title": "LKF10.wav",
+   "author": "kim.headlee",
+   "url": "https://freesound.org/people/kim.headlee/sounds/184618/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/184618.wav",
+   "path": "fsd/184618.wav",
+   "license": "CC0 1.0",
+   "use": "emile-laugh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "188209": {
+   "title": "Individual child gasps.wav",
+   "author": "SpliceSound",
+   "url": "https://freesound.org/people/SpliceSound/sounds/188209/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/188209.wav",
+   "path": "fsd/188209.wav",
+   "license": "CC0 1.0",
+   "use": "emile-oh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "199441": {
+   "title": "Slosh of Liquid in Pitcher x1 FF352.aif",
+   "author": "martinimeniscus",
+   "url": "https://freesound.org/people/martinimeniscus/sounds/199441/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/199441.wav",
+   "path": "fsd/199441.wav",
+   "license": "CC0 1.0",
+   "use": "slosh, plateIn",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "199450": {
+   "title": "Sloshes In Big Bottle FF267.aif",
+   "author": "martinimeniscus",
+   "url": "https://freesound.org/people/martinimeniscus/sounds/199450/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/199450.wav",
+   "path": "fsd/199450.wav",
+   "license": "CC0 1.0",
+   "use": "slosh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "219768": {
+   "title": "Female Ehem",
+   "author": "MadamVicious",
+   "url": "https://freesound.org/people/MadamVicious/sounds/219768/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/219768.wav",
+   "path": "fsd/219768.wav",
+   "license": "CC0 1.0",
+   "use": "perrin-ahem",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "234950": {
+   "title": "small chuckle.wav",
+   "author": "Reitanna",
+   "url": "https://freesound.org/people/Reitanna/sounds/234950/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/234950.wav",
+   "path": "fsd/234950.wav",
+   "license": "CC0 1.0",
+   "use": "clemence-laugh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "235167": {
+   "title": "giggle2.wav",
+   "author": "Reitanna",
+   "url": "https://freesound.org/people/Reitanna/sounds/235167/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/235167.wav",
+   "path": "fsd/235167.wav",
+   "license": "CC0 1.0",
+   "use": "clemence-laugh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "238638": {
+   "title": "Female Genuine Laughter",
+   "author": "MadamVicious",
+   "url": "https://freesound.org/people/MadamVicious/sounds/238638/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/238638.wav",
+   "path": "fsd/238638.wav",
+   "license": "CC0 1.0",
+   "use": "perrin-laugh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "240689": {
+   "title": "sigh.mp3",
+   "author": "mariiao2",
+   "url": "https://freesound.org/people/mariiao2/sounds/240689/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/240689.wav",
+   "path": "fsd/240689.wav",
+   "license": "CC0 1.0",
+   "use": "mother-sigh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "241517": {
+   "title": "mnyes.wav",
+   "author": "Reitanna",
+   "url": "https://freesound.org/people/Reitanna/sounds/241517/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/241517.wav",
+   "path": "fsd/241517.wav",
+   "license": "CC0 1.0",
+   "use": "clemence-hum",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "241539": {
+   "title": "small laugh.wav",
+   "author": "Reitanna",
+   "url": "https://freesound.org/people/Reitanna/sounds/241539/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/241539.wav",
+   "path": "fsd/241539.wav",
+   "license": "CC0 1.0",
+   "use": "clemence-laugh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "242663": {
+   "title": "pleased oh!.wav",
+   "author": "Reitanna",
+   "url": "https://freesound.org/people/Reitanna/sounds/242663/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/242663.wav",
+   "path": "fsd/242663.wav",
+   "license": "CC0 1.0",
+   "use": "clemence-oh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "242909": {
+   "title": "relieved sigh.wav",
+   "author": "Reitanna",
+   "url": "https://freesound.org/people/Reitanna/sounds/242909/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/242909.wav",
+   "path": "fsd/242909.wav",
+   "license": "CC0 1.0",
+   "use": "clemence-sigh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "275808": {
+   "title": "Hmmmm! (Male)",
+   "author": "GotSka81",
+   "url": "https://freesound.org/people/GotSka81/sounds/275808/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/275808.wav",
+   "path": "fsd/275808.wav",
+   "license": "CC0 1.0",
+   "use": "father-hum",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "319512": {
+   "title": "pigeon.wav",
+   "author": "squashy555",
+   "url": "https://freesound.org/people/squashy555/sounds/319512/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/eval/319512.wav",
+   "path": "fsd/319512.wav",
+   "license": "CC0 1.0",
+   "use": "pigeon",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "332661": {
+   "title": "big thud.wav",
+   "author": "Reitanna",
+   "url": "https://freesound.org/people/Reitanna/sounds/332661/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/332661.wav",
+   "path": "fsd/332661.wav",
+   "license": "CC0 1.0",
+   "use": "press",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "345102": {
+   "title": "SHOWER CURTAIN SLIDING.wav",
+   "author": "metrostock99",
+   "url": "https://freesound.org/people/metrostock99/sounds/345102/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/eval/345102.wav",
+   "path": "fsd/345102.wav",
+   "license": "CC0 1.0",
+   "use": "curtain",
+   "did": [
+    "cut",
+    "eq",
+    "nr",
+    "pitch"
+   ]
+  },
+  "349264": {
+   "title": "Clatter wood_03.wav",
+   "author": "Adam_N",
+   "url": "https://freesound.org/people/Adam_N/sounds/349264/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/349264.wav",
+   "path": "fsd/349264.wav",
+   "license": "CC0 1.0",
+   "use": "press",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "349266": {
+   "title": "Clatter wood_01.wav",
+   "author": "Adam_N",
+   "url": "https://freesound.org/people/Adam_N/sounds/349266/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/349266.wav",
+   "path": "fsd/349266.wav",
+   "license": "CC0 1.0",
+   "use": "press",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "349269": {
+   "title": "Clatter wood_06.wav",
+   "author": "Adam_N",
+   "url": "https://freesound.org/people/Adam_N/sounds/349269/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/349269.wav",
+   "path": "fsd/349269.wav",
+   "license": "CC0 1.0",
+   "use": "click, lever",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "349270": {
+   "title": "Clatter wood_05.wav",
+   "author": "Adam_N",
+   "url": "https://freesound.org/people/Adam_N/sounds/349270/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/349270.wav",
+   "path": "fsd/349270.wav",
+   "license": "CC0 1.0",
+   "use": "click, lever",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "350578": {
+   "title": "Calm Wind",
+   "author": "Equality_X12",
+   "url": "https://freesound.org/people/Equality_X12/sounds/350578/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/350578.wav",
+   "path": "fsd/350578.wav",
+   "license": "CC0 1.0",
+   "use": "street, air",
+   "did": [
+    "cut",
+    "eq",
+    "loop"
+   ]
+  },
+  "369546": {
+   "title": "Birds chirping",
+   "author": "cafity",
+   "url": "https://freesound.org/people/cafity/sounds/369546/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/369546.wav",
+   "path": "fsd/369546.wav",
+   "license": "CC0 1.0",
+   "use": "bird, sparrows",
+   "did": [
+    "cut",
+    "eq",
+    "nr",
+    "pitch"
+   ]
+  },
+  "388391": {
+   "title": "Horse and Carriage.mp3",
+   "author": "maadmacs",
+   "url": "https://freesound.org/people/maadmacs/sounds/388391/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/388391.wav",
+   "path": "fsd/388391.wav",
+   "license": "CC0 1.0",
+   "use": "carriage",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "394657": {
+   "title": "mourezebellsHPF1.wav",
+   "author": "AGC66",
+   "url": "https://freesound.org/people/AGC66/sounds/394657/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/394657.wav",
+   "path": "fsd/394657.wav",
+   "license": "CC0 1.0",
+   "use": "church",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "0007": {
+   "title": "Clock",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/clock-s0007.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0007.mp3",
+   "path": "bsb/0007.mp3",
+   "license": "CC0 1.0",
+   "use": "tick",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "0030": {
+   "title": "Fireplace #1",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/fireplace-1-s0030.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0030.mp3",
+   "path": "bsb/0030.mp3",
+   "license": "CC0 1.0",
+   "use": "lamp",
+   "did": [
+    "cut",
+    "eq",
+    "loop"
+   ]
+  },
+  "0053": {
+   "title": "Metal box lid",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/metal-box-lid-s0053.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0053.mp3",
+   "path": "bsb/0053.mp3",
+   "license": "CC0 1.0",
+   "use": "cap, capOn",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "0155": {
+   "title": "Whistling of the Wind #2",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/whistling-of-the-wind-2-s0155.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0155.mp3",
+   "path": "bsb/0155.mp3",
+   "license": "CC0 1.0",
+   "use": "wind",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "0192": {
+   "title": "Swirl in the water",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/swirl-in-the-water-s0192.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0192.mp3",
+   "path": "bsb/0192.mp3",
+   "license": "CC0 1.0",
+   "use": "wash, lapSoft, lapHard",
+   "did": [
+    "cut",
+    "eq",
+    "loop"
+   ]
+  },
+  "0217": {
+   "title": "Wood stove \"devil\"",
+   "author": "gamin",
+   "url": "https://bigsoundbank.com/wood-stove-devil-s0217.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0217.mp3",
+   "path": "bsb/0217.mp3",
+   "license": "CC0 1.0",
+   "use": "fire",
+   "did": [
+    "cut",
+    "eq",
+    "loop"
+   ]
+  },
+  "0245": {
+   "title": "Water: swirls and flow",
+   "author": "DenisChardonnet",
+   "url": "https://bigsoundbank.com/water-swirls-and-flow-s0245.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0245.mp3",
+   "path": "bsb/0245.mp3",
+   "license": "CC0 1.0",
+   "use": "plateOut",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "0292": {
+   "title": "Small Bell #1",
+   "author": "GlaneurDeSons",
+   "url": "https://bigsoundbank.com/small-bell-1-s0292.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0292.mp3",
+   "path": "bsb/0292.mp3",
+   "license": "CC0 1.0",
+   "use": "bell",
+   "did": [
+    "cut"
+   ]
+  },
+  "0295": {
+   "title": "Small bell #4",
+   "author": "GlaneurDeSons",
+   "url": "https://bigsoundbank.com/small-bell-4-s0295.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0295.mp3",
+   "path": "bsb/0295.mp3",
+   "license": "CC0 1.0",
+   "use": "bell",
+   "did": [
+    "cut"
+   ]
+  },
+  "0376": {
+   "title": "Footsteps, Shoe on Parquet",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/footsteps-shoe-on-parquet-s0376.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0376.mp3",
+   "path": "bsb/0376.mp3",
+   "license": "CC0 1.0",
+   "use": "steps",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "0436": {
+   "title": "Cat Purr",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/cat-purr-s0436.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0436.mp3",
+   "path": "bsb/0436.mp3",
+   "license": "CC0 1.0",
+   "use": "purr",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "0651": {
+   "title": "Stir in water #2",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/stir-in-water-2-s0651.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0651.mp3",
+   "path": "bsb/0651.mp3",
+   "license": "CC0 1.0",
+   "use": "slosh, lapSoft, lapMid, lapHard, plateIn, plateOut",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "0666": {
+   "title": "Chair",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/chair-s0666.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0666.mp3",
+   "path": "bsb/0666.mp3",
+   "license": "CC0 1.0",
+   "use": "music: stool, chair, settle",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "0772": {
+   "title": "Drawers of a dresser",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/drawers-of-a-dresser-s0772.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0772.mp3",
+   "path": "bsb/0772.mp3",
+   "license": "CC0 1.0",
+   "use": "holder, boxClose",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "0785": {
+   "title": "Paper",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/paper-s0785.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0785.mp3",
+   "path": "bsb/0785.mp3",
+   "license": "CC0 1.0",
+   "use": "paper, print",
+   "did": [
+    "cut"
+   ]
+  },
+  "0787": {
+   "title": "Closet door",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/closet-door-s0787.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0787.mp3",
+   "path": "bsb/0787.mp3",
+   "license": "CC0 1.0",
+   "use": "click, shutterBox, frameOpen, frameClose",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "0794": {
+   "title": "Small ratchet",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/small-ratchet-s0794.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0794.mp3",
+   "path": "bsb/0794.mp3",
+   "license": "CC0 1.0",
+   "use": "lever",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "0803": {
+   "title": "Briefcase",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/briefcase-s0803.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0803.mp3",
+   "path": "bsb/0803.mp3",
+   "license": "CC0 1.0",
+   "use": "frameOpen, latch",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "ins/cb_BKCtbss_Pizz_As0_v1_rr1": {
+   "title": "Solo Contrabass / Pizz / BKCtbss_Pizz_A#0_v1_rr1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "file": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_A%230_v1_rr1.wav",
+   "path": "ins/cb_BKCtbss_Pizz_As0_v1_rr1.wav",
+   "license": "CC0 1.0",
+   "use": "music: bass",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/cb_BKCtbss_Pizz_D1_v1_rr1": {
+   "title": "Solo Contrabass / Pizz / BKCtbss_Pizz_D1_v1_rr1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "file": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_D1_v1_rr1.wav",
+   "path": "ins/cb_BKCtbss_Pizz_D1_v1_rr1.wav",
+   "license": "CC0 1.0",
+   "use": "music: bass",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/cb_BKCtbss_Pizz_Fs1_v1_rr1": {
+   "title": "Solo Contrabass / Pizz / BKCtbss_Pizz_F#1_v1_rr1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "file": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_F%231_v1_rr1.wav",
+   "path": "ins/cb_BKCtbss_Pizz_Fs1_v1_rr1.wav",
+   "license": "CC0 1.0",
+   "use": "music: bass",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/glk_glock_soft_C5_02": {
+   "title": "Struck Idiophones / Glockenspiel / glock_soft_C5_02",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Glockenspiel/glock_soft_C5_02.wav",
+   "path": "ins/glk_glock_soft_C5_02.wav",
+   "license": "CC0 1.0",
+   "use": "music: bells",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/glk_glock_soft_C6_01": {
+   "title": "Struck Idiophones / Glockenspiel / glock_soft_C6_01",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Glockenspiel/glock_soft_C6_01.wav",
+   "path": "ins/glk_glock_soft_C6_01.wav",
+   "license": "CC0 1.0",
+   "use": "music: bells",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/glk_glock_soft_G4_01": {
+   "title": "Struck Idiophones / Glockenspiel / glock_soft_G4_01",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Glockenspiel/glock_soft_G4_01.wav",
+   "path": "ins/glk_glock_soft_G4_01.wav",
+   "license": "CC0 1.0",
+   "use": "music: bells",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/glk_glock_soft_G5_01": {
+   "title": "Struck Idiophones / Glockenspiel / glock_soft_G5_01",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Glockenspiel/glock_soft_G5_01.wav",
+   "path": "ins/glk_glock_soft_G5_01.wav",
+   "license": "CC0 1.0",
+   "use": "music: bells",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl1_rr1_Cs1": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl1_rr1_C#1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_C%231.wav",
+   "path": "ins/pno_Player_vl1_rr1_Cs1.wav",
+   "license": "CC0 1.0",
+   "use": "music: felt",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl1_rr1_Cs2": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl1_rr1_C#2",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_C%232.wav",
+   "path": "ins/pno_Player_vl1_rr1_Cs2.wav",
+   "license": "CC0 1.0",
+   "use": "music: felt",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl1_rr1_Cs3": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl1_rr1_C#3",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_C%233.wav",
+   "path": "ins/pno_Player_vl1_rr1_Cs3.wav",
+   "license": "CC0 1.0",
+   "use": "music: felt",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl1_rr1_Cs4": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl1_rr1_C#4",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_C%234.wav",
+   "path": "ins/pno_Player_vl1_rr1_Cs4.wav",
+   "license": "CC0 1.0",
+   "use": "music: felt",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl1_rr1_Cs5": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl1_rr1_C#5",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_C%235.wav",
+   "path": "ins/pno_Player_vl1_rr1_Cs5.wav",
+   "license": "CC0 1.0",
+   "use": "music: felt",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl1_rr1_G1": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl1_rr1_G1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_G1.wav",
+   "path": "ins/pno_Player_vl1_rr1_G1.wav",
+   "license": "CC0 1.0",
+   "use": "music: felt",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl1_rr1_G2": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl1_rr1_G2",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_G2.wav",
+   "path": "ins/pno_Player_vl1_rr1_G2.wav",
+   "license": "CC0 1.0",
+   "use": "music: felt",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl1_rr1_G3": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl1_rr1_G3",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_G3.wav",
+   "path": "ins/pno_Player_vl1_rr1_G3.wav",
+   "license": "CC0 1.0",
+   "use": "music: felt",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl1_rr1_G4": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl1_rr1_G4",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_G4.wav",
+   "path": "ins/pno_Player_vl1_rr1_G4.wav",
+   "license": "CC0 1.0",
+   "use": "music: felt",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl2_rr1_Cs1": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl2_rr1_C#1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl2_rr1_C%231.wav",
+   "path": "ins/pno_Player_vl2_rr1_Cs1.wav",
+   "license": "CC0 1.0",
+   "use": "music: piano",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl2_rr1_Cs2": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl2_rr1_C#2",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl2_rr1_C%232.wav",
+   "path": "ins/pno_Player_vl2_rr1_Cs2.wav",
+   "license": "CC0 1.0",
+   "use": "music: piano",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl2_rr1_Cs3": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl2_rr1_C#3",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl2_rr1_C%233.wav",
+   "path": "ins/pno_Player_vl2_rr1_Cs3.wav",
+   "license": "CC0 1.0",
+   "use": "music: piano",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl2_rr1_Cs4": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl2_rr1_C#4",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl2_rr1_C%234.wav",
+   "path": "ins/pno_Player_vl2_rr1_Cs4.wav",
+   "license": "CC0 1.0",
+   "use": "music: piano",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl2_rr1_Cs5": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl2_rr1_C#5",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl2_rr1_C%235.wav",
+   "path": "ins/pno_Player_vl2_rr1_Cs5.wav",
+   "license": "CC0 1.0",
+   "use": "music: piano",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl2_rr1_G1": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl2_rr1_G1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl2_rr1_G1.wav",
+   "path": "ins/pno_Player_vl2_rr1_G1.wav",
+   "license": "CC0 1.0",
+   "use": "music: piano",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl2_rr1_G2": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl2_rr1_G2",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl2_rr1_G2.wav",
+   "path": "ins/pno_Player_vl2_rr1_G2.wav",
+   "license": "CC0 1.0",
+   "use": "music: piano",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl2_rr1_G3": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl2_rr1_G3",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl2_rr1_G3.wav",
+   "path": "ins/pno_Player_vl2_rr1_G3.wav",
+   "license": "CC0 1.0",
+   "use": "music: piano",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl2_rr1_G4": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl2_rr1_G4",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl2_rr1_G4.wav",
+   "path": "ins/pno_Player_vl2_rr1_G4.wav",
+   "license": "CC0 1.0",
+   "use": "music: piano",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/vcl_susvib_D2_v1_1": {
+   "title": "Cello Section / susvib / susvib_D2_v1_1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "file": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Cello%20Section/susvib/susvib_D2_v1_1.wav",
+   "path": "ins/vcl_susvib_D2_v1_1.wav",
+   "license": "CC0 1.0",
+   "use": "music: strings",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/vcl_susvib_G1_v1_1": {
+   "title": "Cello Section / susvib / susvib_G1_v1_1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "file": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Cello%20Section/susvib/susvib_G1_v1_1.wav",
+   "path": "ins/vcl_susvib_G1_v1_1.wav",
+   "license": "CC0 1.0",
+   "use": "music: strings",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/vla_ViolaEns_susvib_G2_v1_1": {
+   "title": "Viola Section / susvib / ViolaEns_susvib_G2_v1_1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "file": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Viola%20Section/susvib/ViolaEns_susvib_G2_v1_1.wav",
+   "path": "ins/vla_ViolaEns_susvib_G2_v1_1.wav",
+   "license": "CC0 1.0",
+   "use": "music: strings",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/vln_VlnEns_susVib_A3_v1": {
+   "title": "Violin Section / susVib / VlnEns_susVib_A3_v1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "file": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Violin%20Section/susVib/VlnEns_susVib_A3_v1.wav",
+   "path": "ins/vln_VlnEns_susVib_A3_v1.wav",
+   "license": "CC0 1.0",
+   "use": "music: strings",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/vln_VlnEns_susVib_B4_v1": {
+   "title": "Violin Section / susVib / VlnEns_susVib_B4_v1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "file": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Violin%20Section/susVib/VlnEns_susVib_B4_v1.wav",
+   "path": "ins/vln_VlnEns_susVib_B4_v1.wav",
+   "license": "CC0 1.0",
+   "use": "music: strings",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/vln_VlnEns_susVib_D3_v1": {
+   "title": "Violin Section / susVib / VlnEns_susVib_D3_v1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "file": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Violin%20Section/susVib/VlnEns_susVib_D3_v1.wav",
+   "path": "ins/vln_VlnEns_susVib_D3_v1.wav",
+   "license": "CC0 1.0",
+   "use": "music: strings",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/vln_VlnEns_susVib_E4_v1": {
+   "title": "Violin Section / susVib / VlnEns_susVib_E4_v1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "file": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Violin%20Section/susVib/VlnEns_susVib_E4_v1.wav",
+   "path": "ins/vln_VlnEns_susVib_E4_v1.wav",
+   "license": "CC0 1.0",
+   "use": "music: strings",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  }
+ }
+}

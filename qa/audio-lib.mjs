@@ -1,13 +1,16 @@
-// Общее для проверок звука: сборка модуля, измерения, поддельный Web Audio.
+// Общее для проверок звука: сборка модуля, настоящие записи из assets/audio (раскодирует ffmpeg), измерения, поддельный Web Audio.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { loud } from '../tools/audio/dsp.mjs';
+export { loud };
 const root = fileURLToPath(new URL('..', import.meta.url)),
   out = await build({
     stdin: {
       contents:
-        ['bank', 'dsp', 'tunes', 'instruments', 'speech', 'loops', 'beds', 'sound', 'hand', 'places', 'life']
+        ['bank', 'tunes', 'instruments', 'chimes', 'speaker', 'loops', 'sound', 'hand', 'places', 'life']
           .map(n => `export * from './audio/${n}';`)
           .join('') + `export { Emitter } from './core/events';export { POSES } from './core/layout';`,
       resolveDir: root + 'src',
@@ -23,19 +26,31 @@ export const A = await import('data:text/javascript;base64,' + Buffer.from(out.o
   SOUNDS = names(types.match(/SOUNDS = \[([\s\S]*?)\] as/)),
   LOOPS = names(types.match(/type LoopName =([\s\S]*?);/)),
   MOODS = names(types.match(/type Mood =([\s\S]*?);/)),
-  PEOPLE = Object.keys(A.TIMBRES);
-const run = g => {
-  for (;;) {
-    const r = g.next();
-    if (r.done) return r.value;
+  PEOPLE = A.TALKERS;
+const packs = new Map();
+/** Раскодировать набор: как в игре, но через ffmpeg. */
+export function decode(name) {
+  if (!packs.has(name)) {
+    const { rate } = A.PACKS[name],
+      r = spawnSync(
+        'ffmpeg',
+        ['-v', 'error', '-i', `${root}assets/audio/${name}.mp3`, '-f', 'f32le', '-ac', '1', '-ar', String(rate), '-'],
+        {
+          maxBuffer: 1 << 30,
+        },
+      );
+    assert.equal(r.status, 0, `ffmpeg: ${r.error ?? r.stderr}`);
+    const u = r.stdout;
+    packs.set(name, { d: new Float32Array(u.buffer.slice(u.byteOffset, u.byteOffset + u.length)), sr: rate });
   }
-};
-const takes = new Map();
-export const cook = (n, i = 0) => {
-  const k = n + i;
-  if (!takes.has(k)) takes.set(k, run(A.cook(A.BOOK[n], A.seedOf(n), i)));
-  return takes.get(k);
-};
+  return packs.get(name);
+}
+/** Дубль звука таким, каким он попадёт в игру. */
+export function cook(n, i = 0) {
+  const p = Object.keys(A.PACKS).find(k => A.PACKS[k].takes[n]) ?? assert.fail(`нет записи ${n}`),
+    pcm = decode(p);
+  return { d: A.slice(pcm, A.mark(pcm), A.PACKS[p].takes[n][i], p === 'beds'), sr: pcm.sr };
+}
 export const peak = d => d.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
 /** Сила на частоте f (алгоритм Гёрцеля) с окном Ханна. */
 export function power(d, sr, f, at = 0, n = 8192) {
@@ -62,29 +77,6 @@ export function share({ d, sr }, lo, hi) {
   }
   return a / b;
 }
-/** Высота голоса, Гц: максимум автокорреляции в окне. */
-export function pitch({ d, sr }, at, lo = 60, hi = 800) {
-  const n = 900;
-  let best = 0,
-    e0 = 1e-12,
-    lag = 0;
-  for (let i = 0; i < n; i++) e0 += (d[at + i] ?? 0) ** 2;
-  const r = [];
-  for (let l = Math.floor(sr / hi); l < sr / lo; l++) {
-    let s = 0,
-      e = 1e-12;
-    for (let i = 0; i < n; i++) {
-      s += (d[at + i] ?? 0) * (d[at + i + l] ?? 0);
-      e += (d[at + i + l] ?? 0) ** 2;
-    }
-    r[l] = s / Math.sqrt(e * e0);
-    if (r[l] > best) best = r[l];
-  }
-  for (let l = Math.floor(sr / hi) + 1; l < r.length - 1 && !lag; l++)
-    if (r[l] > best * 0.9 && r[l] >= r[l - 1] && r[l] >= r[l + 1]) lag = l;
-  return best > 0.55 && lag ? sr / lag : 0;
-}
-export const median = a => a.sort((x, y) => x - y)[a.length >> 1];
 export function fake() {
   const live = new Set();
   let sources = [];
@@ -159,7 +151,15 @@ export function fake() {
     };
   return { AC, live };
 }
-export function scene(qa = false, pose = 'home') {
+/** Загрузить все наборы сразу. */
+export async function fill(bank) {
+  bank.grab = async n => decode(n);
+  while (bank.left) {
+    bank.work(100);
+    await null;
+  }
+}
+export async function scene(qa = false, pose = 'home') {
   const { AC, live } = fake(),
     on = {};
   let made = null;
@@ -181,10 +181,11 @@ export function scene(qa = false, pose = 'home') {
       entities: { people: { head: () => ({ x: -1, y: 1.6, z: 0 }) } },
       events: new A.Emitter(),
       quality: { mobile: false },
+      assets: { url: p => p },
       qa,
     },
     s = new A.Sound(ctx);
-  while (s.bank.left) s.bank.work(100);
+  await fill(s.bank);
   const go = async (sec, f) => {
     for (let i = 0; i < sec * 30; i++) {
       f?.(i);

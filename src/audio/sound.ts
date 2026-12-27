@@ -1,15 +1,16 @@
 // Звук игры целиком: реализация ctx.audio.
 import type { AudioApi, Ctx, LoopName, Mood, PersonId, SoundName } from '../core/types';
-import { Bank, SHOTS } from './bank';
-import { db } from './dsp';
-import { clamp, Engine, type Bus } from './engine';
+import { Bank, grabber, TAKES } from './bank';
+import { CHIMES } from './chimes';
+import { clamp, db, Engine, type Bus } from './engine';
 import { Hand } from './hand';
+import { keyOf, nearest } from './instruments';
 import { Life } from './life';
 import { Loops } from './loops';
 import { Music } from './music';
 import { hearAt } from './places';
 import { Speaker } from './speaker';
-import { KEY, type TrackName } from './tunes';
+import type { TrackName } from './tunes';
 interface P3 {
   x: number;
   y: number;
@@ -36,6 +37,12 @@ const GAP: Record<string, number> = {
   lever: 0.35,
   curtain: 0.3,
 };
+/** Имена контракта, у которых своей записи нет: звучит голос персонажа. */
+const ALIAS: Record<string, string> = { laugh: 'emile-laugh', gasp: 'emile-oh' };
+/** Есть ли у имени звук. */
+export const known = (n: string) => n in CHIMES || (ALIAS[n] ?? n) in TAKES;
+/** Первый кадр и кнопка «начать» важнее звука: загрузка ждёт, с. */
+const CALM = 0.5;
 /** Награды подряд идут вверх по пентатонике, полутона. */
 const LADDER = [0, 2, 4, 7, 9, 12, 14, 16];
 const span = (a: number, b: number) => a + Math.random() * (b - a);
@@ -62,7 +69,7 @@ export class Sound implements AudioApi {
   private hold = 0;
   private heard = { studio: 0, lab: 0, balcony: 0, echo: 0 };
   constructor(private ctx: Ctx) {
-    this.bank = new Bank(ctx.quality.mobile ? 2 : 9);
+    this.bank = new Bank(grabber(p => ctx.assets.url(p)));
   }
   // ——— ctx.audio
   unlock() {
@@ -131,7 +138,7 @@ export class Sound implements AudioApi {
     this.engine?.volume(kind, v);
   }
   play(n: SoundName, o: Opts = {}) {
-    if (!SHOTS[n]) return;
+    if (!known(n)) return;
     const { gain = 1, pos = null } = o,
       since = this.time - (this.at.get(n) ?? -9);
     let rate = o.rate ?? 1;
@@ -139,7 +146,7 @@ export class Sound implements AudioApi {
     if (n === 'sparkle') {
       // удача за удачей: каждая следующая на ступеньку выше, в тональности темы
       this.rung = since < 4 ? Math.min(LADDER.length - 1, this.rung + 1) : 0;
-      rate *= 2 ** ((LADDER[this.rung] + KEY - 12) / 12);
+      rate *= 2 ** (LADDER[this.rung] / 12);
     }
     this.at.set(n, this.time);
     // пока открыт объектив, всё вокруг затихает: слышны секунды
@@ -157,9 +164,21 @@ export class Sound implements AudioApi {
     );
   }
   private emit(n: string, gain: number, bus: Bus, pos: P3 | null, rate: number) {
-    const e = this.engine!,
-      b = this.bank.shot(e.ac, n);
+    const e = this.engine!;
+    if (CHIMES[n]) return this.chime(n, gain, bus, pos, rate);
+    const b = this.bank.shot(e.ac, ALIAS[n] ?? n);
     if (b) e.shot(b, { bus, pos, gain, rate });
+  }
+  /** Сигнал сыгран нотами: каждой — ближайшая запись. */
+  private chime(name: string, gain: number, bus: Bus, pos: P3 | null, rate: number) {
+    const e = this.engine!,
+      now = e.ac.currentTime;
+    for (const [i, n, at, g] of CHIMES[name]) {
+      const key = n + 12 * Math.log2(rate),
+        base = nearest(i, key),
+        b = this.bank.bed(e.ac, keyOf(i, base));
+      if (b) e.shot(b, { bus, pos, gain: gain * g, rate: 2 ** ((key - base) / 12), at: now + at });
+    }
   }
   private sing = (n: string, gain: number, bus: Bus, pos: P3 | null, rate: number) => {
     this.emit(n, gain, bus, pos, rate * (STEADY.has(n) ? 1 : span(0.95, 1.05)));
@@ -199,7 +218,7 @@ export class Sound implements AudioApi {
         pos,
         (mood === 'cross' ? 0.86 : mood === 'surprised' ? 1.12 : 1) * span(0.96, 1.04),
       );
-    } else this.speaker.say(this.engine!, who, text, mood, pos);
+    } else this.speaker.say(this.engine!, this.bank, who, text, mood, pos);
   }
   music(track: TrackName | null) {
     if (track === 'develop' && this.score.name !== 'develop') this.grow.k = this.grow.to = 0;
@@ -213,8 +232,8 @@ export class Sound implements AudioApi {
     this.time += dt;
     if (this.ctx.qa && !this.engine) return;
     const e = this.engine;
-    // печём звуки понемногу; в покое кадры редкие — времени больше
-    if (this.bank.left) this.bank.work(dt > 0.03 ? 5 : 2);
+    // режем наборы понемногу; в покое кадры редкие — времени больше
+    if (this.bank.left && this.time > CALM) this.bank.work(dt > 0.03 ? 5 : 2);
     if (!e) return;
     if (this.fade > 0 && (this.fade -= dt) <= 0) this.sync();
     if (this.hold > 0) this.hold -= dt;
@@ -231,7 +250,7 @@ export class Sound implements AudioApi {
     const { heard } = this;
     for (const n of ['studio', 'lab', 'balcony'] as const) heard[n] = this.loops.k(n, at);
     this.life.update(dt, heard, env, hush, this.sing);
-    this.speaker.update(e);
+    this.speaker.update(dt);
     e.air(hush ? 1 : 0, this.speaker.busy, env.cloth, at.echo);
     this.score.update(e, this.bank, g.k);
   }

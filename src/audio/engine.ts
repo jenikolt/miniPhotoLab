@@ -2,6 +2,8 @@
 import type * as THREE from 'three';
 import type { V3 } from '../core/layout';
 import { rng } from '../core/anim';
+/** Децибелы → множитель. */
+export const db = (x: number) => 10 ** (x / 20);
 export const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 export interface Heard {
   gain: number;

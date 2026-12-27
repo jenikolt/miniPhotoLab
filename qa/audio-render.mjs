@@ -22,11 +22,11 @@ const js = (
     stdin: {
       contents: `import { PerspectiveCamera, Vector3 } from 'three';
 import { Sound } from './audio/sound';
-import { BOOK } from './audio/bank';
+import { PACKS } from './audio/bank';
 import { Emitter } from './core/events';
 import { POSES } from './core/layout';
 import { rng } from './core/anim';
-Object.assign(window, { PerspectiveCamera, Vector3, Sound, BOOK, Emitter, POSES, rng });`,
+Object.assign(window, { PerspectiveCamera, Vector3, Sound, PACKS, Emitter, POSES, rng });`,
       resolveDir: path.join(ROOT, 'src'),
     },
     bundle: true,
@@ -36,20 +36,12 @@ Object.assign(window, { PerspectiveCamera, Vector3, Sound, BOOK, Emitter, POSES,
   })
 ).outputFiles[0].text;
 // ——— сцены: что звучит. s — звук, t — время, i — номер кадра, env — окружение
-const SAY = {
-    perrin: 'Не торопитесь, голубчик. Свет никуда не денется…',
-    clemence: 'Ах, мадам, а красное выйдет красным?',
-    father: 'Стойте смирно, Эмиль. Это на всю жизнь.',
-    mother: 'Он не умеет смирно, он умеет почти смирно.',
-    emile: 'А птичка настоящая? А можно потрогать?',
-    cat: 'Мр-р',
-  },
-  MOODS = names(types.match(/type Mood =([\s\S]*?);/)),
+const VOICES = Object.keys(JSON.parse(readFileSync(path.join(ROOT, 'src/audio/takes.json'), 'utf8')).people.takes),
   // рука качает: скорость, сглаженная как в игре
   ROCK = (a, w) => `Math.min(1,Math.abs(Math.cos(t*${w}))*${a})`,
   jobs = [
     ...SOUNDS.map(n => ({ n, sec: 0, code: `if(i==10)s.play('${n}')` })),
-    ...['sparrows', 'church', 'carriage', 'vendor', 'settle', 'lampPop', 'lapSoft', 'lapMid', 'lapHard'].map(n => ({
+    ...['sparrows', 'church', 'carriage', 'settle', 'lampPop', 'lapSoft', 'lapMid', 'lapHard'].map(n => ({
       n,
       sec: 0,
       code: `if(i==10)s.play('${n}')`,
@@ -70,13 +62,7 @@ const SAY = {
       code: `s.loop('liquid',t<5?${ROCK(a, a > 0.9 ? 3.1 : 2.2)}:0)`,
     })),
     { n: 'liquid-jitter', sec: 4, pose: 'dev', mute: true, code: `s.loop('liquid',t<3.5?Math.random():0)` },
-    ...Object.entries(SAY).map(([w, x]) => ({ n: 'voice-' + w, sec: 4.5, mute: true, code: `if(i==5)s.voice('${w}','${x}')` })),
-    ...MOODS.map(m => ({
-      n: 'mood-' + m,
-      sec: 4.5,
-      mute: true,
-      code: `if(i==5)s.voice('perrin','Крышку на место. Вот так, прекрасно.','${m}')`,
-    })),
+    ...VOICES.map((n, i) => ({ n: 'voice-' + n, sec: 2.4, mute: true, code: `if(i==5)s.play('${n}',{pos:{x:-1,y:1.6,z:0}})` })),
     { n: 'music-title', sec: 30, mute: true, code: `if(!i)s.music('title')` },
     { n: 'music-work', sec: 50, mute: true, code: `if(!i)s.music('work')` },
     { n: 'music-develop', sec: 70, mute: true, pose: 'dev', code: `if(!i)s.music('develop');s.progress(t<60?t/50:1-(t-60)/3)` },
@@ -107,8 +93,15 @@ let b;
 try {
   b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--disable-gpu'] });
   const p = await b.newPage();
+  // наборы звуков — из папки проекта, как их отдаёт сайт
+  await p.route('http://qa.local/**', r => {
+    const u = new URL(r.request().url());
+    return u.pathname.startsWith('/audio/')
+      ? r.fulfill({ path: path.join(ROOT, 'assets', u.pathname) })
+      : r.fulfill({ contentType: 'text/html', body: '<!doctype html>' });
+  });
+  await p.goto('http://qa.local/');
   p.on('pageerror', e => console.log('ОШИБКА', e.stack?.slice(0, 600)));
-  await p.setContent('<!doctype html>');
   await p.addScriptTag({ content: js });
   for (const j of jobs) {
     const r = await p.evaluate(async j => {
@@ -126,13 +119,27 @@ try {
       cam.updateMatrixWorld();
       cam.updateProjectionMatrix();
       const env = { roof: 0.4, side: 0.9, ruby: 1, sun: 1, eye: 0, cloth: 0 },
-        ctx = { camera: cam, env, rig: { pose: j.pose ?? 'studio' }, events: new Emitter(), quality: { mobile: false }, qa: true },
+        ctx = {
+          camera: cam,
+          env,
+          rig: { pose: j.pose ?? 'studio' },
+          events: new Emitter(),
+          quality: { mobile: false },
+          assets: { url: p => p },
+          qa: true,
+        },
         s = new Sound(ctx),
-        def = BOOK[j.n],
-        sec = j.sec || def.sec + 1.1,
+        takes = Object.values(PACKS).find(p => p.takes[j.n])?.takes[j.n],
+        sec = j.sec || (takes ? Math.max(...takes.map(t => t[1])) : 3) + 1.1,
         ac = new OfflineAudioContext(2, Math.round(sec * 48000), 48000),
         step = new Function('s', 't', 'i', 'env', j.code);
-      while (s.bank.left && /^(place|liquid|mix|music)/.test(j.n)) s.bank.work(50);
+      // раскодированное — общее на все сцены
+      if (window.bank) s.bank = window.bank;
+      while (s.bank.left) {
+        s.bank.work(50);
+        await new Promise(r => setTimeout(r));
+      }
+      window.bank = s.bank;
       s.attach(ac);
       if (!j.life) s.life.update = () => {};
       if (j.mute || j.sec === 0) for (const l of ['studio', 'lab', 'balcony']) s.loop(l, 0);

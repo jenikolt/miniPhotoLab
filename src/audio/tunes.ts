@@ -88,7 +88,6 @@ export const layer = (k: number, from = 0) => {
   const q = Math.min(1, Math.max(0, (k - from) / 0.14));
   return q * q * (3 - 2 * q);
 };
-export const KEY = 7;
 export const SONGS: Record<TrackName, () => Song> = {
   /** Заставка: тему наигрывают не торопясь, струнные едва слышны. */
   title: () => ({

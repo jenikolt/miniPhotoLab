@@ -1,12 +1,14 @@
-// Нагрузка звука в Chrome: выпечка записей, память, update и рендер тракта; обычный процессор и замедленный вчетверо.
+// Нагрузка звука в Chrome: загрузка и нарезка наборов, память, update и рендер тракта; обычный процессор и замедленный вчетверо.
 // node qa/audio-cpu.mjs
 import { chromium } from 'playwright-core';
 import { build } from 'esbuild';
+import path from 'node:path';
+import { ROOT } from '../tools/bundle.mjs';
 import { slot } from '../tools/page.mjs';
 const js = (
   await build({
     stdin: {
-      contents: `import {Sound} from './audio/sound';import {BOOK} from './audio/bank';import {Emitter} from './core/events';import {PerspectiveCamera} from 'three';Object.assign(window,{Sound,BOOK,Emitter,PerspectiveCamera})`,
+      contents: `import {Sound} from './audio/sound';import {Emitter} from './core/events';import {PerspectiveCamera} from 'three';Object.assign(window,{Sound,Emitter,PerspectiveCamera})`,
       resolveDir: 'src',
     },
     bundle: true,
@@ -23,7 +25,13 @@ let b;
 try {
   b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--disable-gpu'] });
   const p = await b.newPage();
-  await p.setContent('<!doctype html>');
+  await p.route('http://qa.local/**', r => {
+    const u = new URL(r.request().url());
+    return u.pathname.startsWith('/audio/')
+      ? r.fulfill({ path: path.join(ROOT, 'assets', u.pathname) })
+      : r.fulfill({ contentType: 'text/html', body: '<!doctype html>' });
+  });
+  await p.goto('http://qa.local/');
   await p.addScriptTag({ content: js });
   for (const slow of [1, 4]) {
     const c = await p.context().newCDPSession(p);
@@ -42,6 +50,7 @@ try {
             env: { roof: 1, side: 1, ruby: 1, sun: 1, eye: 0, cloth: 0 },
             events: new Emitter(),
             quality: { mobile: false },
+            assets: { url: p => p },
             qa: true,
           });
         };
@@ -50,16 +59,13 @@ try {
         const t0 = performance.now();
         while (s.bank.left) {
           const a = performance.now();
-          s.bank.step(s.bank.queue[0]);
+          s.bank.work(2);
           st.push(performance.now() - a);
+          await new Promise(r => setTimeout(r));
         }
-        const bake = performance.now() - t0;
+        const load = performance.now() - t0;
         st.sort((a, b) => b - a);
-        let sec = 0,
-          mb = 0;
-        for (const t of s.bank.takes.values()) {
-          mb += (t.d.length * 4) / 1048576;
-        }
+        const mb = s.bank.bytes / 1048576;
         const run = async f => {
           const ac = new OfflineAudioContext(2, 48000 * 20, 48000);
           s = Object.assign(mk(), {});
@@ -95,7 +101,7 @@ try {
         window.B = s.bank;
         return JSON.stringify(
           {
-            bakeMs: Math.round(bake),
+            loadMs: Math.round(load),
             steps: st.length,
             worst: st.slice(0, 6).map(x => +x.toFixed(1)),
             mb: +mb.toFixed(1),
@@ -107,7 +113,7 @@ try {
             }),
             finale: await run((s, i) => {
               if (!i) s.music('finale');
-              if (i % 150 == 20) s.voice('perrin', 'Не торопитесь, голубчик. Свет никуда не денется.');
+              if (i % 150 == 20) s.voice('perrin', 'Ха-ха!', 'laugh');
               if (i % 30 == 9) s.play('sparkle');
             }),
           },

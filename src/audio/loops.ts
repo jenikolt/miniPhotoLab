@@ -2,7 +2,6 @@
 import type { Ctx, Env, LoopName } from '../core/types';
 import { AT } from '../core/layout';
 import type { Bank } from './bank';
-import type { BedName } from './beds';
 import { Glide, Spot, at3, clamp, hear, type Bus, type Engine, type Heard } from './engine';
 import type { Hear } from './places';
 interface P3 {
@@ -17,7 +16,8 @@ interface Mix {
   lp: number;
 }
 interface LayerDef {
-  bed: BedName;
+  /** Запись из набора beds. */
+  bed: string;
   bus: Bus;
   /** null — вокруг нас. */
   pos: P3 | null;

@@ -1,57 +1,66 @@
-// Говорящие: слова синтезируются по одному, прямо перед тем как прозвучать, и идут встык по часам AudioContext.
-import type { Mood } from '../core/types';
-import type { Engine, Voice } from './engine';
-import { parse, utter, VSR, type Talker, type Word } from './speech';
-interface Talk {
-  who: Talker;
-  mood: Mood;
-  words: Word[];
-  i: number;
-  seed: number;
-  /** Когда начинать следующее слово. */
-  at: number;
-  pos: { x: number; y: number; z: number } | null;
-  live: Voice[];
+// Голоса людей: реплику читают глазами, а звучит изредка один живой звук без слов — смешок, «мм», вздох, покашливание.
+// Подходящей записи нет — человек молчит. Записи — настоящие люди, у каждого персонажа свой голос.
+import type { Mood, PersonId } from '../core/types';
+import { TAKES, type Bank } from './bank';
+import type { Engine } from './engine';
+export type Talker = Exclude<PersonId, 'cat'>;
+export const TALKERS: Talker[] = ['perrin', 'clemence', 'father', 'mother', 'emile'];
+export type Kind = 'laugh' | 'hum' | 'sigh' | 'oh' | 'ahem';
+/** Что подходит настроению и как часто звучит. */
+export const MOOD: Record<Mood, { kinds: Kind[]; p: number }> = {
+  calm: { kinds: ['hum', 'ahem'], p: 0.12 },
+  smile: { kinds: ['hum', 'laugh'], p: 0.4 },
+  laugh: { kinds: ['laugh'], p: 1 },
+  sad: { kinds: ['sigh'], p: 0.8 },
+  surprised: { kinds: ['oh'], p: 0.85 },
+  cross: { kinds: ['ahem', 'sigh'], p: 0.6 },
+  proud: { kinds: ['hum'], p: 0.5 },
+};
+/** Звук прямо назван в реплике. */
+const SAID: [RegExp, Kind][] = [
+  [/ха-ха|хи-хи|хе-хе/i, 'laugh'],
+  [/кхм|кхе/i, 'ahem'],
+  [/(^|[^а-яё])(х|г|м)м+([^а-яё]|$)|м-м/i, 'hum'],
+];
+/** Тот же человек тем же звуком — не раньше, с: единственный дубль приедается быстрее. */
+const REST = { one: 16, many: 8, said: 5 };
+export const nameOf = (who: Talker, k: Kind) => `${who}-${k}`;
+interface P3 {
+  x: number;
+  y: number;
+  z: number;
 }
-const AHEAD = 0.3;
-/** Больше двоих сразу — каша. */
-const MAX = 2;
-const hash = (s: string) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 11);
 export class Speaker {
-  private talks: Talk[] = [];
-  say(e: Engine, who: Talker, text: string, mood: Mood, pos: { x: number; y: number; z: number } | null) {
-    if (!text) return;
-    // тот же человек перебивает себя, третий вытесняет самого давнего
-    for (let i = this.talks.length - 1; i >= 0; i--) if (this.talks[i].who === who || this.talks.length >= MAX) this.drop(e, i);
-    this.talks.push({ who, mood, words: parse(text), i: 0, seed: hash(who + text), at: e.ac.currentTime + 0.03, pos, live: [] });
+  private time = 0;
+  private at = new Map<string, number>();
+  private until = 0;
+  say(e: Engine, bank: Bank, who: Talker, text: string, mood: Mood, pos: P3 | null) {
+    if (!text) return null;
+    const said = SAID.find(([r]) => r.test(text))?.[1],
+      m = MOOD[mood] ?? MOOD.calm;
+    if (!said && Math.random() > m.p) return null;
+    // двое разом не звучат
+    if (this.time < this.until) return null;
+    const fits = (said ? [said] : m.kinds).filter(k => {
+        const n = nameOf(who, k),
+          t = TAKES[n];
+        return t && this.time - (this.at.get(n) ?? -99) > (said ? REST.said : t > 1 ? REST.many : REST.one);
+      }),
+      kind = fits[(Math.random() * fits.length) | 0];
+    if (!kind) return null;
+    const n = nameOf(who, kind),
+      b = bank.shot(e.ac, n);
+    if (!b) return null;
+    this.at.set(n, this.time);
+    this.until = this.time + b.duration + 0.3;
+    e.shot(b, { bus: 'room', gain: 0.8 + 0.3 * Math.random(), rate: 0.97 + 0.06 * Math.random(), pos });
+    return n;
   }
-  private drop(e: Engine, i: number) {
-    for (const v of this.talks[i].live) e.hush(v);
-    this.talks.splice(i, 1);
-  }
-  /** 0..1: кто-нибудь говорит. */
+  /** 0..1: кто-нибудь звучит. */
   get busy() {
-    return this.talks.length ? 1 : 0;
+    return this.time < this.until ? 1 : 0;
   }
-  update(e: Engine) {
-    const now = e.ac.currentTime;
-    for (let i = this.talks.length - 1; i >= 0; i--) {
-      const t = this.talks[i];
-      // не больше одного слова за кадр: это около миллисекунды
-      if (t.i < t.words.length) {
-        if (t.at > now + AHEAD) continue;
-        const { s, pause } = utter(t.who, t.words[t.i], t.mood, t.seed + t.i * 131),
-          b = e.ac.createBuffer(1, s.d.length, VSR);
-        b.copyToChannel(s.d, 0);
-        t.i++;
-        const at = Math.max(t.at, now + 0.005),
-          v = e.shot(b, { bus: 'room', gain: 0.65, rate: 1, pos: t.pos, at });
-        if (v) {
-          t.live = t.live.filter(x => x.end > now);
-          t.live.push(v);
-        }
-        t.at = at + b.duration - 0.05 + pause;
-      } else if (now > t.at) this.talks.splice(i, 1);
-    }
+  update(dt: number) {
+    this.time += dt;
   }
 }

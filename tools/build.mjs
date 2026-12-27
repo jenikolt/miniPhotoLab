@@ -17,11 +17,16 @@ for (const f of existsSync(path.join(A, 'models')) ? readdirSync(path.join(A, 'm
 mkdirSync(path.join(site, 'textures'));
 for (const f of textures()) cpSync(path.join(A, 'textures', f), path.join(site, 'textures', f));
 mkdirSync(path.join(site, 'photos'));
-for (const f of existsSync(path.join(A, 'photos')) ? readdirSync(path.join(A, 'photos')) : []) cpSync(path.join(A, 'photos', f), path.join(site, 'photos', f));
+for (const f of existsSync(path.join(A, 'photos')) ? readdirSync(path.join(A, 'photos')) : [])
+  cpSync(path.join(A, 'photos', f), path.join(site, 'photos', f));
+mkdirSync(path.join(site, 'audio'));
+for (const f of existsSync(path.join(A, 'audio')) ? readdirSync(path.join(A, 'audio')).filter(f => f.endsWith('.mp3')) : [])
+  cpSync(path.join(A, 'audio', f), path.join(site, 'audio', f));
 put('app.js', js);
 put('app.css', css);
 put('.nojekyll', '');
-// код и шрифты под чужими лицензиями: их тексты едут вместе с игрой
+// код и шрифты под чужими лицензиями: их тексты едут вместе с игрой; записи звука — общественное достояние, авторов называем по доброй воле
+const sounds = Object.values(JSON.parse(readFileSync(path.join(ROOT, 'tools/audio/credits.json'), 'utf8')).files);
 put(
   'licenses.txt',
   [
@@ -31,6 +36,9 @@ put(
     ['Alegreya Sans', '@fontsource/alegreya-sans'],
   ]
     .map(([n, d]) => `${n}\n\n${readFileSync(path.join(ROOT, 'node_modules', d, 'LICENSE'), 'utf8')}`)
+    .concat(
+      `Sound recordings (public domain, CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/)\n\n${[...new Set(sounds.map(s => `${s.title} — ${s.author} — ${s.url}`))].join('\n')}`,
+    )
     .join('\n\n'),
 );
 put(
@@ -86,7 +94,7 @@ put(
 const mime = { glb: 'model/gltf-binary', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', mp3: 'audio/mpeg', woff2: 'font/woff2' },
   inline = Object.fromEntries(
     files
-      .filter(f => /^(models|textures|photos)\//.test(f))
+      .filter(f => /^(models|textures|photos|audio)\//.test(f))
       .map(f => [f, `data:${mime[f.split('.').pop()]};base64,${readFileSync(path.join(site, f)).toString('base64')}`]),
   );
 const safe = s => s.replace(/<\/script/gi, '<\\/script');

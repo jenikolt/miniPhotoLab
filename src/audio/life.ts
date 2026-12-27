@@ -41,7 +41,6 @@ export const GUESTS: Guest[] = [
   { n: 'sparrows', in: 'balcony', gap: [4, 12], gain: 0.8, bus: 'far', pos: SKY, wide: 3, k: e => 0.45 + 0.55 * e.sun },
   { n: 'pigeon', in: 'balcony', gap: [9, 24], gain: 0.75, bus: 'far', pos: SKY, wide: 2 },
   { n: 'carriage', in: 'balcony', gap: [14, 34], gain: 0.9, bus: 'far', pos: { x: 4.5, y: -2, z: 3 }, wide: 3 },
-  { n: 'vendor', in: 'balcony', gap: [28, 65], gain: 0.7, bus: 'far', pos: { x: 5, y: -2, z: 3 }, wide: 2 },
   { n: 'church', in: 'balcony', gap: [38, 80], gain: 0.75, bus: 'far', pos: { x: 6, y: 2, z: -6 } },
   { n: 'wind', in: 'balcony', gap: [12, 28], gain: 0.55, bus: 'far', pos: null, k: e => 1 - 0.4 * e.sun },
 ];

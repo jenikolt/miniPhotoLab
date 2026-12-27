@@ -72,4 +72,4 @@ pnpm run deploy    # сборка и публикация в gh-pages
 
 ## Права
 
-Библиотеки и шрифты: three.js (MIT), Old Standard TT, Marck Script, Alegreya Sans (OFL); полные тексты лежат в сборке, `licenses.txt`. Архивные фотографии: CC0, Metropolitan Museum of Art, Paris Musées и Getty. Модели, звук и музыка сделаны для этой игры, часть текстур нарисована генератором изображений.
+Библиотеки и шрифты: three.js (MIT), Old Standard TT, Marck Script, Alegreya Sans (OFL); полные тексты лежат в сборке, `licenses.txt`. Архивные фотографии: CC0, Metropolitan Museum of Art, Paris Musées и Getty. Записи звука и инструменты: CC0, BigSoundBank (Joseph Sardin и другие), авторы Freesound из набора FSD50K, библиотеки VCSL и VSCO 2 CE (Versilian Studios); полный список в `docs/ASSETS.md`. Модели и музыка сочинены для этой игры, часть текстур нарисована генератором изображений.

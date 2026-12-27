@@ -1,112 +1,147 @@
-// Кладовая звуков: рецепты выпекаются в буферы мелкими порциями между кадрами, по одному разу за игру.
-import { cook, type Recipe, type Take } from './dsp';
-import { UI_SHOTS } from './shots-ui';
-import { LIFE_SHOTS, STUDIO_SHOTS } from './shots-studio';
-import { LAB_SHOTS } from './shots-lab';
-import { INSTRUMENTS } from './instruments';
-import { BEDS } from './beds';
-export const SHOTS: Record<string, Recipe> = { ...UI_SHOTS, ...STUDIO_SHOTS, ...LAB_SHOTS, ...LIFE_SHOTS };
-export const BOOK: Record<string, Recipe> = { ...SHOTS, ...BEDS, ...INSTRUMENTS };
-/** Число из имени: зерно случайных чисел, у каждого звука своё и постоянное. */
-export const seedOf = (name: string) => [...name].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
+// Кладовая записей. Наборы mp3 грузятся по одному после появления сцены; из раскодированного набора дубли вырезаются
+// понемногу между кадрами. Набор не пришёл или не раскодировался — его звуки молчат, игра идёт дальше.
+import LIST from './takes.json';
+/** Дубль в файле: начало от метки, длина, множитель громкости. */
+type Cut = number[];
+interface Pack {
+  rate: number;
+  takes: Record<string, Cut[]>;
+}
+/** Раскодированный звук, один канал. */
+export interface Pcm {
+  d: Float32Array;
+  sr: number;
+}
+export type Grab = (name: string, rate: number) => Promise<Pcm>;
+/** Порядок — как загружаем: сначала меню и фон, потом музыка, потом руки. */
+export const PACKS = LIST as Record<string, Pack>;
+/** Сколько дублей у звука. */
+export const TAKES: Record<string, number> = {};
+for (const p in PACKS) for (const n in PACKS[p].takes) TAKES[n] = PACKS[p].takes[n].length;
+/** Метка — короткий удар в самом начале набора: кодек и браузер добавляют тишину каждый по-своему. */
+export function mark({ d, sr }: Pcm) {
+  const end = Math.min(d.length, sr * 0.5);
+  for (let i = 0; i < end; i++) if (Math.abs(d[i]) > 0.3) return i;
+  return -1;
+}
+/** Вырезать дубль: громкость на место, края без щелчка. Петле (loop) края не трогаем — там шов. */
+export function slice({ d, sr }: Pcm, from: number, [at, len, gain]: Cut, loop: boolean) {
+  const a = from + Math.round(at * sr),
+    o = new Float32Array(Math.round(len * sr)),
+    n = o.length,
+    up = loop ? 0 : Math.round(sr * 0.001),
+    down = loop ? 0 : Math.round(sr * 0.004);
+  for (let i = 0; i < n; i++) o[i] = (d[a + i] ?? 0) * gain;
+  for (let i = 0; i < up; i++) o[i] *= i / up;
+  for (let i = 0; i < down; i++) o[n - 1 - i] *= i / down;
+  return o;
+}
+/** Скачать и раскодировать. Своя частота набора вместо частоты телефона — памяти вдвое меньше. */
+export const grabber =
+  (url: (p: string) => string): Grab =>
+  async (name, rate) => {
+    const res = await fetch(url(`audio/${name}.mp3`));
+    if (!res.ok) throw new Error(String(res.status));
+    const data = await res.arrayBuffer(),
+      copy = data.slice(0),
+      decode = (r: number, b: ArrayBuffer) => new OfflineAudioContext(1, 1, r).decodeAudioData(b);
+    let b: AudioBuffer;
+    try {
+      b = await decode(rate, data);
+    } catch {
+      b = await decode(44100, copy);
+    }
+    return { d: b.getChannelData(0), sr: b.sampleRate };
+  };
 export class Bank {
-  private takes = new Map<string, Take>();
+  private queue = Object.keys(PACKS);
+  private busy = false;
+  /** Набор, из которого сейчас режем. */
+  private open: { pcm: Pcm; from: number; left: string[] } | null = null;
+  private cuts = new Map<string, Pcm>();
   private bufs = new Map<string, AudioBuffer>();
   private last = new Map<string, number>();
-  private queue: string[] = [];
-  private jobs = new Map<string, Generator<void, Take>>();
-  /** few — сколько вариантов держать: на телефоне меньше, это память. */
-  constructor(private few = 9) {
-    const more: string[] = [];
-    // сначала то, что нужно на заставке и в первую минуту
-    for (const n of ['click', 'open', 'back', 'page', 'paper']) this.queue.push(n + ':0');
-    for (const n in BEDS) if (n !== 'wash') this.queue.push(n + ':0');
-    for (const n in INSTRUMENTS) if (n.startsWith('i-piano') || n.startsWith('i-strings')) this.queue.push(n + ':0');
-    const add = (key: string) => this.queue.includes(key) || this.queue.push(key);
-    for (const n in SHOTS) {
-      add(n + ':0');
-      for (let i = 1; i < this.kinds(n); i++) more.push(`${n}:${i}`);
-    }
-    add('wash:0');
-    for (const n in INSTRUMENTS) add(n + ':0');
-    this.queue.push(...more);
-  }
-  private kinds(name: string) {
-    return Math.min(this.few, SHOTS[name]?.n ?? 1);
-  }
+  constructor(public grab: Grab) {}
+  /** Сколько наборов ещё не разобрано. */
   get left() {
-    return this.queue.length;
+    return this.queue.length + +this.busy + +!!this.open;
   }
-  /** Поработать не дольше ms: шаг — один слой звука. */
+  /** Память под звук, байт. */
+  get bytes() {
+    let n = 0;
+    for (const c of this.cuts.values()) n += c.d.length;
+    for (const b of this.bufs.values()) n += b.length;
+    return n * 4;
+  }
+  /** Поработать не дольше ms: заказать следующий набор или нарезать пришедший. */
   work(ms: number) {
-    const end = performance.now() + ms;
-    while (this.queue.length && performance.now() < end) this.step(this.queue[0]);
-  }
-  /** Нужен скоро: в начало очереди. */
-  hurry(name: string) {
-    const key = name + ':0',
-      i = this.queue.indexOf(key);
-    if (i > 0) {
-      this.queue.splice(i, 1);
-      this.queue.unshift(key);
+    if (this.busy) return;
+    if (!this.open) {
+      const n = this.queue.shift();
+      if (n) void this.fetch(n);
+      return;
     }
+    const end = performance.now() + ms,
+      { left } = this.open;
+    while (left.length && performance.now() < end) this.cut(left[0]);
+    if (!left.length) this.open = null;
   }
-  /** Всё ли испечено; недостающее — вперёд очереди. */
+  private async fetch(name: string) {
+    this.busy = true;
+    try {
+      const { rate, takes } = PACKS[name],
+        pcm = await this.grab(name, rate),
+        from = mark(pcm);
+      if (from < 0) throw new Error('нет метки');
+      this.open = { pcm, from, left: Object.keys(takes).flatMap(n => takes[n].map((_, i) => `${n}:${i}`)) };
+      this.takes = takes;
+    } catch (e) {
+      console.warn('Набор звуков недоступен:', name, (e as Error)?.message);
+    }
+    this.busy = false;
+  }
+  private takes: Pack['takes'] = {};
+  private cut(key: string) {
+    const o = this.open!,
+      [n, i] = key.split(':');
+    this.cuts.set(key, { d: slice(o.pcm, o.from, this.takes[n][+i], this.takes === PACKS.beds.takes), sr: o.pcm.sr });
+    o.left.splice(o.left.indexOf(key), 1);
+  }
+  private has(key: string) {
+    if (this.bufs.has(key) || this.cuts.has(key)) return true;
+    // набор уже здесь, а очередь не дошла: вырезаем сейчас
+    if (!this.open?.left.includes(key)) return false;
+    this.cut(key);
+    return true;
+  }
+  /** Все ли записи на месте. */
   ready(names: string[]) {
-    let ok = true;
-    for (let i = names.length - 1; i >= 0; i--)
-      if (!this.bufs.has(names[i] + ':0') && !this.takes.has(names[i] + ':0')) {
-        ok = false;
-        this.hurry(names[i]);
-      }
-    return ok;
-  }
-  private step(key: string) {
-    let g = this.jobs.get(key);
-    if (!g) {
-      const [n, i] = key.split(':');
-      this.jobs.set(key, (g = cook(BOOK[n], seedOf(n), +i)));
-    }
-    const r = g.next();
-    if (!r.done) return;
-    this.takes.set(key, r.value);
-    this.jobs.delete(key);
-    this.queue.splice(this.queue.indexOf(key), 1);
+    return names.every(n => this.has(n + ':0'));
   }
   private buffer(ac: BaseAudioContext, key: string) {
+    if (!this.has(key)) return null;
     let b = this.bufs.get(key);
-    if (b) return b;
-    const t = this.takes.get(key);
-    if (!t) return null;
-    b = ac.createBuffer(1, t.d.length, t.sr);
-    b.copyToChannel(t.d, 0);
-    this.bufs.set(key, b);
-    this.takes.delete(key);
-    return b;
-  }
-  /** Петля или нота; null — ещё не готова. */
-  bed(ac: BaseAudioContext, name: string) {
-    const b = this.buffer(ac, name + ':0');
-    if (!b) this.hurry(name);
-    return b;
-  }
-  /** Случайный из готовых вариантов, не тот же, что в прошлый раз. Не готов ни один — выпечь сразу. */
-  shot(ac: BaseAudioContext, name: string) {
-    const n = this.kinds(name),
-      prev = this.last.get(name) ?? -1,
-      from = (Math.random() * n) | 0;
-    for (let q = 0; q < n; q++) {
-      const i = (from + q) % n;
-      if (i === prev && n > 1) continue;
-      const b = this.buffer(ac, `${name}:${i}`);
-      if (b) {
-        this.last.set(name, i);
-        return b;
-      }
+    if (!b) {
+      const { d, sr } = this.cuts.get(key)!;
+      b = ac.createBuffer(1, d.length, sr);
+      b.copyToChannel(d as Float32Array<ArrayBuffer>, 0);
+      this.bufs.set(key, b);
+      this.cuts.delete(key);
     }
-    const key = name + ':0';
-    while (!this.bufs.has(key) && !this.takes.has(key)) this.step(key);
-    this.last.set(name, 0);
-    return this.buffer(ac, key);
+    return b;
+  }
+  /** Петля или нота; null — ещё не загружена. */
+  bed(ac: BaseAudioContext, name: string) {
+    return this.buffer(ac, name + ':0');
+  }
+  /** Случайный дубль, не тот же, что в прошлый раз; null — ещё не загружен. */
+  shot(ac: BaseAudioContext, name: string) {
+    const n = TAKES[name] ?? 0,
+      prev = this.last.get(name) ?? -1;
+    if (!n) return null;
+    let i = (Math.random() * (prev < 0 || n < 2 ? n : n - 1)) | 0;
+    if (n > 1 && prev >= 0 && i >= prev) i++;
+    this.last.set(name, i);
+    return this.buffer(ac, `${name}:${i}`);
   }
 }

@@ -123,7 +123,7 @@ export class Music {
       this.track = null;
     }
     this.song = n ? (SONGS[n]?.() ?? null) : null;
-    this.need = this.song ? this.song.need.flatMap((i: InstName) => INST[i].notes.map(q => keyOf(i, q))) : [];
+    this.need = this.song ? this.song.need.flatMap((i: InstName) => INST[i].map(q => keyOf(i, q))) : [];
   }
   get playing() {
     return (this.track?.live.size ?? 0) + this.tails.reduce((n, t) => n + t.live.size, 0);

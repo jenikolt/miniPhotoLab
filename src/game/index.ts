@@ -1,8 +1,151 @@
 import type { Ctx, Part } from '../core/types';
-import type { UIRoot } from '../ui';
-import { btn } from '../ui/dom';
+import type { PanelSpec, UIRoot } from '../ui';
+import { btn, nextBtn } from '../ui/dom';
+import { applySettings, book, menu } from './book';
+import { box, desk } from './desk';
+import { createKit, type Live } from './kit';
+import { newJob, run, toStudio } from './run';
+import { createStore, type Job } from './store';
 export function createGame(ctx: Ctx): Part {
-  const ui = ctx.ui as UIRoot;
-  ui.title([btn('Войти в ателье', () => ui.start())], 'Ателье под стеклянной крышей.');
-  return {};
+  const ui = ctx.ui as UIRoot,
+    store = createStore(ctx);
+  // последняя панель запоминается: осмотр ателье её прячет, а потом возвращает
+  let last: PanelSpec | null = null;
+  const show = ui.panel;
+  ui.panel = p => show((last = p));
+  const k = createKit(ctx, ui, store),
+    { env } = ctx;
+  let away: { live: Live; pose: typeof ctx.rig.pose; panel: PanelSpec; cloth: number } | null = null,
+    busy = false,
+    job: Job | null = null,
+    round = 0;
+  /** Стол → заказ → стол: так до закрытия страницы. resume — отложенная работа. */
+  async function loop(resume: Job | null) {
+    const me = ++round;
+    away = null;
+    let from = resume;
+    while (me === round) {
+      if (!from) {
+        const c = await desk(k);
+        if (me !== round || !c) return;
+        if ('box' in c) {
+          await box(k);
+          continue;
+        }
+        from = newJob(c.order, c.who);
+        job = from;
+        await run(k, from, false);
+      } else {
+        job = from;
+        await run(k, from, true);
+      }
+      if (me !== round) return;
+      job = null;
+      from = null;
+    }
+  }
+  /** Прервать всё, что идёт. */
+  function halt() {
+    k.begin();
+    round++;
+    away = null;
+    k.use({});
+    ui.hush();
+    ctx.audio.loop('liquid', 0);
+    k.photo.close();
+  }
+  async function look() {
+    if (!ui.started || ui.modal || busy) return;
+    busy = true;
+    if (away) {
+      const a = away;
+      away = null;
+      env.clothTo = a.cloth;
+      await ctx.rig.go(a.pose);
+      ui.panel(a.panel);
+      const { live } = a;
+      k.use(live);
+    } else if (last && !(k.live.holdsCamera?.() ?? false)) {
+      away = { live: k.live, pose: ctx.rig.pose, panel: last, cloth: env.clothTo };
+      k.use({});
+      ctx.audio.loop('liquid', 0);
+      env.clothTo = 0;
+      ui.panel({ title: 'Ателье', line: 'Осмотритесь. Предметов можно касаться.', foot: [nextBtn('Вернуться к делу', () => void look())] });
+      await ctx.rig.go('home');
+    }
+    busy = false;
+  }
+  Object.assign(ui.hooks, {
+    home: () => void look(),
+    back: () => void (away && look()),
+    key: (code: string, down: boolean) => {
+      if (!away) k.live.key?.(code, down);
+    },
+    mute() {
+      ctx.save.set('muted', !ctx.save.get('muted', false));
+      applySettings(k);
+    },
+    book: () => book(k),
+    menu: () =>
+      menu(k, {
+        inOrder: !!job,
+        leave() {
+          halt();
+          const kept = store.job();
+          job = null;
+          title(kept);
+        },
+        wipe() {
+          halt();
+          void store.wipe().then(() => location.reload());
+        },
+      }),
+  });
+  let talk = 0;
+  ctx.taps.add({
+    id: 'perrin',
+    obj: k.people.body('perrin'),
+    label: 'Мадам Перрен',
+    onTap() {
+      const c = k.content.CHATTER;
+      if (c.length) k.say(c[talk++ % c.length]);
+    },
+  });
+  function title(kept: Job | null) {
+    const go = (j: Job | null) => {
+      ctx.audio.unlock();
+      ui.start();
+      void loop(j);
+    };
+    void toStudio(k, 'home', []).then(() => ctx.rig.go('title', { instant: true }));
+    ctx.audio.music('title');
+    ui.title(
+      kept
+        ? [nextBtn('Продолжить работу', () => go(kept)), btn('К столу заказов', () => (store.setJob(null), go(null)), 'ghost')]
+        : [nextBtn(store.works().length ? 'К столу заказов' : 'Войти в ателье', () => go(null))],
+      k.content.UI.lead,
+    );
+  }
+  applySettings(k);
+  title(store.job());
+  // проверка и съёмка кадров зовут шаги напрямую
+  (window as unknown as { __game: unknown }).__game = {
+    k, store, newJob,
+    get job() {
+      return job;
+    },
+    start(j: Job, resumed = false) {
+      halt();
+      ui.start();
+      const me = round;
+      job = j;
+      void run(k, j, resumed).then(() => me === round && void loop(null));
+    },
+    desk: () => (halt(), ui.start(), void loop(null)),
+  };
+  return {
+    update(dt) {
+      if (!away && !ui.modal) k.live.update?.(dt);
+    },
+  };
 }

@@ -94,7 +94,8 @@ export function createPhoto(ctx: Ctx): PhotoLab {
     at = 0,
     owed = 0,
     aim = { x: 0.5, y: 0.3, rx: 0.12, ry: 0.1 },
-    small: Uint8Array | null = null;
+    small: Uint8Array | null = null,
+    turned = false;
   const defocus = (k: number) => {
     // ошибка k = ±1: резкость на 1.1 м ближе или дальше
     lensM.uniforms.uFocus.value = 1 / (1 / FOCUS + k * 0.24);
@@ -144,8 +145,17 @@ export function createPhoto(ctx: Ctx): PhotoLab {
     c.height = H;
     const g = c.getContext('2d')!,
       iw = (img as HTMLImageElement).naturalWidth || (img as HTMLCanvasElement).width,
-      ih = (img as HTMLImageElement).naturalHeight || (img as HTMLCanvasElement).height,
-      k = Math.max(W / iw, H / ih);
+      ih = (img as HTMLImageElement).naturalHeight || (img as HTMLCanvasElement).height;
+    if (iw > ih) {
+      // лежачий кадр ложится на пластину боком
+      g.translate(W, 0);
+      g.rotate(Math.PI / 2);
+      const k = Math.max(H / iw, W / ih);
+      g.drawImage(img, (H - iw * k) / 2, (W - ih * k) / 2, iw * k, ih * k);
+      g.resetTransform();
+      return c;
+    }
+    const       k = Math.max(W / iw, H / ih);
     g.drawImage(img, (W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k);
     return c;
   };
@@ -200,7 +210,32 @@ export function createPhoto(ctx: Ctx): PhotoLab {
     print: print.texture,
     wet: { plate: 0, sheet: 0 },
     process,
+    get gain() {
+      return gain;
+    },
+    set gain(v) {
+      gain = v;
+    },
+    get turned() {
+      return turned;
+    },
+    set turned(v) {
+      turned = v;
+    },
+    aim(points, radius) {
+      let x = 0,
+        y = 0;
+      const v = new THREE.Vector3();
+      for (const p of points) {
+        v.copy(p).project(cam);
+        x += (v.x * 0.5 + 0.5) / points.length;
+        y += (0.5 - v.y * 0.5) / points.length;
+      }
+      const h = radius / (2 * cam.position.distanceTo(points[0]) * Math.tan((cam.fov * Math.PI) / 360));
+      lab.face(x, y, (h * PLATE.h) / PLATE.w, h);
+    },
     blank() {
+      turned = false;
       Object.assign(process, FRESH);
       has = 0;
       small = null;
@@ -273,6 +308,7 @@ export function createPhoto(ctx: Ctx): PhotoLab {
       dirty = true;
     },
     load(img) {
+      turned = (img as HTMLImageElement).naturalWidth > (img as HTMLImageElement).naturalHeight;
       const c = toLat(img),
         g = c.getContext('2d')!,
         d = g.getImageData(0, 0, W, H);
@@ -322,7 +358,15 @@ export function createPhoto(ctx: Ctx): PhotoLab {
       draw(lookM, t);
       const c = canvasOf(t, w, h);
       t.dispose();
-      return c;
+      if (!turned) return c;
+      const o = document.createElement('canvas');
+      o.width = h;
+      o.height = w;
+      const g = o.getContext('2d')!;
+      g.translate(0, w);
+      g.rotate(-Math.PI / 2);
+      g.drawImage(c, 0, 0);
+      return o;
     },
     update() {
       if (live && !shooting) {

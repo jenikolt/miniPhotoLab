@@ -34,6 +34,12 @@ export interface PhotoLab extends Photo {
   open(defocus: number): void;
   frame(dt: number): void;
   close(): void;
+  /** Чувствительность, найденная calibrate: сохраняется вместе с работой. */
+  gain: number;
+  /** Снимок лежачий: на пластине он повёрнут на четверть по часовой, на мольберте и в альбоме встаёт как надо. */
+  turned: boolean;
+  /** Навести область лица на точки сцены (середины лиц), radius — метры. */
+  aim(points: THREE.Vector3[], radius: number): void;
   /** Готовая картинка вместо съёмки: старая пластина. */
   load(img: CanvasImageSource): void;
   /** Числа процесса изменились: перерисовать пластину и лист. */

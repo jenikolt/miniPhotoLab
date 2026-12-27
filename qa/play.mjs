@@ -66,6 +66,21 @@ try {
       await live(sec);
       await p.keyboard.up('Space');
     },
+    // кот дома всегда: виден в осмотре и отзывается на касание
+    cat = async (where, n) => {
+      await live(2.5);
+      const c = await p.evaluate(() => {
+        const { k } = __game,
+          b = k.people.nap.body,
+          v = b.getWorldPosition(k.ctx.camera.position.clone()).project(k.ctx.camera);
+        return { at: k.people.nap.at, x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight };
+      });
+      await shot('cat-' + n);
+      check(`кот на месте: ${where}`, c.at === where && c.x > 8 && c.x < w - 8 && c.y > 0 && c.y < h, JSON.stringify(c));
+      await (a.touch ? p.touchscreen.tap(c.x, c.y) : p.mouse.click(c.x, c.y));
+      await live(0.3);
+      check('кот отзывается', /Магний|Приоткрыл|Клиенты потом|На лежанке/.test(await p.evaluate(() => document.body.innerText)));
+    },
     ready = s => !s.hidden && s.next;
   await open();
   if (a.part !== 'menu') {
@@ -151,6 +166,15 @@ try {
         check(`${step}: продолжение с того же шага`, s.job === step, s.job);
         await live(1);
       }
+      if (step === 'light') {
+        // клиентка на стуле, кот на лежанке
+        await p.keyboard.press('KeyH');
+        await until(s => s.title === 'Ателье', 'осмотр');
+        await cat('bed', 'bed');
+        await next();
+        await until(s => s.title === 'Свет', 'возврат к свету');
+        await live(2);
+      }
       if (step === 'develop') {
         // отойти посреди дела и вернуться
         await hold(2);
@@ -180,6 +204,11 @@ try {
       await p.locator('#starts .main').click();
       await until(ready, 'стол');
     }
+    await p.keyboard.press('KeyH');
+    await until(s => s.title === 'Ателье', 'осмотр');
+    await cat('chair', 'chair');
+    await next();
+    await live(2);
     await p.locator('[aria-label="Записная книжка"]').click();
     check('книжка открывается', (await p.locator('dialog h2').first().textContent()) === 'Записная книжка');
     await live(0.3);

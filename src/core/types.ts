@@ -133,6 +133,8 @@ export interface People {
   head(id: PersonId): THREE.Vector3;
   /** Тело для касания. */
   body(id: PersonId): THREE.Object3D;
+  /** Спящий кот: на стуле клиентов, пока он свободен, иначе в лежанке; null — кот позирует. body ездит с ним, stir() — тронули: приоткроет глаз и уляжется. */
+  nap: { readonly at: 'chair' | 'bed' | null; body: THREE.Object3D; stir(): void };
 }
 export interface Devices {
   /** Точка крепления предмета: см. SLOTS в layout.ts. Ездит вместе с устройством (качается ванночка — качается пластина). */

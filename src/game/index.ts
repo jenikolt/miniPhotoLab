@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { wait } from '../core/anim';
 import type { Ctx, Part } from '../core/types';
 import type { PanelSpec, UIRoot } from '../ui';
@@ -114,6 +115,22 @@ export function createGame(ctx: Ctx): Part {
     onTap() {
       const c = k.content.CHATTER;
       if (c.length) k.say(c[talk++ % c.length]);
+    },
+  });
+  // кот дома всегда: на стуле, при клиентах на лежанке
+  const nap = k.people.nap;
+  let pet = 0;
+  ctx.taps.add({
+    id: 'nap',
+    obj: nap.body,
+    label: 'Кот Магний',
+    onTap() {
+      nap.stir();
+      ctx.audio.play('purr', { pos: nap.body.getWorldPosition(new THREE.Vector3()) });
+    },
+    say: () => {
+      const c = nap.at === 'bed' ? ['Магний уступил стул клиентам. Временно, это видно по ушам.', 'На лежанке он делает вид, что сам так решил.'] : ['Магний, мышелов. Стул для клиентов считает своим.', 'Приоткрыл один глаз. Вы не мышь, можно спать дальше.', 'Клиенты потом весь день отряхивают юбки.'];
+      return c[pet++ % c.length];
     },
   });
   function title(kept: Job | null) {

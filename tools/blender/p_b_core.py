@@ -2,7 +2,7 @@
 # UV набора people — не развёртка: u = r + 256·g + 65536·b (множитель цвета материала, 128 = 1), v = затенение общее + 256·боковое + 65536·верхнее.
 # Распаковка: src/entities/people-build.ts. Узлы «m_…» — лепка с мягкой привязкой, остальные — кости.
 import os, pickle, time as _time
-P_SEAT = dict(perrin=((.4, -1.72), 0), clemence=((-3.15, -.3), 76), mother=((-3.15, -.12), 84), father=((-3.5, -.5), 92), emile=((-2.95, -.62), 96), cat=((-3.15, -.3), 90))
+P_SEAT = dict(perrin=((.4, -1.72), 0), clemence=((-3.15, -.3), 76), mother=((-3.15, -.12), 84), father=((-3.5, -.5), 92), emile=((-2.95, -.62), 96), cat=((-3.15, -.3), 90), cat_nap=((-3.15, -.3), 90))
 
 class P_Frame:
     """Местные оси: точка o, поворот (градусы) и масштаб k в системе модели."""
@@ -20,7 +20,7 @@ def P_LIN(name):
     h = _PAL[name].lstrip('#'); return [((v / 255 + .055) / 1.055) ** 2.4 if v > 10 else v / 3294 for v in (int(h[i:i + 2], 16) for i in (0, 2, 4))]
 
 # доля треугольников от записанного в модели: крупно снимают только Клеманс
-LEAN = dict(clemence=.63, cat=.76)
+LEAN = dict(clemence=.63, cat=.76, cat_nap=1.0)
 class P_Man:
     def __init__(s, p, seat, eye=1.3):
         s.p, s.items, s.clays, s.nodes = p, [], [], {}

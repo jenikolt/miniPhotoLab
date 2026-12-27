@@ -60,7 +60,7 @@ const e = new THREE.Euler(),
   v0 = new THREE.Vector3(),
   v1 = new THREE.Vector3(),
   m0 = new THREE.Matrix4();
-const spin = (b: Bone | undefined, x: number, y: number, z: number) => {
+export const spin = (b: Bone | undefined, x: number, y: number, z: number) => {
   if (b) b.o.quaternion.copy(b.q).multiply(q0.setFromEuler(e.set(x, y, z, 'YXZ')));
 };
 const shift = (b: Bone | undefined, x: number, y: number, z: number) => {

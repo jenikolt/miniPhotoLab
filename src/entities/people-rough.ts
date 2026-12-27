@@ -21,7 +21,7 @@ const S: Record<Exclude<PersonId, 'cat'>, Spec> = {
   emile: { eye: 1.0, k: 0.92, skin: 'skinPale', hair: 'hairBrown', dress: 'woolNavy', sit: false, turn: 0 },
   perrin: { eye: 1.23, k: 1, skin: 'skinOld', hair: 'hairGrey', dress: 'woolBlack', sit: true, turn: 0, puff: 0.07 },
 };
-export function rough(ctx: Ctx, id: PersonId): THREE.Group {
+export function rough(ctx: Ctx, id: PersonId | 'cat_nap'): THREE.Group {
   const g = new THREE.Group(),
     node = (n: string, x: number, y: number, z: number, up: THREE.Object3D = g, ry = 0) => {
       const o = new THREE.Object3D();
@@ -44,6 +44,11 @@ export function rough(ctx: Ctx, id: PersonId): THREE.Group {
       o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
       up.add(o);
     };
+  if (id === 'cat_nap') {
+    ball(node('m_torso', 0, 0, 0), 'furTabby', 0, 0.05, -0.02, 0.17, 0.07, 0.12);
+    ball(node('head', -0.04, 0.05, 0.08), 'furTabby', 0, 0.02, 0, 0.055, 0.045, 0.05);
+    return g;
+  }
   if (id === 'cat') {
     node('body', 0, 0.62, -0.05);
     node('neck', 0, 0.82, 0.02);

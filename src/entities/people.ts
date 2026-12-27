@@ -5,6 +5,7 @@ import { tapBox } from '../core/taps';
 import type { Ctx, People } from '../core/types';
 import { figure, type Figure } from './people-build';
 import { Life } from './people-life';
+import { Nap } from './people-nap';
 
 const ALL: PersonId[] = ['perrin', ...SITTERS];
 interface Person {
@@ -48,8 +49,13 @@ export function createPeople(ctx: Ctx): { api: People; update(dt: number, t: num
     list.push(map[id]);
   }
   map.perrin.life.play('retouch');
+  // клиентов ещё нет: стул кота
+  const nap = new Nap(ctx);
+  nap.place('chair');
   const api: People = {
+    nap,
     cast(ids) {
+      nap.place(ids.includes('cat') ? null : ids.length ? 'bed' : 'chair');
       for (const p of list) {
         if (p.id === 'perrin') continue;
         const on = ids.includes(p.id);
@@ -86,6 +92,7 @@ export function createPeople(ctx: Ctx): { api: People; update(dt: number, t: num
     update(dt) {
       let moved = false;
       since += dt;
+      nap.update(dt);
       for (const p of list)
         if (p.f.root.visible) {
           p.life.update(dt);

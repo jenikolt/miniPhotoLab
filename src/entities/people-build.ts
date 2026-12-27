@@ -109,6 +109,11 @@ function torsoWeights(b: Record<string, Bone>): Weigh {
     return { base: 1 - u, body: u * (1 - c), chest: u * c };
   };
 }
+/** Спящий кот: дышит спина и бок, лапы и низ лежат. */
+const napWeights = (): Weigh => p => {
+  const u = sm(0.025, 0.08, p.y) * sm(-0.13, -0.07, p.x);
+  return { base: 1 - u, chest: u };
+};
 /** Хвост: по ближайшей точке цепочки. */
 function tailWeights(b: Record<string, Bone>): Weigh {
   const names = Object.keys(b).filter(n => /^tail/.test(n)).sort(),
@@ -160,9 +165,10 @@ function shadowIndex({ pos, idx }: Bin, size: number) {
   }
   return out;
 }
-export function figure(ctx: Ctx, id: PersonId): Figure {
+export function figure(ctx: Ctx, id: PersonId | 'cat_nap'): Figure {
   const real = ctx.assets.has(id),
     src = real ? ctx.assets.model(id) : rough(ctx, id),
+    nap = id === 'cat_nap',
     root = new THREE.Group(),
     b: Record<string, Bone> = {},
     names: string[] = [],
@@ -201,6 +207,8 @@ export function figure(ctx: Ctx, id: PersonId): Figure {
     lip = mark ? new THREE.Vector3().setFromMatrixPosition(inv.clone().multiply(mark.matrixWorld)).applyMatrix4(toHead) : null;
   const walk = (o: THREE.Object3D, bone: string, weigh: Weigh | null) => {
     if (b[o.name]) ((bone = o.name), (weigh = null));
+    else if (nap && o.name === 'm_head') weigh = () => ({ head: 1 });
+    else if (nap && o.name === 'm_torso') weigh = napWeights();
     else if (o.name === 'm_head' || o.name === 'm_hair') weigh = headWeights(b, toHead, id === 'cat', lip);
     else if (o.name === 'm_armL') weigh = armWeights(b, 'L');
     else if (o.name === 'm_armR') weigh = armWeights(b, 'R');

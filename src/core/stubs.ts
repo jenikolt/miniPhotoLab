@@ -49,6 +49,7 @@ export function stubs(ctx: Ctx) {
       cast: no, act: no, mood: no, fidget: no, drift: () => 0, look: no,
       head: (id: PersonId) => new THREE.Vector3(SEATS[id].at[0], SEATS[id].sit ? 1.45 : 1.8, SEATS[id].at[1]),
       body: () => ghost,
+      nap: { at: null, body: ghost, stir: no },
     },
     dev,
   };

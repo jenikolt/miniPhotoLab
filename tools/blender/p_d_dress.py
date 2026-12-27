@@ -26,7 +26,7 @@ def p_torso_w(c, waist=.105, chest=.138, bust=1.0, hip=.15, y0=.55, ysh=1.075, s
         c.cap((s * .045, Y(.985), -.018), (s * sh, Y(.945), -.014), .042 * k, .044 * k, .045)
         c.chain([(0, Y(1.13), -.024), (s * .05, Y(1.02), -.022), (s * .11, Y(.97), -.016)], [.022, .024, .026], .04, 3)
         if bust: c.ell((s * .058, Y(.765), .068), (.060, .056 * bust, .046 * bust), .035)
-    c.cap((0, Y(1.0), -.02), (0, Y(1.30), -.022), neck * 1.12, neck, .03)
+    c.cap((0, Y(1.0), -.02), (0, Y(1.17), -.022), neck * 1.12, neck * .95, .03)
     for s in (-1, 1): c.chain([(s * .012, Y(1.005), .024), (s * .06, Y(1.02), .022), (s * .12, Y(.985), .0)], [.006, .006, .006], .022, 3)   # ключицы
 
 def p_folds(amp, f=26, seed=1, st=(1, .35, 1)):
@@ -118,10 +118,12 @@ def p_ribbon(man, name, fr, P, N, w, mat, wave=0.0, waves=0, th=.0012, tone=None
     B = len(V); V = np.concatenate([V, V - M * th]); F = F + [tuple(i + B for i in f[::-1]) for f in F]; M = np.concatenate([M, -M])
     man.raw(name, V, M, F, [mat] * len(F), tone, fr)
 
-def p_ring(c, y, n=72, lift=.001, a0=-180, a1=180, z0=0.0):
-    """Точки и нормали лепки по кольцу: y(угол) — высота; угол 0 — спереди."""
-    A = np.radians(np.linspace(a0, a1, n)); Y = np.array([y(a) for a in A]); D = np.stack([np.sin(A), 0 * A, np.cos(A)], 1)
-    P = np.stack([0 * A, Y, 0 * A + z0], 1); t = np.full(n, .34)
-    for _ in range(60): t = np.maximum(t - np.maximum(c.at(P + D * t[:, None]), 0) * .8, .01)
-    Q = P + D * t[:, None]; N = c.normals(Q)
-    return Q + N * lift, N
+def p_edge(V, N, g, n=150, lift=.002, tol=1e-7):
+    """Линия разреза на готовой сетке (g(V) = 0), по кругу: точки и нормали — для кружева и кантов."""
+    q = np.abs(g(V)) < tol; P, M = V[q], N[q]; a = np.arctan2(P[:, 0], P[:, 2]); i = np.argsort(a); a, P, M = a[i], P[i], M[i]
+    A = np.linspace(-PI, PI, n)
+    f = lambda Q: np.stack([np.interp(A, np.r_[a - 2 * PI, a, a + 2 * PI], np.tile(Q[:, k], 3)) for k in range(3)], 1)
+    P, M = f(P), f(M)
+    for _ in range(2):
+        for Q in (P, M): Q[1:-1] = (Q[:-2] + 2 * Q[1:-1] + Q[2:]) / 4
+    M = unit(M); return P + M * lift, M

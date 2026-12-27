@@ -56,5 +56,7 @@ function awning(ctx: Ctx) {
 export function ownStack(ctx: Ctx): V3 {
   const at: V3 = [4.95, -0.42, -1.85];
   place(ctx, 'chimney_group', { box: [1.2, 1.6, 0.5], at, mat: 'brick' });
+  // люкарна соседей напротив балкона
+  if (ctx.assets.has('mansard_window')) place(ctx, 'mansard_window', { box: [1, 1.5, 0.6], at: [5.98, 0.0, -0.75], ry: -Math.PI / 2, s: 0.5 });
   return [at[0] + 0.2, at[1] + 1.62, at[2]];
 }

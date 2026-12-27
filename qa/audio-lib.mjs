@@ -219,8 +219,9 @@ export function mix(name, sec, k, seed = 7) {
   for (let b = 0; b * song.beats * spb < sec; b++)
     for (const h of song.bar(b, rnd)) {
       const t = (b * song.beats + h.at) * spb,
-        g = h.g * song.g * A.layer(k(t), h.from);
-      if (g < 0.008 * song.g) continue;
+        // громкость музыки в настройках по умолчанию 0.7
+        g = h.g * song.g * 0.7 ** 1.6 * A.layer(k(t), h.from);
+      if (g < 0.004) continue;
       n++;
       const base = A.nearest(h.i, h.n),
         buf = cook(A.keyOf(h.i, base)).d,

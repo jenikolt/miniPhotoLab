@@ -13,7 +13,7 @@ const LEAN = 28 * RAD,
   T = 0.03;
 type Spot = 'desk' | 'sun' | 'shade';
 const SPOT: Record<Spot, { p: THREE.Vector3; lean: number }> = {
-  desk: { p: new THREE.Vector3(AT.desk[0] + 0.28, 0.76, AT.desk[2] + 0.12), lean: 0 },
+  desk: { p: new THREE.Vector3(AT.desk[0] + 0.05, 0.76, AT.desk[2] + 0.12), lean: 0 },
   sun: { p: new THREE.Vector3(AT.sun[0], REST, AT.sun[2]), lean: LEAN },
   shade: { p: new THREE.Vector3(AT.shade[0], REST, AT.shade[2]), lean: LEAN },
 };
@@ -96,8 +96,7 @@ export function createFrame(ctx: Ctx) {
   lid.add(...flap, ...spring);
 
   const curl = createCurl(ctx),
-    open = new Hinge(() => pose()),
-    from = new THREE.Vector3();
+    open = new Hinge(() => pose());
   let peekTo = 0,
     peek = 0,
     lean = 0,
@@ -141,7 +140,8 @@ export function createFrame(ctx: Ctx) {
     lean = SPOT[w].lean;
     at = w;
   };
-  set('desk');
+  // ждёт на балконе, стол свободен
+  set('sun');
   pose();
   return {
     slot,
@@ -151,18 +151,19 @@ export function createFrame(ctx: Ctx) {
         const me = ++job;
         if (at === w) return;
         const l0 = lean,
-          near = at !== 'desk' && w !== 'desk';
-        from.copy(root.position);
-        const a = from.clone(),
+          near = at !== 'desk' && w !== 'desk',
+          a = root.position.clone(),
           b = SPOT[w].p;
         at = w;
-        await tween(near ? 0.7 : 1.1, k => {
-          if (me !== job) return;
-          root.position.lerpVectors(a, b, k);
-          root.position.y += Math.sin(k * Math.PI) * (near ? 0.14 : 0.5);
-          lean = l0 + (SPOT[w].lean - l0) * k;
-          pose();
-        });
+        // между столом и балконом стены: переносят за кадром, сразу
+        if (near)
+          await tween(0.7, k => {
+            if (me !== job) return;
+            root.position.lerpVectors(a, b, k);
+            root.position.y += Math.sin(k * Math.PI) * 0.14;
+            lean = l0 + (SPOT[w].lean - l0) * k;
+            pose();
+          });
         if (me === job) {
           set(w);
           pose();

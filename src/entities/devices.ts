@@ -22,7 +22,7 @@ export function createDevices(ctx: Ctx): { api: Devices; update: NonNullable<Par
     drapes = createCurtains(ctx),
     desk = new THREE.Object3D();
   desk.name = 'slot:desk';
-  desk.position.set(AT.desk[0] - 0.18, 0.7635, AT.desk[2] + 0.13);
+  desk.position.set(AT.desk[0] + 0.05, 0.7635, AT.desk[2] + 0.13);
   ctx.live.add(desk);
   const slots: Record<SlotId, THREE.Object3D> = {
     holder: camera.slot, dev: trays.dev.slot, water: trays.water.slot, fix: trays.fix.slot, gold: trays.gold.slot,

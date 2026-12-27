@@ -99,12 +99,15 @@ function devSide(k: LabKit) {
   const hand = (l: number, t: number, z: number) => k.solid(new THREE.BoxGeometry(t, l, 0.0004).translate(0, l * 0.36, z), 0x17151a, 0.6);
   k.put(hand(0.013, 0.0016, 0.0063), { rz: 50 }, face);
   k.put(hand(0.019, 0.0011, 0.0067), { rz: -62 }, face);
+  // ось наклонена вместе с часами, крутится вложенный узел
+  const axis = new THREE.Group();
   second = new THREE.Group();
   second.name = 'секундная стрелка';
+  axis.add(second);
   second.add(k.solid(new THREE.BoxGeometry(0.0007, 0.024, 0.0003).translate(0, 0.0075, 0.0071), 0x9a2016, 0.4));
-  face.add(second);
+  face.add(axis);
   k.put(face, { at: [0, 0.062, 0], rx: -14 }, w);
-  k.loose(second);
+  k.ctx.live.attach(axis);
   k.model('db_cloth', { at: [1.31, Y, -1.69], ry: -7 }, d);
   k.spot('fingers', 0.06, 0.036, [1.325, Y + 0.0285, -1.685], d, 40);
   k.tap('lab-watch', 'Часы на подставке', ['Часы мсье Перрена. Отстают на минуту в сутки, но секунды считают честно.', 'Мадам говорит: в темноте время идёт медленнее. Часы не согласны.'], [0.08, 0.11, 0.07], [1.305, Y + 0.055, -1.885], { sound: 'tick' });
@@ -152,7 +155,7 @@ function shelves(k: LabKit) {
     lab = jar.getObjectByName('label');
   if (lab) lab.add(k.put(k.page('hypo', { k: 1.05, r: 0.046 }), { at: [0, 0, 0.0004] }, lab));
   B('bottle_a', 'cognac', 2.77, 0.031, 1.75, 14, -0.018);
-  B('bottle_f', 'craie', 2.845, 0.019, 1.5, -10, 0.02);
+  B('bottle_f', 'or', 2.845, 0.019, 1.5, -10, 0.02);
   k.model('funnel', { at: [2.95, y + 0.002, z], ry: 30 }, d);
   B('bottle_c', 'craie', 3.05, 0.033, 1.35, 5, 0.01);
   B('bottle_b', 'what', 3.14, 0.031, 1.3, -16, -0.004);
@@ -161,7 +164,7 @@ function shelves(k: LabKit) {
     y2 = k.top(x2, -1.0, 1.75, 1.55),
     R = (n: string, id: string, zz: number, w: number, s: number, ry = -90, dx = 0) => bottle(k, n, id, [x2 + dx, y2, zz], w, ry, s);
   R('bottle_b', 'eau', -1.82, 0.031, 2.3, -84);
-  R('bottle_a', 'eau', -1.7, 0.031, 2.1, -98, 0.01);
+  R('bottle_a', 'hypo', -1.7, 0.031, 2.1, -98, 0.01);
   for (let i = 0; i < 4; i++) plates(k, i === 3 ? 'box9' : 'box13', [x2, y2 + i * 0.041, -1.5 + (i % 2) * 0.006], -90 + [2, -3, 5, -9][i], d);
   for (let i = 0; i < 2; i++) plates(k, 'box13', [x2, y2 + i * 0.041, -1.31], -90 + [-2, 4][i], d);
   k.model('db_books', { at: [x2 - 0.005, y2, -1.04], ry: -90, k: 0.9 }, d);
@@ -181,6 +184,27 @@ function shelves(k: LabKit) {
   t('what', '«??? Ne pas jeter» · «??? Не выбрасывать»', 'Почерк покойного мсье Перрена. Стоит с восемьдесят девятого года.', 3.14, 0.08, 0.13);
   k.tap('lab-shelf', 'Запасы', 'Пластины, вода, справочники. Верхний заложен спичкой на слове «терпение».', [0.18, 0.24, 1.7], [x2, y2 + 0.12, -1.0], { sound: 'shutterBox' });
 }
+/** Бурые пятна проявителя прямо в цвете вершин: x, y, радиус в метрах модели. */
+function blots(root: THREE.Object3D, list: [number, number, number][]) {
+  const p = new THREE.Vector3(),
+    brown = new THREE.Color(0x6b4322);
+  root.updateWorldMatrix(true, true);
+  const inv = root.matrixWorld.clone().invert();
+  root.traverse(o => {
+    const m = o as THREE.Mesh,
+      c = m.isMesh && (m.geometry.attributes.color as THREE.BufferAttribute);
+    if (!c) return;
+    const a = m.geometry.attributes.position,
+      mx = inv.clone().multiply(m.matrixWorld);
+    for (let i = 0; i < c.count; i++) {
+      p.fromBufferAttribute(a, i).applyMatrix4(mx);
+      let q = 0;
+      for (const [x, y, r] of list) q = Math.max(q, 1 - (Math.hypot(p.x - x, p.y - y) / r) ** 2);
+      q *= 0.6;
+      if (q > 0) c.setXYZ(i, c.getX(i) + (brown.r - c.getX(i)) * q, c.getY(i) + (brown.g - c.getY(i)) * q, c.getZ(i) + (brown.b - c.getZ(i)) * q);
+    }
+  });
+}
 function walls(k: LabKit) {
   const d = k.dark,
     zb = L.z0 + 0.001,
@@ -192,9 +216,10 @@ function walls(k: LabKit) {
   k.hang('rules', [2.225, 1.75, zb], 0, d, -1);
   k.hang('calendar', [3.215, 1.66, zb], 0, d, 1);
   // левая стена: фартук и записка прежнего помощника, график
-  k.model('db_apron', { at: [L.x0 + 0.05, 0.98, -1.3], ry: 90 }, d, { shade: 0 });
+  const apron = k.model('db_apron', { at: [L.x0 + 0.05, 0.98, -1.3], ry: 90 }, d, { shade: 0 });
+  blots(apron, [[-0.03, 0.42, 0.05], [0.05, 0.3, 0.07], [-0.1, 0.22, 0.045], [0.11, 0.38, 0.035], [0.02, 0.52, 0.03], [-0.13, 0.1, 0.05], [0.1, 0.13, 0.04]]);
   k.hang('bye', [xl, 1.5, -1.66], 90, d, -3);
-  k.hang('chart', [xl, 1.68, -0.76], 90, d, 1.5);
+  k.hang('chart', [xl, 1.74, -0.76], 90, d, 1.5);
   // верёвка со снимками под правой полкой
   const x = xr - 0.028,
     y = 1.4,
@@ -216,7 +241,7 @@ function walls(k: LabKit) {
   t('calendar', 'Октябрь 1896', ['6-е обведено: «Царь, улицы перекрыты». Клиентов в тот день не было. Кот не в счёт.', '24-е обведено красным: «Стекольщик, наконец-то». После смерча его ждёт пол-Парижа.'], [0.18, 0.25, 0.02], [3.215, 1.66, -2.19], 'page');
   t('apron', 'Фартук Гастона', 'Прежний помощник оставил фартук. Пятна можно читать как дневник.', [0.08, 0.78, 0.42], [1.15, 1.36, -1.3], 'cloth');
   t('bye', 'Записка Гастона', '«Мадам, ухожу крутить ручку синематографа. Фартук чистый. Ну, почти».', [0.02, 0.1, 0.13], [1.11, 1.5, -1.66]);
-  t('chart', '«Patience» · терпение', '«Рано», «вот!», «поздно». Весь учебник фотографии в одной кривой.', [0.02, 0.16, 0.22], [1.11, 1.68, -0.76]);
+  t('chart', '«Patience» · терпение', '«Рано», «вот!», «поздно». Весь учебник фотографии в одной кривой.', [0.02, 0.16, 0.22], [1.11, 1.74, -0.76]);
   t('paw', 'Снимок с лапой', 'Кот прошёл по мокрому листу. Проработка подушечек безупречна.', [0.05, 0.2, 0.14], [x - 0.01, 1.28, -1.68]);
   t('lady', 'Дама на верёвке', 'Мадам Рош, профиль. Второй профиль ей понравился меньше.', [0.05, 0.2, 0.14], [x - 0.01, 1.28, -1.45]);
   t('two', 'Две выдержки', 'Гастон снял две пары на одну пластину. Обе остались довольны соседями.', [0.05, 0.2, 0.14], [x - 0.01, 1.28, -1.22]);

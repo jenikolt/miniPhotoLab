@@ -63,7 +63,7 @@ const SAY = {
     })),
     { n: 'place-home', sec: 12, pose: 'home', life: true, code: '' },
     ...[0.25, 0.55, 1].map(a => ({
-      n: 'liquid-' + a * 100,
+      n: 'liquid-' + Math.round(a * 100),
       sec: 6,
       pose: 'dev',
       mute: true,

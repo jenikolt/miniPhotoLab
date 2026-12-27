@@ -32,12 +32,12 @@ def p_hair_up(man, fr, mat, W=1.0, knot=(0, .128, -.034), puff=.024, low=.006, f
                 b = b + np.array((sway * math.sin(u * 7 + i), 0, 0)) * (u < .9)
                 q.append(b)
             rr = r * R.uniform(.85, 1.15)
-            c.chain(q, [rr * .42, rr * .82, rr, rr * 1.12, rr * 1.05, rr * .85, rr * .7], .0028, 3)
+            c.chain(q, [rr * .42, rr * .82, rr, rr * 1.12, rr * 1.05, rr * .85, rr * .7], .0011, 3)
     if knotr:
-        a = np.linspace(0, 4.4 * PI, 24); t = a / a[-1]
+        a = np.linspace(0, 4.4 * PI, 40); t = a / a[-1]
         rad = knotr * (1 - .62 * t); y = K[1] + .002 + knotr * 1.25 * t
         c.ell(K + (0, knotr * .4, 0), (knotr * .8, knotr * .9, knotr * .8), .004)
-        c.chain([K * (1, 0, 1) + (d * math.sin(q), yy, d * math.cos(q)) for d, yy, q in zip(rad, y, a)], knotr * (.44 - .10 * t), .0022, 2)
+        c.chain([K * (1, 0, 1) + (d * math.sin(q), yy, d * math.cos(q)) for d, yy, q in zip(rad, y, a)], knotr * (.46 - .12 * t), .0012, 2)
     p_strands(c, (K[0], K[2]), 84, .0006, seed)
     if extra: extra(c)
     def tn(V):

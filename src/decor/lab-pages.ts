@@ -383,6 +383,7 @@ export const PAGES: Record<string, Page> = {
   vernis: lab('Vernis', 'À NÉGATIFS', { base: '#e3cfa0' }),
   cognac: lab('Cognac', 'USAGE PHOTOGRAPHIQUE', { base: '#e8d3a4', frame: RED }),
   what: lab('???', 'NE PAS JETER', { base: '#ddd0b2' }),
+  or: lab('Or', 'CHLORURE', { base: '#f1dfa8' }),
   colle: lab('Colle', 'AMIDON'),
   p1: page(0.105, 0.034, 3600, plaque('1', 'RÉVÉLATEUR', 'doucement, comme un berceau')),
   p2: page(0.105, 0.034, 3600, plaque('2', 'EAU', 'changer souvent')),

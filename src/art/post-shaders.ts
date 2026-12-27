@@ -62,7 +62,7 @@ varying vec2 vUv; uniform sampler2D tMain, tAo, tBloom; uniform float uTime, uEx
 float hash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 /* та же кривая, что NeutralToneMapping в three: прямой вывод на слабых телефонах выглядит так же */
 vec3 neutral( vec3 c ) {
-  const float S = 0.8 - 0.04, D = 0.15;
+  const float S = 0.8 - 0.04, D = 0.06;
   float x = min( c.r, min( c.g, c.b ) ), o = x < 0.08 ? x - 6.25 * x * x : 0.04; c -= o;
   float p = max( c.r, max( c.g, c.b ) ); if ( p < S ) return c;
   float d = 1.0 - S, q = 1.0 - d * d / ( p + d - S ); c *= q / p;

@@ -3,6 +3,7 @@ import { wait } from '../core/anim';
 import type { FrameId, SitterId } from '../core/layout';
 import { FRESH } from '../photo/model';
 import { btn, el, nextBtn } from '../ui/dom';
+import { MODELS, plateOf, type ModelId } from './content';
 import type { Kit, Result } from './kit';
 import type { Order, OrderId, StepId, Verdict, Work } from './schema';
 import { STEPS } from './schema';
@@ -12,17 +13,20 @@ import { expose, focus, light } from './steps/shoot';
 import type { Job } from './store';
 const STEP: Record<StepId, (k: Kit, j: Job, o: Order) => Promise<Result>> = { light, focus, expose, develop, fix, print, tone, mount };
 /** Ничья съёмка: кого посадить перед аппаратом. */
-export const FREE: { name: string; who: SitterId[]; frame: FrameId }[] = [
-  { name: 'Клеманс', who: ['clemence'], frame: 'portrait' },
-  { name: 'Семья Эмиля', who: ['father', 'mother', 'emile'], frame: 'group' },
-  { name: 'Кот', who: ['cat'], frame: 'cat' },
+export const FREE: { id: ModelId; who: SitterId[]; frame: FrameId }[] = [
+  { id: 'clemence', who: ['clemence'], frame: 'portrait' },
+  { id: 'family', who: ['father', 'mother', 'emile'], frame: 'group' },
+  { id: 'cat', who: ['cat'], frame: 'cat' },
 ];
 /** Заказ с учётом выбора игрока: в свободной съёмке он сам решает, кто перед аппаратом. */
 export function orderOf(k: Kit, id: OrderId, who: Job['who']): Order {
   const o = k.content.ORDERS[id];
-  if (typeof who === 'string') return o;
+  if (typeof who === 'string') {
+    const p = plateOf(who);
+    return p ? { ...o, talk: [...o.talk, { who: 'perrin', text: p.note }] } : o;
+  }
   const f = FREE.find(q => q.who[0] === who[0]);
-  return id === 'free' && f ? { ...o, sitters: f.who, frame: f.frame } : o;
+  return id === 'free' && f ? { ...o, sitters: f.who, frame: f.frame, talk: [...o.talk, MODELS[f.id].line] } : o;
 }
 export const newJob = (id: OrderId, who: Job['who'], seed = Math.floor(Math.random() * 1e6)): Job => ({
   id: `${id}-${Date.now().toString(36)}`,

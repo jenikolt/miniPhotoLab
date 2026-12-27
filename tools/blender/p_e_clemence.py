@@ -17,12 +17,11 @@ def clemence(p):
     belt = [lambda V: V[:, 1] - .722 - .05 * np.maximum(-V[:, 2], 0) + .22 * np.maximum(V[:, 2], 0), lambda V: .772 - .22 * np.maximum(V[:, 2], 0) - V[:, 1]]
     def sk(V):
         T = np.ones((len(V), 3)); return T
-    m.mesh('m_torso', c, 'skinPale', 7500, [(silk, 'silkRed'), (belt, 'velvetBlack')], {'skinPale': sk}, B, 1, lambda V: p_sm(.9, .98, V[:, 1]) * .5)
+    V, N, _ = m.mesh('m_torso', c, 'skinPale', 9000, [(silk, 'silkRed'), (belt, 'velvetBlack')], {'skinPale': sk}, B, 1, lambda V: p_sm(.9, .98, V[:, 1]) * .5)
     # кружево по вырезу
-    P, N = p_ring(c, line, 150, .002)
-    P[:, 1] -= .004
-    p_ribbon(m, 'm_torso', B, P, N + (0, .25, 0), .030, 'lace', .0042, 46, .0010, {'lace': lambda V: np.full(len(V), 1.0)}, (0, 1, .12), 4, .004)
-    p_ribbon(m, 'm_torso', B, P + N * .003, N, -.040, 'lace', .0055, 40, .0010, None, (0, 1, 0), 4, .008)
+    P, N = p_edge(V, N, silk, 170)
+    p_ribbon(m, 'm_torso', B, P, N + (0, .3, 0), .020, 'lace', .0035, 44, .0010, None, (0, 1, 0), 4, .002)
+    p_ribbon(m, 'm_torso', B, P + N * .003, N, -.034, 'lace', .005, 38, .0010, None, (0, 1, 0), 4, .006)
     for s in (-1, 1):
         n = 'LR'[s < 0]
         p_sleeve(m, s, B, A, E, H[n], 'silkRed', (.092, .104, .096), .34, .0075, -.92, 4600, 3 + s, h=.0040)
@@ -34,30 +33,34 @@ def clemence(p):
         p_arm(m, s, B, E, H[n], 'silkCream', dict(**hd, th=1.02), (.0385, .034, .0255), lerp(np.array(A), np.array(E), .74), 5200, None, .0023, wr=.0008)
     p_skirt_sit(m, B, 'silkRed', .5, .38, 1.0, 9000, 2, .075, [(lambda V: .073 - V[:, 1], 'lace')], {'lace': lambda V: np.full(len(V), .10)})
     # лицо и волосы
-    g, k = p_head(m, fr, lip=.78, mouth_w=.92, full=.35, jaw=.9, cheek=.95, corner=.0014, iris=(.17, .115, .055), brow_mat='hairDark', brow_tone=1.5)
+    g, k = p_head(m, fr, lip=.78, mouth_w=.92, full=.35, jaw=.9, cheek=.95, corner=.0014, iris=(.17, .115, .055), brow_mat='hairBrown', brow_tone=.8, brow_w=1.3, brow_arch=.75, brow_y=-.0015, nose_w=.94)
     def fringe(c):
         R = random.Random(5)
-        for i, x in enumerate((-.044, -.031, -.019, -.007, .005, .017, .029, .042)):
-            y = .068 - .22 * abs(x) + R.uniform(-.004, .004); z = p_on(k, x, y, far=.12)[0][2]
-            p_curl(c, (x, y, z + .0005), .0092, .0036, 1.25, 1 if i % 2 else -1, (x * 7, .25, 1), R.uniform(1.2, 2.2))
+        for row, xs in ((0, np.linspace(-.050, .050, 11)), (1, np.linspace(-.043, .046, 9))):
+            for i, x in enumerate(xs):
+                x += R.uniform(-.002, .002); y = (.077 if row == 0 else .066) - 5.2 * x * x + R.uniform(-.004, .004); z = p_on(k, x, y, far=.12)[0][2]
+                p_curl(c, (x, y, z + .001), R.uniform(.0075, .0105), R.uniform(.0030, .0042), R.uniform(.9, 1.3), 1 if (i + row) % 2 else -1, (x * 7, .3, 1), R.uniform(1.0, 2.6), 0)
         for s in (-1, 1):
             c.chain([(s * .066, .012, .038), (s * .0735, -.012, .034), (s * .0695, -.032, .037), (s * .0745, -.050, .033), (s * .0705, -.064, .036)], [.0042, .0040, .0034, .0028, .0012], .001, 4)
-    p_hair_up(m, fr, 'hairBrown', extra=fringe, tris=15000)
+    hr = p_hair_up(m, fr, 'hairBrown', extra=fringe, tris=24000, n=25, r=.0125, puff=.019, front=.8, low=.004, knotr=.036, knot=(0, .118, -.036), h=.0016)
     # бархотка с камеей, серьги, роза в волосах
     Q = P_Frame((0, 1.302, .012), rx=1, ry=5)
     def choker(t):
         S = 40; ring = lambda y, r: [(r * math.sin(a), y, -.0225 + r * math.cos(a)) for a in -np.arange(S) * 2 * PI / S]
-        t.loft('velvetBlack', [ring(-.158, .0385), ring(-.1575, .0408), ring(-.137, .0402), ring(-.1365, .0375)], False, False)
+        t.loft('velvetBlack', [ring(-.1365, .0375), ring(-.137, .0405), ring(-.1575, .0412), ring(-.158, .0385)], False, False)
         t.ball('brass', .0095, 0, -.150, .0185, 1, 1.28, .32, 16, 8); t.ball('porcelain', .0074, 0, -.150, .0205, 1, 1.3, .36, 14, 8)
     m.prim('neck', choker, None, Q)
     def rings(t):
         for s in (-1, 1): t.ball('gold', .0036, s * .0795, -.0405, -.0015, seg=10, n=6); t.ball('porcelain', .0056, s * .0800, -.0510, -.0015, 1, 1.25, 1, 12, 8)
     m.prim('head', rings, None, fr)
-    r = P_Frame(fr.P((.062, .112, .022)), ry=48, rx=-24); r.R = fr.R @ r.R
-    c = m.clay((-.045, -.045, -.03), (.045, .045, .04), .0014, r)
-    c.ell((0, 0, 0), (.012, .012, .014))
-    for i in range(16):
-        a = i * 2.4; q = .0055 + .0017 * i; o = (q * math.cos(a), q * math.sin(a), .016 - .0014 * i)
-        c.ell(o, (.0025, .0115 + .0004 * i, .0125), .0008, rz=math.degrees(a), ry=0)
-    m.mesh('head', c, 'silkCream', 2600, (), {'silkCream': lambda V: .74 + .3 * p_sm(.004, .022, np.linalg.norm(V[:, :2], axis=1))}, r, 0)
+    d = unit(np.array((.60, .52, .42))); o = np.array((0, .036, -.01)); T = np.linspace(.2, .06, 200)
+    o = o + d * T[(hr.at(o + d * T[:, None]) < 0).argmax()]
+    r = P_Frame(fr.P(o + d * .004)); r.R = fr.R @ np.stack([unit(np.cross((0, 1, 0), d)), np.cross(d, unit(np.cross((0, 1, 0), d))), d], 1)
+    c = m.clay((-.05, -.05, -.03), (.05, .05, .045), .0013, r)
+    c.ell((0, 0, 0), (.022, .022, .012)); c.ell((0, 0, .010), (.0075, .0075, .012), .001)
+    for i in range(14):
+        a = i * 2.3; t = i / 13; q = .007 + .0165 * t; R_ = np.array((math.cos(a), math.sin(a), 0)); S = np.array((-math.sin(a), math.cos(a), 0)); w = .007 + .0085 * t
+        c.chain([R_ * (q - .003) - S * w + (0, 0, .012 - .012 * t), R_ * (q + .003 + .003 * t) - S * w * .5 + (0, 0, .020 - .011 * t), R_ * (q + .0045 + .004 * t) + (0, 0, .0215 - .012 * t), R_ * (q + .003 + .003 * t) + S * w * .5 + (0, 0, .020 - .011 * t), R_ * (q - .003) + S * w + (0, 0, .012 - .012 * t)], [.0016, .0026, .0030, .0026, .0016], .0004, 2)
+        c.chain([R_ * (q - .001) + (0, 0, .002), R_ * (q + .002 + .002 * t) + (0, 0, .018 - .011 * t)], .0036, .004, 1)
+    m.mesh('head', c, 'silkCream', 4200, (), {'silkCream': lambda V: .70 + .32 * p_sm(.004, .024, np.linalg.norm(V[:, :2], axis=1))}, r, 0)
     m.finish()

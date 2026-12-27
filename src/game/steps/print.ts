@@ -4,6 +4,7 @@ import { HARD, shine, sunFor, through } from '../../photo/model';
 import { btn, el, nextBtn } from '../../ui/dom';
 import { swatches } from '../../ui/widgets';
 import { CARD_COLOR, type Kit, type Result } from '../kit';
+import { READY } from '../rules/coach';
 import { MOUNTS } from '../schema';
 import type { Job } from '../store';
 /** Верное лицо на готовом отпечатке отражает столько света. */
@@ -95,7 +96,7 @@ export async function print(k: Kit, job: Job): Promise<Result> {
         photo.set({ sun });
         const q = sun / want;
         if (q > 0.12) go.disabled = false;
-        sample.near(q < 0.72 ? 0 : q < 1.45 ? 1 : 2);
+        sample.near(q < READY.print ? 0 : q < READY.printMax ? 1 : 2);
         sample.style.visibility = note.style.visibility = peek > 0.3 ? 'visible' : 'hidden';
         k.ui.line(k.rules.coach({ step: 'print', place: job.place, k: q, peek: peek > 0.3, cloud }));
         k.ui.hint(!looked && clock > 3 ? { at: k.at(k.dev.slot('frame'), 0, 0.01, 0.07), kind: 'pull' } : null);

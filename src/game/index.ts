@@ -1,3 +1,4 @@
+import { wait } from '../core/anim';
 import type { Ctx, Part } from '../core/types';
 import type { PanelSpec, UIRoot } from '../ui';
 import { btn, nextBtn } from '../ui/dom';
@@ -61,7 +62,7 @@ export function createGame(ctx: Ctx): Part {
       const a = away;
       away = null;
       env.clothTo = a.cloth;
-      await ctx.rig.go(a.pose);
+      await Promise.race([ctx.rig.go(a.pose), wait(2.2)]);
       ui.panel(a.panel);
       const { live } = a;
       k.use(live);
@@ -71,7 +72,8 @@ export function createGame(ctx: Ctx): Part {
       ctx.audio.loop('liquid', 0);
       env.clothTo = 0;
       ui.panel({ title: 'Ателье', line: 'Осмотритесь. Предметов можно касаться.', foot: [nextBtn('Вернуться к делу', () => void look())] });
-      await ctx.rig.go('home');
+      // камеру не ждём: вернуться можно и с полпути
+      void ctx.rig.go('home');
     }
     busy = false;
   }
@@ -79,7 +81,10 @@ export function createGame(ctx: Ctx): Part {
     home: () => void look(),
     back: () => void (away && look()),
     key: (code: string, down: boolean) => {
-      if (!away) k.live.key?.(code, down);
+      if (down && code === 'KeyH') ui.hooks.home();
+      else if (down && code === 'KeyM') ui.hooks.mute();
+      else if (down && code === 'KeyN') ui.hooks.book();
+      else if (!away) k.live.key?.(code, down);
     },
     mute() {
       ctx.save.set('muted', !ctx.save.get('muted', false));

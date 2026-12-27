@@ -107,7 +107,7 @@ export function createNook(k: LabKit) {
   k.model('db_pencils', { at: on(-0.27) }, d);
   const n = on(-0.15, 0.012);
   k.put(k.page('freckles'), { at: [n[0], n[1] + 0.0012, n[2]], rx: -90, ry: 9 }, d);
-  k.model('db_loupe', { at: [n[0] + 0.012, n[1] + 0.0016, n[2]], ry: 20 }, d);
+  k.model('db_loupe', { at: [n[0] + 0.012, n[1] + 0.0016, n[2] - 0.016], ry: 20 }, d);
   k.model('db_palette', { at: on(0.0), ry: 6, k: 0.85 }, d);
   k.model('db_specs', { at: on(0.15, 0.005), ry: -12 }, d);
   k.model('db_leads', { at: on(0.27), ry: 84, k: 0.9 }, d);

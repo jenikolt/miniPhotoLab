@@ -7,9 +7,10 @@ class Cell extends THREE.Vector4 {
   }
 }
 /** ENV: шторы крыши и бока, рубиновый свет, глаз привык к темноте. FILL: направление мягкого света спереди, сила; FCOL: его цвет, сила бокового окна.
- * SKY: цвет и сила северного неба. RUBY, YEL: рубиновый фонарь и жёлтое окно. ZONE: солнце, накидка, время. ETINT: оттенок отражений. SHAD: размытие теней бока и верха (масштаб карты), их смещение. */
-export const A = { ENV: 0, FILL: 1, FCOL: 2, SKY: 3, RUBY: 4, YEL: 5, ZONE: 6, ETINT: 7, SHAD: 8 } as const;
-export const ART = Array.from({ length: 9 }, () => new Cell());
+ * SKY: цвет и сила северного неба. RUBY, YEL: рубиновый фонарь и жёлтое окно. ZONE: солнце, накидка, время. ETINT: оттенок отражений. SHAD: размытие теней бока и верха (масштаб карты), их смещение.
+ * POOL: середина ванночки, за которой следит камера, и сила: в рубиновом свете вокруг неё темнее. */
+export const A = { ENV: 0, FILL: 1, FCOL: 2, SKY: 3, RUBY: 4, YEL: 5, ZONE: 6, ETINT: 7, SHAD: 8, POOL: 9 } as const;
+export const ART = Array.from({ length: 10 }, () => new Cell());
 export const artUniform = { value: ART };
 /** Текстура, которую не клонируют вместе с униформами. */
 export function sharedTexture(t: THREE.Texture | null, color = false) {

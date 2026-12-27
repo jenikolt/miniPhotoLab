@@ -2,15 +2,16 @@
 // Окна ателье берут у three только карты теней. В крупных позах карта сжимается до модели: тень носа и подбородка на снимке настоящая.
 import * as THREE from 'three';
 import type { Ctx, PoseId } from '../core/types';
-import { BALCONY, SEATS, STUDIO } from '../core/layout';
+import { AT, BALCONY, SEATS, STUDIO } from '../core/layout';
 import { A, ART } from './shared';
 import { createEnv } from './env';
 /** Настройка света; на съёмке правится через scene.userData.light. dir — откуда светит. */
 export const LOOK = {
   sun: 0xffd9a0, sunK: 5.6, dir: [0.34, 0.8, 0.82] as [number, number, number],
-  sky: 0xdfeaf6, skyK: 11, sideK: 1.75, hemi: 1.05, ground: 0x9c8a74,
+  sky: 0xdfeaf6, skyK: 12.5, sideK: 1.75, hemi: 1.05, ground: 0x9c8a74,
   fill: 0xfff3e2, fillK: 0.7, env: 0.55, tint: 0xffffff,
-  ruby: 0xff200e, rubyK: 0.62, yellow: 0xffcf86, yellowK: 3.4,
+  ruby: 0xff200e, rubyK: 0.62, yellow: 0xfff0d9, yellowK: 3.2,
+  /** Сила света в середине ванночки на крупном плане. */ pool: 1.25,
 };
 /** Откуда падают тени окон: бок почти горизонтально, верх спереди сверху. */
 const DIRS = [new THREE.Vector3(0.36, 0.42, -1.9).normalize(), new THREE.Vector3(1.0, 1.6, -1.1).normalize()];
@@ -55,6 +56,7 @@ export function createLights(ctx: Ctx) {
   }
   let close: boolean | null = null,
     /** Кадры, когда рисуются все карты сразу: старт и смена рамки. */
+    pool = 0,
     warm = 0,
     turn = 0;
   const frame = (tight: boolean) => {
@@ -126,7 +128,7 @@ export function createLights(ctx: Ctx) {
   };
   let first = true;
   return {
-    update(_dt: number, t: number) {
+    update(dt: number, t: number) {
       if (first) {
         first = false;
         split();
@@ -169,6 +171,11 @@ export function createLights(ctx: Ctx) {
       put(A.RUBY, LOOK.ruby, LOOK.rubyK);
       put(A.YEL, LOOK.yellow, LOOK.yellowK);
       put(A.ETINT, LOOK.tint, 1);
+      const bath = pose === 'dev' || pose === 'fix' || pose === 'water' || pose === 'gold' ? AT[pose] : null,
+        P = ART[A.POOL];
+      pool += ((bath ? 1 : 0) - pool) * Math.min(1, dt * 2.5);
+      if (bath) P.set(bath[0], bath[2], LOOK.pool, 0);
+      P.w = pool;
       ART[A.ZONE].set(s, env.cloth, t % 1000, 0);
     },
   };

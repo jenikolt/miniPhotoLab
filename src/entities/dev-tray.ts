@@ -4,12 +4,9 @@ import { AT, type TrayId } from '../core/layout';
 import type { Ctx } from '../core/types';
 import { damp } from '../core/anim';
 import { dyn, meld, Spring, take } from './dev-kit';
-/** Дно, где лежит пластина, и уровень раствора; зеркало раствора со скруглёнными углами. */
+/** Дно, где лежит пластина, и уровень раствора. */
 const BED = 0.0123,
   LEVEL = 0.0265,
-  W = 0.1765,
-  D = 0.232,
-  R = 0.026,
   NX = 23,
   NZ = 27,
   /** Средняя глубина для волны, м. */
@@ -77,7 +74,9 @@ normal = normalize(normal + (viewMatrix * vec4(stir.x, 0.0, stir.y, 0.0)).xyz * 
   return m;
 }
 export function createTray(ctx: Ctx, id: TrayId): Tray {
-  const model = take(ctx, id === 'gold' ? 'tray_gold' : 'tray', r => {
+  // контур зеркала на уровне раствора (docs/MODELS-LAB.md) с запасом в полмиллиметра: край уходит в фарфор
+  const [W, D, R, SLOPE] = id === 'gold' ? [0.1828, 0.2398, 0.0255, 0.36] : [0.1798, 0.2362, 0.0254, 0.28],
+    model = take(ctx, id === 'gold' ? 'tray_gold' : 'tray', r => {
       r.box('porcelain', 0.18, 0.012, 0.24);
       for (const s of [-1, 1]) r.box('porcelain', 0.012, 0.04, 0.26, s * 0.094).box('porcelain', 0.2, 0.04, 0.012, 0, 0, s * 0.124);
     }),
@@ -111,11 +110,17 @@ export function createTray(ctx: Ctx, id: TrayId): Tray {
   for (let i = 0; i < N; i++) {
     X[i] = P.getX(i);
     Z[i] = P.getZ(i);
-    const over = Math.max(0, Math.abs(Z[i]) - (D / 2 - R)),
-      half = W / 2 - R + Math.sqrt(Math.max(0, R * R - over * over));
-    P.setX(i, X[i] * (half / (W / 2)));
+    // угол квадратной сетки ложится на дугу
+    const p = Math.max(0, Math.abs(X[i]) - (W / 2 - R)) / R,
+      q = Math.max(0, Math.abs(Z[i]) - (D / 2 - R)) / R,
+      k = p && q ? Math.max(p, q) / Math.hypot(p, q) : 1;
+    if (k < 1) {
+      P.setX(i, Math.sign(X[i]) * (W / 2 - R + p * k * R));
+      P.setZ(i, Math.sign(Z[i]) * (D / 2 - R + q * k * R));
+    }
   }
-  const X1 = Float32Array.from({ length: N }, (_, i) => P.getX(i));
+  const X1 = Float32Array.from({ length: N }, (_, i) => P.getX(i)),
+    Z1 = Float32Array.from({ length: N }, (_, i) => P.getZ(i));
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0.16);
   mesh.position.y = LEVEL;
   mesh.renderOrder = 6;
@@ -190,7 +195,7 @@ export function createTray(ctx: Ctx, id: TrayId): Tray {
           e = i === 0 || i === NX - 1 || j === 0 || j === NZ - 1,
           y = h[c] + (e ? 0.0012 : 0);
         a = Math.max(a, Math.abs(h[c]));
-        P.setXYZ(c, X1[c] * (1 + (0.55 * y) / (W / 2)), y, Z[c] * (1 + (0.4 * y) / (D / 2)));
+        P.setXYZ(c, X1[c] * (1 + (SLOPE * y) / (W / 2)), y, Z1[c] * (1 + (SLOPE * y) / (D / 2)));
         // наклон зеркала преувеличен: блик фонаря должен бежать вместе с волной
         const nx = ((l - r) / (2 * dx)) * 2.6,
           nz = ((b - d) / (2 * dz)) * 2.6,

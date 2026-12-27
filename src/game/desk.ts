@@ -1,6 +1,7 @@
 // Стол заказов, выбор старой пластины и модели, коробка негативов и Нью-Йорк 1948 года.
 import { wait } from '../core/anim';
 import { btn, el, nextBtn } from '../ui/dom';
+import { MODELS, plateOf } from './content';
 import type { Kit } from './kit';
 import { FREE, restore, toStudio } from './run';
 import type { Job } from './store';
@@ -55,8 +56,9 @@ export async function desk(k: Kit): Promise<Choice | null> {
       (ORDERS.plate.plates ?? []).forEach((name, i) => {
         const im = document.createElement('img');
         im.src = k.ctx.assets.url(`photos/${name}.webp`);
-        im.alt = `Старая пластина ${i + 1}`;
-        const b = el('button', 'pick', im) as HTMLButtonElement;
+        const info = plateOf(name);
+        im.alt = '';
+        const b = el('button', 'pick', im, el('b', '', info?.name ?? name), el('small', '', info?.by ?? '')) as HTMLButtonElement;
         b.type = 'button';
         if (!i) b.dataset.next = '';
         b.onclick = () => ok({ order: 'plate', who: name });
@@ -68,7 +70,7 @@ export async function desk(k: Kit): Promise<Choice | null> {
       k.ui.panel({
         title: ORDERS.free.title,
         line: 'Кто сядет перед аппаратом?',
-        body: FREE.map((f, i) => row(f.name, '', '', () => ok({ order: 'free', who: f.who }), i === 0)),
+        body: FREE.map((f, i) => row(MODELS[f.id].name, MODELS[f.id].sub, '', () => ok({ order: 'free', who: f.who }), i === 0)),
         foot: [btn('Назад', main, 'ghost')],
       });
     main();

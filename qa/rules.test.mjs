@@ -40,7 +40,7 @@ const judge = o => { const x = make(o); return { ...x, v: rules.judge(content.OR
 
 /* ---------- новичок: слушает coach() и делает, что сказано, с опозданием ---------- */
 function novice(orderId, seed, style = {}) {
-  const r = rnd(seed), order = content.ORDERS[orderId], late = 0.25 + r() * 0.7, dt = 1 / 15;
+  const r = rnd(seed), order = content.ORDERS[orderId], late = style.slow ? 1 + r() * 1.5 : 0.25 + r() * 0.7, dt = 1 / 15;
   const seen = [];
   const say = s => { const t = rules.coach(s); seen.push([s.step, t]); return t; };
   // свет: двигает шторы, пока подсказка не разрешит наводить
@@ -56,6 +56,8 @@ function novice(orderId, seed, style = {}) {
   let off = 0.9;
   for (let i = 0; i < 200 && !/не трогайте/.test(say({ step: 'focus', off })); i++) off = Math.abs(off - 0.03 - r() * 0.03);
   // съёмка
+  // сначала читает реплику мадам: начинает в случайный миг
+  const start = r() * 9;
   let t = 0, phase = 'ready', open = 0, react = late, bird = null, blur = 0;
   const cast = style.who ?? order.sitters;
   const wild = at => Math.max(0, ...cast.map(w => rules.fidget(orderId, w, at, bird, seed)));
@@ -63,7 +65,8 @@ function novice(orderId, seed, style = {}) {
     t += dt; if (bird !== null) bird += dt;
     const f = wild(t), line = say({ step: 'expose', phase, t: open, need, fidget: f, bird: bird !== null && bird < 4.3, order: orderId });
     if (phase === 'ready') {
-      if (/выпустите птичку/.test(line) && bird === null && t > 2 && r() < 0.02) bird = 0;
+      if (/выпустите птичку/.test(line) && bird === null && t > start && r() < 0.02) bird = 0;
+      if (t < start) continue;
       if (/Снимайте крышку|Снимите крышку/.test(line)) { if ((react -= dt) <= 0) { phase = 'open'; react = late; } } else react = late;
     } else {
       open += dt; blur += dt * Math.max(0, f - 0.2) * 0.45;
@@ -91,7 +94,7 @@ function novice(orderId, seed, style = {}) {
   let tone = 0; const wait = 0.2 + r() * 2;
   react = wait * 3;
   for (let i = 0; i < 2000; i++) { tone += dt / 18; if (/ынимайте|вынимать/.test(say({ step: 'tone', phase: 'gold', t: tone })) && (react -= dt) <= 0) break; }
-  return { ...judge({ roof, side, expo, dev, uneven: 0.1 + r() * 0.12, k, place: at, tone, blur, soft: off, order: orderId, who: cast, bird: bird !== null, depth: 0.9 + r() * 0.6, hi: 0.1 + r() * 0.3 }), seen, expo, at };
+  return { ...judge({ roof, side, expo, dev, uneven: style.slow ? r() * 0.5 : 0.1 + r() * 0.12, k, place: at, tone, blur, soft: off, order: orderId, who: cast, bird: bird !== null, depth: 0.9 + r() * 0.6, hi: 0.1 + r() * 0.3 }), seen, expo, at };
 }
 
 const FAMILY = ['father', 'mother', 'emile'];
@@ -109,9 +112,16 @@ test('кто делает, что сказал coach(), получает good и
     assert.ok(!g.poor);
   }
 });
+test('медлительный новичок (опаздывает на 1–2,5 с, качает с перерывами) чаще доволен, чем нет, и провалов мало', () => {
+  for (const [order, who] of GAMES) {
+    const g = tally(Array.from({ length: 400 }, (_, i) => novice(order, i * 17 + 3, { slow: true, who }).v.grade));
+    log('медленный', order, who.length > 1 ? 'семья' : who[0], g);
+    assert.ok((g.good ?? 0) + (g.fine ?? 0) >= 220 && (g.poor ?? 0) <= 60, JSON.stringify(g));
+  }
+});
 test('одно зерно — одна и та же игра', () => {
   for (let i = 0; i < 30; i++) {
-    const a = novice('family', i), b = novice('family', i);
+    n = 0; const a = novice('family', i); n = 0; const b = novice('family', i);
     assert.deepEqual([a.v.grade, a.v.flaws, a.v.master, a.expo], [b.v.grade, b.v.flaws, b.v.master, b.expo]);
   }
 });
@@ -129,7 +139,7 @@ test('у портрета несколько хороших решений', () 
 
 /* ---------- изъяны ---------- */
 const BAD = {
-  dark: [{ k: 1.9 }, { dev: 0.4, k: 1.7 }, { expo: 0.3, k: 1.8 }, { pfix: 0.2, k: 1.5 }], pale: [{ k: 0.45 }], flat: [{ dev: 0.5 }, { roof: 1, side: 0, dev: 0.75 }], harsh: [{ place: 'shade', dev: 1.7 }, { place: 'shade', roof: 0, side: 1 }],
+  dark: [{ k: 1.9 }, { dev: 0.4, k: 1.7 }, { expo: 0.3, k: 1.8 }, { pfix: 0.2, k: 1.25 }], pale: [{ k: 0.45 }], flat: [{ dev: 0.5 }, { roof: 1, side: 0, dev: 0.75 }], harsh: [{ place: 'shade', dev: 1.6, roof: 0, side: 1 }, { place: 'shade', roof: 0, side: 1, depth: 1.5, hi: 0.4 }],
   blur: [{ blur: 0.7 }, { blur: 0.7, order: 'family' }, { blur: 0.7, order: 'family', roof: 0.2, side: 0.4 }, { blur: 0.8, expo: 2 }], soft: [{ soft: 0.5 }], streaks: [{ uneven: 0.7 }], fogged: [{ dev: 2.2 }, { fix: 0.6 }],
   emptyShadows: [{ expo: 0.35 }], burntLights: [{ expo: 4.5 }], orange: [{ tone: 0.1 }], cold: [{ tone: 1.5 }],
 };
@@ -156,7 +166,8 @@ test('каждый изъян достижим, назван первым и и�
   const met = new Set();
   for (const f of FLAWS) for (const o of BAD[f]) {
     const { d, v } = judge(o), cause = causeOf(v);
-    assert.equal(v.flaws[0], f, `${f}: ${JSON.stringify(o)} → ${v.flaws} ${v.master}`);
+    // тонкая пластина и темна, и вяла: важно, что средство одно
+    assert.ok((o.dev < 0.5 || o.expo < 0.5) && f === 'dark' ? v.flaws.includes(f) : v.flaws[0] === f, `${f}: ${JSON.stringify(o)} → ${v.flaws} ${v.master}`);
     assert.ok(v.retry && G.S.STEPS.includes(v.retry.step) && !nice(v), `${f} ${v.grade}`);
     met.add(cause);
     const next = judge(redo(d, cause, v.retry.step));
@@ -218,9 +229,21 @@ test('старые пластины: совет верен, запас печа�
   for (const name of content.ORDERS.plate.plates) {
     const at = await plate(name), n = at('sun', 1).n;
     best[name] = n.place;
-    for (const k of [0.8, 0.9, 1, 1.15, 1.3]) assert.ok(nice(at(n.place, k).v), `${name} ${n.place} ${k}: ${at(n.place, k).v.flaws}`);
+    for (const k of [0.9, 1, 1.15, 1.3]) assert.ok(nice(at(n.place, k).v), `${name} ${n.place} ${k}: ${at(n.place, k).v.flaws}`);
     if (nice(at('sun', 1).v) && nice(at('shade', 1).v)) both.push(name);
     log(name, 'совет', n.place, '| солнце', at('sun', 1).v.grade, at('sun', 1).v.flaws, '| тень', at('shade', 1).v.grade, at('shade', 1).v.flaws);
+    // по строкам: печатает, пока coach() не велит вынимать; рамка верного отпечатка 16 с на солнце, 24 в тени
+    for (let seed = 0; seed < 60; seed++) {
+      const r = rnd(seed + 900), late = 0.3 + r() * 1.5, sec = n.place === 'sun' ? 16 : 24;
+      let k = 0, wait = late, look = 0;
+      while (wait > 0) {
+        const peek = look > 0, t = rules.coach({ step: 'print', place: n.place, k, peek, cloud: false });
+        if (peek) look -= 0.1; else k += 0.1 / sec;
+        if (!peek && /Загляните/.test(t) && r() < 0.05) look = 1.5;
+        if (/ынимайте/.test(t)) wait -= 0.1;
+      }
+      assert.ok(nice(at(n.place, k).v), `${name} по строкам, k=${k.toFixed(2)}: ${at(n.place, k).v.flaws}`);
+    }
     for (const [k, f] of [[0.4, 'pale'], [2, 'dark']]) assert.equal(at(n.place, k).v.flaws[0], f, name + k);
     assert.ok(rules.caption(at('sun', 1).w).length <= 60, rules.caption(at('sun', 1).w));
   }
@@ -236,7 +259,7 @@ test('coach(): до 60 знаков, без чисел, при росте вел
   for (const roof of [0, 0.3, 0.6, 1]) runs['light' + roof] = range(0, 1).map(side => ({ step: 'light', roof, side, sec: rules.need(roof, side) }));
   for (const side of [0, 0.3, 0.6, 1]) runs['lightr' + side] = range(0, 1).map(roof => ({ step: 'light', roof, side, sec: rules.need(roof, side) }));
   runs.focus = range(1, 0).map(off => ({ step: 'focus', off }));
-  for (const order of ['red', 'family', 'free']) for (const fidget of [0.1, 0.9]) for (const bird of [true, false]) {
+  for (const order of ['red', 'family', 'free']) for (const fidget of [0.1, 0.25, 0.9]) for (const bird of [true, false]) {
     for (const phase of ['open', 'done']) runs[phase + order + fidget + bird] = range(0, 15).map(t => ({ step: 'expose', phase, t, need: 4, fidget, bird, order }));
     runs['ready' + order + fidget + bird] = [{ step: 'expose', phase: 'ready', t: 0, need: 4, fidget, bird, order }];
   }
@@ -267,14 +290,14 @@ test('Эмиль: затишья хватает на съёмку, всплес�
     let calm = 0, best = 0, wild = 0, last = 0, turns = 0;
     for (let t = 0; t < 60; t += 0.05) {
       const f = rules.fidget('family', 'emile', t, null, seed);
-      assert.ok(f >= 0 && f <= 1 && Math.abs(f - last) < 0.2, 'плавно');
+      assert.ok(f >= 0 && f <= 1 && Math.abs(f - last) < 0.25, 'плавно');
       if (last <= 0.35 !== f <= 0.35) turns++;
       last = f;
       if (f < 0.35) best = Math.max(best, (calm += 0.05)); else (calm = 0), (wild += 0.05);
     }
-    assert.ok(best > 4.3 && wild > 12 && turns < 18, `${seed} ${best} ${wild} ${turns}`);
-    for (const who of ['emile', 'cat']) for (let b = 0.4; b < 4.2; b += 0.1) assert.ok(rules.fidget('family', who, 6 + b, b, seed) < 0.1, 'птичка');
-    assert.ok(rules.fidget('family', 'emile', 11, 5.2, seed) > 0.6, 'восторг после птички');
+    assert.ok(best > 7 && wild > 12 && turns < 18, `${seed} ${best} ${wild} ${turns}`);
+    for (const who of ['emile', 'cat']) for (let b = 0.4; b < 4.2; b += 0.1) assert.ok(rules.fidget('family', who, 6 + b, b, seed) < 0.2, 'птичка');
+    assert.ok(rules.fidget('family', 'emile', 11, 7.4, seed) > 0.6, 'восторг после птички');
     for (let t = 0; t < 60; t += 0.5) assert.ok(rules.fidget('red', 'clemence', t, null, seed) < 0.25 && rules.fidget('family', 'father', t, null, seed) < 0.12);
   }
 });

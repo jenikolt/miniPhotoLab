@@ -11,6 +11,7 @@ export function createLabDecor(ctx: Ctx): Part {
   createDesk(k);
   createNook(k);
   k.finish();
+  if (ctx.qa) Object.assign(window, { __labDecor: { taps: k.taps, atlas: k.paper.used, ink: k.ink.used } });
   return {
     update(dt, t) {
       if (!LAB.has(ctx.rig.pose)) return;

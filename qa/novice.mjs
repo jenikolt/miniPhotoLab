@@ -91,6 +91,7 @@ try {
     await p.mouse.up();
   };
   const cur = [], w2 = q => q.w;
+  let sameId = '';
   let idle = 0, dir = 1, off = 9, was = '', stay = 0, orders = 0, ended = '', t0 = 0;
   const steps = [], grades = [];
   for (let n = 0; n < 900 && !ended; n++) {
@@ -102,6 +103,8 @@ try {
       break;
     }
     const id = o.title + '|' + o.line;
+    if (id !== sameId) stay = 0;
+    sameId = id;
     if (o.title !== was) {
       if (a.log && was) console.log('   ', was, (clock - t0).toFixed(0) + ' с');
       t0 = clock;
@@ -111,7 +114,7 @@ try {
       if (o.title) await shot(o.title.replace(/[^а-яёa-z]/gi, '').slice(0, 14));
     } else stay++;
     if (a.log) console.log(n, id, o.next?.text ?? '-', o.hint?.k ?? '');
-    if (stay > 150) {
+    if (stay > 60) {
       await shot('stuck');
       check('не застрял', false, id);
       break;
@@ -162,9 +165,9 @@ try {
         await live(1);
         continue;
       }
-      if (k > off || (k === off && stay % 14 === 13)) dir = -dir;
+      if (k > off || (k === off && stay % 9 === 8)) dir = -dir;
       off = k;
-      await drag(o.scales[0], dir * (k === 1 ? 10 : 26), 0, 0.2);
+      await drag(o.scales[0], dir * (k === 1 ? 10 : k === 3 ? 60 : 26), 0, 0.2);
       await live(0.2);
       continue;
     }
@@ -183,10 +186,21 @@ try {
       await live(1);
       continue;
     }
+    if (/акройте/.test(L) && o.ghost[0]) {
+      await tap(o.ghost[0]);
+      await live(1);
+      continue;
+    }
     if (/Загляните/.test(L) || o.hint?.k === 'pull') {
-      await drag({ x: mid.x, y: mid.y + 60 }, 0, -140, 0.5, 0.8);
+      // заглянуть кнопкой: пока рамка открыта, видно и лист, и совет
+      if (o.ghost[0] && n % 2) await tap(o.ghost[0]);
+      else await drag({ x: mid.x, y: mid.y + 60 }, 0, -140, 0.5, 0.8);
+      await live(0.7);
       const s = await look();
-      if (/вынимайте/i.test(s.line)) await shot('peek');
+      if (/вынимайте/i.test(s.line)) {
+        await shot('peek');
+        await tap(s.next);
+      } else if (/акройте/.test(s.line) && s.ghost[0]) await tap(s.ghost[0]);
       await live(0.5);
       continue;
     }

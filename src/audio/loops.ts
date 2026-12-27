@@ -27,7 +27,7 @@ interface LayerDef {
 }
 export const LOOPS: Record<LoopName, LayerDef[]> = {
   studio: [
-    { bed: 'clock', bus: 'amb', pos: { x: -0.6, y: 1.9, z: -2.1 }, tau: 0.6, mix: (k, _e, m) => void (m.g = k) },
+    { bed: 'clock', bus: 'amb', pos: { x: 0.6, y: 1.9, z: -2.1 }, tau: 0.6, mix: (k, _e, m) => void (m.g = k) },
     {
       bed: 'street',
       bus: 'far',

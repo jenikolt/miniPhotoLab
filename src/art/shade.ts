@@ -2,7 +2,7 @@
 // солнце только на балконе, фактура краски, металла, ткани и покрытий. Меняется ShaderLib, поэтому действует и на чужие MeshStandardMaterial, и на clone().
 // Источники three дают только тени и небо: солнце балкона, боковое и верхнее окно ателье (lights.ts). Сам свет окон и ламп считается здесь по формулам.
 import * as THREE from 'three';
-import { AT, GLASS, LAB, LENS, SEATS } from '../core/layout';
+import { AT, GLASS, GROUND, LAB, LENS, SEATS } from '../core/layout';
 import { A, artUniform, blank, sharedTexture } from './shared';
 
 /** Особенности материала. Числа уходят в униформы uLook, поэтому на всю палитру хватает нескольких программ; clone() их сохраняет. */
@@ -132,8 +132,8 @@ const LIGHT = /* glsl */ `
     float NV = clamp( dot( N, V ), 1e-3, 1.0 ), al = max( material.roughness * material.roughness, 0.004 ), roof = aENV.x, side = aENV.y, ruby = aENV.z;
     vec3 E = vec3( 0.0 ), S = vec3( 0.0 ), zone = artZone( aP + aG * 0.01 );
     /* общий рассеянный свет: в ателье зависит от штор, в тёмной комнате почти нет */
-    float amb = zone.x * ( 0.07 + 0.56 * roof + 0.11 * side ) + zone.y * mix( 0.42, 0.055, ruby ) + zone.z;
-    vec3 tone = mix( vec3( 1.0 ), mix( vec3( 1.0, 0.86, 0.62 ), vec3( 0.55, 0.42, 0.62 ), ruby ), zone.y );
+    float amb = zone.x * ( 0.07 + 0.56 * roof + 0.11 * side ) + zone.y * mix( 0.42, 0.036, ruby ) + zone.z;
+    vec3 tone = mix( vec3( 1.0 ), mix( vec3( 1.0, 0.955, 0.885 ), vec3( 1.0, 0.17, 0.055 ), ruby ), zone.y );
     irradiance *= aETINT.rgb * amb * tone; radiance *= aETINT.rgb * amb * tone;
     { float c = mix( 0.80, 1.0, smoothstep( 0.0, 0.35, aP.y + abs( N.y ) * 0.4 ) ) * mix( 0.82, 1.0, smoothstep( 0.0, 0.6, aP.z + 2.2 + max( N.z, 0.0 ) * 0.7 ) ); if ( aP.y < -0.02 ) c = 1.0; irradiance *= c; }
     /* заполняющий свет от зрителя: без тени */
@@ -146,7 +146,7 @@ const LIGHT = /* glsl */ `
         float k = i == 0 ? side : roof; if ( k < 0.004 ) continue;
         vec3 c = i == 0 ? vec3( clamp( aP.x + 0.28, __X0__, __X1__ ), __YS__, __ZS__ ) : vec3( clamp( aP.x + 1.05, __X0__, __X1__ ), __YR__, __ZR__ );
         vec3 m = i == 0 ? vec3( 0.0, 0.0, 1.0 ) : vec3( 0.0, -0.832, 0.555 ), l = c - aP; float d2 = dot( l, l ), d = sqrt( d2 ); l /= d;
-        float e = k * aSKY.w * max( -dot( l, m ) * 0.9 + 0.1, 0.0 ) / ( 0.75 + d2 ) * ( i == 0 ? aFCOL.w : 1.9 ), sh = 1.0;
+        float e = k * aSKY.w * max( -dot( l, m ) * 0.9 + 0.1, 0.0 ) / ( 1.3 + d2 ) * ( i == 0 ? aFCOL.w : 1.9 ), sh = 1.0;
         #if NUM_DIR_LIGHT_SHADOWS > 2
           if ( i == 0 ) sh = artSoft( directionalShadowMap[ 1 ], vDirectionalShadowCoord[ 1 ], mix( 0.016, 0.085, far ) * uArt[ __SHAD__ ].x, uArt[ __SHAD__ ].z );
           else sh = artSoft( directionalShadowMap[ 2 ], vDirectionalShadowCoord[ 2 ], mix( 0.020, 0.095, far ) * uArt[ __SHAD__ ].y, uArt[ __SHAD__ ].w );
@@ -161,12 +161,15 @@ const LIGHT = /* glsl */ `
       /* рубиновый фонарь */
       vec3 l = ${v3(AT.lamp[0], AT.lamp[1], AT.lamp[2] + 0.1)} - aP; float d2 = dot( l, l ); l /= sqrt( d2 ) + 1e-4;
       float k = aRUBY.w * ruby / ( 0.16 + d2 ) * ( 0.35 + 0.65 * smoothstep( -0.5, 0.4, -l.z + 0.6 ) );
+      /* крупно светится одна ванночка, стол уходит в темноту */ { vec4 o = uArt[ __POOL__ ]; vec2 q = ( aP.xz - o.xy ) / vec2( 0.155, 0.185 ); float r = dot( q, q ); k *= mix( 1.0, 0.13 + o.z * exp( -r * r * 0.9 ), o.w ); }
       /* рядом с фонарём свет рыжее, вдали густой: в темноте видно форму, а не заливку */ vec3 rc = aRUBY.rgb * k + vec3( 0.0, 0.085, 0.030 ) * k * k / ( k + 0.8 );
       E += rc * artDiff( dot( N, l ), 0.10 ); S += ( rc + vec3( 0.0, 0.05, 0.02 ) * k ) * min( artSpec( N, V, l, al + 0.04, NV ), 8.0 ) * 0.8;
       /* окно под жёлтой занавеской в задней стене справа */
       l = ${v3(2.75, 1.9, -2.05)} - aP; d2 = dot( l, l ); l /= sqrt( d2 ) + 1e-4; k = aYEL.w * ( 1.0 - ruby ) / ( 0.6 + d2 );
       E += aYEL.rgb * k * max( dot( N, l ) * 0.8 + 0.2, 0.0 ); S += aYEL.rgb * k * min( artSpec( N, V, l, al + 0.08, NV ), 6.0 ) * 0.7;
     }
+    /* под чёрной накидкой вокруг матового стекла темно; объектив этого не видит */
+    { float k = uArt[ __ZONE__ ].y * step( ${f(GROUND[0])}, cameraPosition.x ) * step( distance( cameraPosition, ${v3(...GROUND)} ), 1.6 ); k = 1.0 - 0.93 * k; irradiance *= k; radiance *= k; E *= k; S *= k; }
     radiance += irradiance * metalnessFactor * 0.10;
     E += ( irradiance + E ) * ( kFUZZ * ( 1.0 - NV ) * ( 1.0 - NV ) + kTHIN * 0.22 );
     irradiance += E; radiance += S;
@@ -179,6 +182,8 @@ const MAPS: Record<string, THREE.Texture> = {};
 export function patchStandard(tex: (n: string) => THREE.Texture | null, level: number) {
   if (done) return;
   done = true;
+  // яркое сохраняет цвет: рубин не белеет. То же число в post-shaders.ts
+  THREE.ShaderChunk.tonemapping_pars_fragment = swap(THREE.ShaderChunk.tonemapping_pars_fragment, 'const float Desaturation = 0.15;', 'const float Desaturation = 0.06;');
   const P = THREE.ShaderLib.physical;
   P.uniforms.uArt = artUniform;
   // у чужих материалов без dress() все особенности нулевые
@@ -214,7 +219,10 @@ export function patchStandard(tex: (n: string) => THREE.Texture | null, level: n
     s,
     '#include <emissivemap_fragment>',
     `#include <emissivemap_fragment>
-  if ( kGLOW > 1.5 ) totalEmissiveRadiance *= kGLOW < 2.5 ? aENV.z : 1.0 - aENV.z; /* 2 — рубиновый свет, 3 — жёлтое окно */`,
+  if ( kGLOW > 2.5 ) totalEmissiveRadiance *= 1.0 - aENV.z; /* жёлтое окно */
+  else if ( kGLOW > 1.5 ) { /* рубиновое стекло: за ним фитиль, к краям густой красный */
+    vec3 q = aP - ${v3(AT.lamp[0], AT.lamp[1] - 0.03, AT.lamp[2])}; float k = exp( -( q.x * q.x * 1.5 + q.y * q.y ) * 130.0 );
+    totalEmissiveRadiance = ( totalEmissiveRadiance * ( 0.34 + 1.1 * k ) + vec3( 0.7, 0.20, 0.05 ) * k * k ) * ( 0.04 + 0.96 * aENV.z ) * mix( 1.5, 1.0, aENV.w ); }`,
   );
   // своё место у каждого света three: 0 — солнце балкона, 1 и 2 — только тени окон ателье
   // солнце светит с юга, от зрителя: в комнаты через снятую стену оно не попадает, только на балкон и крыши
@@ -246,7 +254,7 @@ export function patchStandard(tex: (n: string) => THREE.Texture | null, level: n
   // общие функции стоят после карт теней: им нужны сэмплеры
   s = swap(s, '#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + COMMON);
   const N: Record<string, string> = {
-    TAPS: String([6, 10, 16][level]), ZONE: String(A.ZONE), SHAD: String(A.SHAD), LENS: v3(...LENS), SEAT: `${f(SEATS.clemence.at[0])}, ${f(SEATS.clemence.at[1])}`,
+    TAPS: String([6, 10, 16][level]), POOL: String(A.POOL), ZONE: String(A.ZONE), SHAD: String(A.SHAD), LENS: v3(...LENS), SEAT: `${f(SEATS.clemence.at[0])}, ${f(SEATS.clemence.at[1])}`,
     X0: f(G.x0 + 0.6), X1: f(G.x1 - 0.6), YS: f((G.y0 + G.y1) / 2 + 0.1), ZS: f(G.z1), YR: f((G.y1 + G.y2) / 2), ZR: f((G.z1 + G.z2) / 2),
   };
   P.fragmentShader = s.replace(/__([A-Z0-9]+)__/g, (_, k) => N[k]);

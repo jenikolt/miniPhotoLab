@@ -16,7 +16,7 @@ const WALLS = [0xd6d0c4, 0xc9c1b2, 0xbdb5a6, 0xdcd8ce, 0xb9ae9c, 0xcbbfb2],
   ZINC = [0x9fabb2, 0x8d9aa3, 0xb0b9bd, 0x98a29f],
   POTS = [0xa5644a, 0x955641, 0xb0785a, 0x86503f],
   BRICK = [0x9c6a56, 0x8c5f50, 0xa87c66],
-  TREE = [0xb98a3c, 0xa87434, 0xc49a4c, 0x9a7a3e, 0x7f7a48],
+  TREE = [0x94763f, 0x846339, 0xa1834a, 0x76683c, 0x666540],
   DARK = hex(0x39424a),
   GY = -0.23;
 interface House { w: number; d: number; y: number; roof: number; s: number; near: boolean }
@@ -171,10 +171,10 @@ export function createCity(ctx: Ctx) {
   k.at();
   // осенние каштаны во дворах и вдоль улиц
   const leaves = (x: number, y: number, z: number, q: number) => {
-    for (let i = 0; i < 6; i++) {
-      const g = new THREE.IcosahedronGeometry(q * (0.42 + r() * 0.3), 1);
+    for (let i = 0; i < 13; i++) {
+      const g = new THREE.IcosahedronGeometry(q * (0.2 + r() * 0.22), 1);
       g.scale(1, 0.82, 1);
-      g.translate(x + (r() - 0.5) * q, y + (r() - 0.35) * q * 0.7, z + (r() - 0.5) * q);
+      g.translate(x + (r() - 0.5) * q * 1.3, y + (r() - 0.35) * q * 0.9, z + (r() - 0.5) * q);
       k.tint = pick(TREE);
       k.geo(wall, g);
     }
@@ -205,6 +205,12 @@ function own(k: Kit, wall: THREE.Material, slate: THREE.Material, zinc: THREE.Ma
   k.tint = hex(0x9fabb2);
   k.box(zinc, x0, -0.06, z0 - 0.02, x1, -0.012, z0 + 0.06);
   k.rod(zinc, [x0, GY + 0.05, z1 - 0.04], [x1, GY + 0.05, z1 - 0.04], 0.045, 0.045, 8);
+  // пристройка справа: низкая цинковая крыша вместо голого двора
+  k.tint = hex(0x8f9ba2);
+  k.quad(zinc, [x1 + 0.45, GY + 0.03, 0.5], [x1 + 0.45, GY + 0.03, -2.35], [x1 - 0.04, -0.13, -2.35], [x1 - 0.04, -0.13, 0.5]);
+  for (let z = 0.4; z > -2.3; z -= 0.3) k.bar(zinc, [x1 - 0.04, -0.122, z], [x1 + 0.45, GY + 0.038, z], 0.012, 0.02, false);
+  k.tint = hex(0xc9c1b2);
+  k.box(wall, x1 - 0.04, GY, 0.5, x1 + 0.47, GY + 0.1, 0.56, '-y');
   k.tint = hex(0xd8cab0);
   k.box(wall, S.x0 - 0.2, -0.12, -2.5, 3.52, -0.02, -2.33);
   k.tint = hex(0x9fabb2);

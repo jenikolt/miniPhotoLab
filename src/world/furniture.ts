@@ -16,7 +16,7 @@ const H = Math.PI / 2;
 export const PLACES: Record<string, Put | Put[]> = {
   // ателье
   posing_chair: { box: [0.48, 0.95, 0.5], at: AT.chair, ry: H, mat: 'velvetRose' },
-  headrest: { box: [0.08, 1.4, 0.08], at: [AT.chair[0] - 0.4, 0, AT.chair[2]], ry: H, mat: 'castIron' },
+  headrest: { box: [0.08, 1.4, 0.08], at: [AT.chair[0] - 0.4, 0, AT.chair[2]], ry: H, mat: 'castIron', live: true },
   backdrop_frame: { box: [0, 0, 0], at: [BACKDROP.x - 0.13, 0, BACKDROP.z], ry: H },
   desk: { box: [1.7, 0.76, 0.7], at: AT.desk, mat: 'walnut' },
   chair_bent: [
@@ -34,9 +34,9 @@ export const PLACES: Record<string, Put | Put[]> = {
   reflector: { box: [1.0, 1.6, 0.1], at: [-4.36, 0, 1.2], ry: H, mat: 'cottonWhite' },
   // тёмная комната
   lab_table: { box: [2.1, 0.88, 0.65], at: [(T.x0 + T.x1) / 2, 0, (T.z0 + T.z1) / 2], mat: 'walnutDark' },
-  sink: { box: [0.45, 0.35, 0.5], at: [L.x0 + 0.26, AT.sink[1] - 0.18, AT.sink[2]], ry: H, mat: 'zinc' },
+  sink: { box: [0.45, 0.35, 0.5], at: [L.x0 + 0.315, AT.sink[1] - 0.18, AT.sink[2]], ry: H, mat: 'zinc' },
   tap_brass: { box: [0.05, 0.1, 0.1], at: [L.x0 + 0.02, 1.02, AT.sink[2]], ry: H, mat: 'brass' },
-  towel_rail: { box: [0.4, 0.05, 0.08], at: [L.x0 + 0.01, 1.15, -0.72], ry: H, mat: 'brassOld' },
+  towel_rail: { box: [0.4, 0.05, 0.08], at: [L.x0 + 0.012, 0.75, -0.72], ry: H, mat: 'brassOld' },
   shelf: [
     { box: [1.9, 0.05, 0.2], at: [2.28, 1.2, S.z0 + 0.1], mat: 'walnutDark' },
     { box: [1.9, 0.05, 0.2], at: [L.x1 - 0.1, 1.5, -1.0], ry: -H, mat: 'walnutDark' },
@@ -90,10 +90,13 @@ export function createFurniture(ctx: Ctx) {
   w.position.set(2.75, 1.9, S.z0 + 0.012);
   ctx.fixed.add(w);
 }
-/** Печная труба: колено под потолком и розетка в стене. */
+/** Печная труба. Своя, а не stove_pipe: у модели колено на 3.3 м, выше среза щипцовой стены. */
 function pipe(ctx: Ctx) {
   const k = new Kit(ctx, ctx.fixed, 31),
-    [x, , z] = AT.stove,
+    turn = (PLACES.stove as Put).ry!,
+    // патрубок печки сзади от середины
+    x = AT.stove[0] - 0.08 * Math.sin(turn),
+    z = AT.stove[2] - 0.08 * Math.cos(turn),
     y = 2.28,
     r = 0.052,
     R = 0.11,

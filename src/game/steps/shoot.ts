@@ -16,7 +16,8 @@ const face = (k: Kit, o: Order) => {
   const drop = o.frame === 'cat' ? 0.12 : 0.24;
   k.photo.lens(o.frame);
   k.photo.aim(
-    o.sitters.map(s => k.people.head(s).clone().add(new THREE.Vector3(0, -drop, 0))),
+    // в группе меряем одно лицо: середина между тремя головами — это одежда
+    (o.sitters.includes('mother') ? (['mother'] as const) : o.sitters).map(s => k.people.head(s).clone().add(new THREE.Vector3(0, -drop, 0))),
     o.frame === 'group' ? 0.09 : 0.075,
   );
 };

@@ -270,6 +270,9 @@ export function createUI(ctx: Ctx, stage: Stage): UIRoot {
       (ctx.rig as Rig | undefined)?.reframe();
     },
   };
+  document.addEventListener('click', e => {
+    if ((e.target as HTMLElement).closest?.('button')) ctx.audio.play('click', { gain: 0.5 });
+  });
   addEventListener('resize', () => ui.layout());
   new ResizeObserver(() => ui.layout()).observe(panel);
   requestAnimationFrame(() => ui.layout());

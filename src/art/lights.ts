@@ -11,7 +11,7 @@ export const LOOK = {
   sky: 0xdfeaf6, skyK: 12.5, sideK: 1.75, hemi: 1.05, ground: 0x9c8a74,
   fill: 0xfff3e2, fillK: 0.7, env: 0.55, tint: 0xffffff,
   ruby: 0xff200e, rubyK: 0.62, yellow: 0xfff0d9, yellowK: 3.2,
-  /** Сила света в середине ванночки на крупном плане. */ pool: 1.25,
+  /** Сила света в середине ванночки на крупном плане. */ pool: 1.9,
 };
 /** Откуда падают тени окон: бок почти горизонтально, верх спереди сверху. */
 const DIRS = [new THREE.Vector3(0.36, 0.42, -1.9).normalize(), new THREE.Vector3(1.0, 1.6, -1.1).normalize()];

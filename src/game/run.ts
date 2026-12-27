@@ -172,6 +172,8 @@ async function deliver(k: Kit, o: Order, w: Work, t: number): Promise<StepId | n
   await k.room('easel', () => {
     k.people.cast(typeof w.who === 'string' ? [] : o.sitters);
     k.loops('studio');
+    // готовый снимок смотрят при хорошем свете
+    Object.assign(k.ctx.env, { roof: 0.7, roofTo: 0.7, side: 1, sideTo: 1, ruby: 0, rubyTo: 0 });
     k.mount.add(sheet);
     sheet.position.set(0, 0.0022, -0.018);
     sheet.rotation.set(0, 0, 0);

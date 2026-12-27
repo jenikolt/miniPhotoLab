@@ -85,6 +85,7 @@ float artSoft( sampler2DShadow m, vec4 c, float r, float bias ) {
 /* места макета: ателье, тёмная комната, балкон и улица */
 vec3 artZone( vec3 p ) {
   float o = max( step( p.z, -2.33 ), step( p.x, -4.68 ) ), b = max( step( ${f(LAB.x1 + 0.05)}, p.x ), o );
+  /* торец подставки во всю ширину одного света */ b *= 1.0 - step( 2.21, p.z ) * step( p.y, 0.02 );
   float l = step( ${f(LAB.x0 - 0.05)}, p.x ) * step( p.z, ${f(LAB.z1 + 0.1)} ) * step( -0.02, p.y ) * ( 1.0 - b );
   return vec3( ( 1.0 - l ) * ( 1.0 - b ), l, b );
 }
@@ -162,7 +163,7 @@ const LIGHT = /* glsl */ `
       vec3 l = ${v3(AT.lamp[0], AT.lamp[1], AT.lamp[2] + 0.1)} - aP; float d2 = dot( l, l ); l /= sqrt( d2 ) + 1e-4;
       float k = aRUBY.w * ruby / ( 0.16 + d2 ) * ( 0.35 + 0.65 * smoothstep( -0.5, 0.4, -l.z + 0.6 ) );
       /* крупно светится одна ванночка, стол уходит в темноту */ { vec4 o = uArt[ __POOL__ ]; vec2 q = ( aP.xz - o.xy ) / vec2( 0.155, 0.185 ); float r = dot( q, q ); k *= mix( 1.0, 0.13 + o.z * exp( -r * r * 0.9 ), o.w ); }
-      /* рядом с фонарём свет рыжее, вдали густой: в темноте видно форму, а не заливку */ vec3 rc = aRUBY.rgb * k + vec3( 0.0, 0.085, 0.030 ) * k * k / ( k + 0.8 );
+      /* рядом с фонарём свет рыжее, вдали густой: в темноте видно форму, а не заливку */ vec3 rc = aRUBY.rgb * k + vec3( 0.0, 0.17, 0.060 ) * k * k / ( k + 0.8 );
       E += rc * artDiff( dot( N, l ), 0.10 ); S += ( rc + vec3( 0.0, 0.05, 0.02 ) * k ) * min( artSpec( N, V, l, al + 0.04, NV ), 8.0 ) * 0.8;
       /* окно под жёлтой занавеской в задней стене справа */
       l = ${v3(2.75, 1.9, -2.05)} - aP; d2 = dot( l, l ); l /= sqrt( d2 ) + 1e-4; k = aYEL.w * ( 1.0 - ruby ) / ( 0.6 + d2 );
@@ -222,7 +223,7 @@ export function patchStandard(tex: (n: string) => THREE.Texture | null, level: n
   if ( kGLOW > 2.5 ) totalEmissiveRadiance *= 1.0 - aENV.z; /* жёлтое окно */
   else if ( kGLOW > 1.5 ) { /* рубиновое стекло: за ним фитиль, к краям густой красный */
     vec3 q = aP - ${v3(AT.lamp[0], AT.lamp[1] - 0.03, AT.lamp[2])}; float k = exp( -( q.x * q.x * 1.5 + q.y * q.y ) * 130.0 );
-    totalEmissiveRadiance = ( totalEmissiveRadiance * ( 0.34 + 1.1 * k ) + vec3( 0.7, 0.20, 0.05 ) * k * k ) * ( 0.04 + 0.96 * aENV.z ) * mix( 1.5, 1.0, aENV.w ); }`,
+    totalEmissiveRadiance = ( totalEmissiveRadiance * ( 0.30 + 0.42 * k ) + vec3( 0.0, 0.085, 0.012 ) * k * k ) * ( 0.04 + 0.96 * aENV.z ) * mix( 1.5, 1.0, aENV.w ); }`,
   );
   // своё место у каждого света three: 0 — солнце балкона, 1 и 2 — только тени окон ателье
   // солнце светит с юга, от зрителя: в комнаты через снятую стену оно не попадает, только на балкон и крыши

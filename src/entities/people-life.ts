@@ -19,9 +19,9 @@ const M = (brow: number, tilt: number, smile: number, jaw: number, lid: number, 
 const MOODS: Record<Mood, Look> = {
   calm: M(0, 0, 0, 0, 0),
   smile: M(0.15, -0.1, 0.8, 0, 0.1),
-  laugh: M(0.5, -0.15, 1.2, 0.18, 0.35, -0.07),
+  laugh: M(0.5, -0.15, 1.15, 0.42, 0.35, -0.07),
   sad: M(0.35, -0.9, -0.55, 0, 0.16, 0.07, -0.02),
-  surprised: M(1, -0.1, -0.05, 0.32, -0.3, -0.03),
+  surprised: M(1, -0.1, -0.05, 0.5, -0.3, -0.03),
   cross: M(-0.75, 0.9, -0.5, 0, 0.1, 0.03),
   proud: M(0.4, 0, 0.35, 0, 0.12, -0.05, 0.035),
 };
@@ -288,7 +288,7 @@ export class Life {
       n = this.now,
       t = this.t,
       talk = this.act === 'talk' ? Math.max(0, 0.35 + 0.5 * Math.sin(t * 13) * Math.sin(t * 5.3 + 1) + 0.3 * Math.sin(t * 21)) : 0,
-      jaw = Math.max(n.jaw, talk * 0.45),
+      jaw = Math.max(n.jaw, talk * 0.55),
       sm = n.smile;
     this.lids(dt, n.lid * 0.5);
     spin(b.jaw, jaw * 0.16, 0, 0);

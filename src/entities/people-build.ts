@@ -2,7 +2,7 @@
 // здесь по месту вершины; остальные узлы — кости, их сетки привязаны жёстко (глаза, веки, украшения).
 import * as THREE from 'three';
 import type { Ctx, PersonId } from '../core/types';
-import { groupOf, peopleMat, roughOf, type Group } from './people-mat';
+import { groupOf, kindOf, peopleMat, roughOf, stranded, type Group } from './people-mat';
 import { rough } from './people-rough';
 
 export const PARENT: Record<string, string> = {
@@ -37,7 +37,7 @@ type W = Record<string, number>;
 type Weigh = (p: THREE.Vector3) => W;
 
 /** Веса лица и шеи. Точки сустава — из узлов модели, оси лица — оси узла head. */
-function headWeights(b: Record<string, Bone>, toHead: THREE.Matrix4, cat: boolean): Weigh {
+function headWeights(b: Record<string, Bone>, toHead: THREE.Matrix4, cat: boolean, lip: THREE.Vector3 | null): Weigh {
   const N = b.neck.at,
     L = (n: string) => b[n]?.at.clone().applyMatrix4(toHead),
     mL = L('mL'), mR = L('mR'), ck = [L('ckL'), L('ckR')], br = [L('browL'), L('browR')],
@@ -58,10 +58,17 @@ function headWeights(b: Record<string, Bone>, toHead: THREE.Matrix4, cat: boolea
       const cy = (mL.y + mR.y) / 2,
         hw = Math.abs(mL.x),
         ax = Math.abs(q.x),
-        wide = 0.0004 + 0.016 * k * sm(hw * 0.86, hw * 1.7, ax),
-        jaw = b.jaw ? (1 - sm(cy - wide, cy + wide * 0.8, q.y)) * sm(0.02 * k, 0.06 * k, q.z) : 0;
+        wide = 0.0002 + 0.016 * k * sm(hw * 0.84, hw * 1.7, ax);
+      let jaw = 0;
+      // верхняя и нижняя губа расходятся по линии рта, а она изогнута: в середине ниже углов
+      // та же линия, что ly() в p_c_face.py: дуга к углам и лёгкая волна
+      const u = Math.min(1, ax / hw), bow = (v: number) => 0.0005 * k * (1 - Math.cos(5 * v)),
+        mid = lip ? lip.y + bow(u) + (cy - lip.y - bow(1)) * u * u : cy;
+      jaw = b.jaw ? (1 - sm(mid - wide, mid + wide * 0.8, q.y)) * sm(0.02 * k, 0.06 * k, q.z) : 0;
+      // нижняя губа идёт за челюстью почти до самых углов: рот раскрывается полумесяцем, а не дыркой
+      const open = 1 - 0.75 * jaw * (1 - sm(hw * 0.6, hw * 0.98, ax));
       const parts: [string, number][] = [
-        ['mL', 0.92 * g(mL, 0.0125, 0.0125, 0.03)], ['mR', 0.92 * g(mR, 0.0125, 0.0125, 0.03)],
+        ['mL', open * 0.92 * g(mL, 0.0125, 0.0125, 0.03)], ['mR', open * 0.92 * g(mR, 0.0125, 0.0125, 0.03)],
         ['ckL', 0.8 * g(ck[0], 0.02, 0.016, 0.03)], ['ckR', 0.8 * g(ck[1], 0.02, 0.016, 0.03)],
         ['browL', g(br[0], 0.022, 0.0125, 0.03)], ['browR', g(br[1], 0.022, 0.0125, 0.03)],
       ];
@@ -129,9 +136,29 @@ class Bin {
   nor: number[] = [];
   col: number[] = [];
   vis: number[] = [];
+  fx: number[] = [];
   si: number[] = [];
   sw: number[] = [];
   idx: number[] = [];
+}
+/** Сетка для тени: вершины сливаются по клеткам 7 мм, мелкие треугольники пропадают. Размытие окна всё равно шире. */
+function shadowIndex({ pos, idx }: Bin, size: number) {
+  const S = 1 / size,
+    cell = new Map<number, number>(),
+    to = new Int32Array(pos.length / 3),
+    out: number[] = [];
+  for (let i = 0; i < to.length; i++) {
+    const k = Math.floor(pos[i * 3] * S + 300) + 1000 * (Math.floor(pos[i * 3 + 1] * S + 300) + 1000 * Math.floor(pos[i * 3 + 2] * S + 300));
+    to[i] = cell.get(k) ?? (cell.set(k, i), i);
+  }
+  const seen = new Set<string>();
+  for (let i = 0; i < idx.length; i += 3) {
+    const a = to[idx[i]], b = to[idx[i + 1]], c = to[idx[i + 2]];
+    if (a === b || b === c || a === c) continue;
+    const key = [a, b, c].sort((x, y) => x - y).join();
+    if (!seen.has(key)) (seen.add(key), out.push(a, b, c));
+  }
+  return out;
 }
 export function figure(ctx: Ctx, id: PersonId): Figure {
   const real = ctx.assets.has(id),
@@ -170,9 +197,11 @@ export function figure(ctx: Ctx, id: PersonId): Figure {
     N3 = new THREE.Matrix3(),
     box = new THREE.Box3(),
     top = { y: 0 };
+  const mark = src.getObjectByName('lip'),
+    lip = mark ? new THREE.Vector3().setFromMatrixPosition(inv.clone().multiply(mark.matrixWorld)).applyMatrix4(toHead) : null;
   const walk = (o: THREE.Object3D, bone: string, weigh: Weigh | null) => {
     if (b[o.name]) ((bone = o.name), (weigh = null));
-    else if (o.name === 'm_head' || o.name === 'm_hair') weigh = headWeights(b, toHead, id === 'cat');
+    else if (o.name === 'm_head' || o.name === 'm_hair') weigh = headWeights(b, toHead, id === 'cat', lip);
     else if (o.name === 'm_armL') weigh = armWeights(b, 'L');
     else if (o.name === 'm_armR') weigh = armWeights(b, 'R');
     else if (o.name === 'm_torso') weigh = torsoWeights(b);
@@ -189,6 +218,9 @@ export function figure(ctx: Ctx, id: PersonId): Figure {
         I = m.geometry.index,
         c = mt.color,
         r = roughOf(mt),
+        kind = kindOf(mt.name),
+        hair = stranded(mt.name),
+        skin = kind === 1,
         v0 = bin.pos.length / 3;
       N3.getNormalMatrix(mx);
       for (let i = 0; i < P.count; i++) {
@@ -211,11 +243,20 @@ export function figure(ctx: Ctx, id: PersonId): Figure {
           // упаковка набора people: u = r + 256·g + 65536·b (оттенок к цвету материала, 128 = 1), v = общее, боковое, верхнее затенение
           const u = Math.round(U.getX(i)),
             v = Math.round(U.getY(i));
-          bin.col.push((c.r * (u & 255)) / 128, (c.g * ((u >> 8) & 255)) / 128, (c.b * ((u >> 16) & 255)) / 128);
-          bin.vis.push((v & 255) / 255, ((v >> 8) & 255) / 255, ((v >> 16) & 255) / 255, r);
+          let kr = u & 255,
+            kg = (u >> 8) & 255,
+            kb = (u >> 16) & 255,
+            wet = r;
+          if (hair) ((kg = kb = kr), bin.fx.push(kind, ((u >> 8) / 65535) * 1.2));
+          else bin.fx.push(kind, 0);
+          // губы — краска на коже: они красные сильнее любого румянца и потому влажнее
+          if (skin) wet = r - 0.14 * sm(0.72, 0.5, kg / Math.max(1, kr));
+          bin.col.push((c.r * kr) / 128, (c.g * kg) / 128, (c.b * kb) / 128);
+          bin.vis.push((v & 255) / 255, ((v >> 8) & 255) / 255, ((v >> 16) & 255) / 255, wet);
         } else {
           bin.col.push(c.r, c.g, c.b);
           bin.vis.push(1, 1, 1, r);
+          bin.fx.push(hair ? 0 : kind, 0);
         }
       }
       const n = I?.count ?? P.count,
@@ -239,14 +280,21 @@ export function figure(ctx: Ctx, id: PersonId): Figure {
     f('normal', q.nor, 3);
     f('color', q.col, 3);
     u8('aVis', q.vis, 4);
+    f('aFx', q.fx, 2);
     f('skinWeight', q.sw, 4);
     geo.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(q.si), 4));
-    geo.setIndex(q.idx);
+    const full = q.idx.length,
+      lod = shadowIndex(q, g === 'skin' ? 0.011 : 0.017);
+    geo.setIndex(q.idx.concat(lod));
+    geo.setDrawRange(0, full);
     geo.boundingSphere = sphere;
     const mesh = new THREE.SkinnedMesh(geo, peopleMat(ctx, g));
     mesh.boundingSphere = sphere;
     mesh.name = `person-${id}-${g}`;
     mesh.castShadow = mesh.receiveShadow = true;
+    // в карты теней идёт огрублённая сетка на тех же вершинах: она лежит в конце индекса
+    mesh.onBeforeShadow = () => geo.setDrawRange(full, lod.length);
+    mesh.onAfterShadow = () => geo.setDrawRange(0, full);
     mesh.bind(skel, new THREE.Matrix4());
     root.add(mesh);
   }

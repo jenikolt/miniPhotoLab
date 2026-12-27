@@ -12,16 +12,22 @@ class P_Frame:
     def D(s, v): return np.asarray(v, float) @ s.R.T
     def I(s, v): return (np.asarray(v, float) - s.o) @ s.R / s.k
 P_ID = P_Frame()
+_PAL = {}
+def P_LIN(name):
+    """Цвет палитры художника в линейных долях."""
+    if not _PAL:
+        import json; _PAL.update(json.load(open(f'{ROOT}/src/art/palette.json', encoding='utf-8')))
+    h = _PAL[name].lstrip('#'); return [((v / 255 + .055) / 1.055) ** 2.4 if v > 10 else v / 3294 for v in (int(h[i:i + 2], 16) for i in (0, 2, 4))]
 
 # доля треугольников от записанного в модели: крупно снимают только Клеманс
-LEAN = dict(clemence=.6, cat=.8)
+LEAN = dict(clemence=.63, cat=.76)
 class P_Man:
     def __init__(s, p, seat, eye=1.3):
         s.p, s.items, s.clays, s.nodes = p, [], [], {}
         (x, z), ry = P_SEAT[seat]
         a = ry * D2R
         def model(d): return unit(np.array((d[0] * math.cos(a) - d[2] * math.sin(a), d[1], d[0] * math.sin(a) + d[2] * math.cos(a))))
-        s.lean = LEAN.get(seat, .42)
+        s.lean = LEAN.get(seat, .43)
         # к середине бокового остекления и ската крыши от лица (как в src/art/shade.ts)
         s.side = model((.45, 1.7 - eye, -2.2 - z)); s.roof = model((.3, 2.8 - eye, -1.45 - z))
     def node(s, name, at, frame=P_ID, up=None):
@@ -37,7 +43,7 @@ class P_Man:
     def mesh(s, name, c, mat, tris, paint=(), tone=None, frame=P_ID, smooth=1, keep=None, fine=0, at=(0, 0, 0)):
         """Лепка → узел. paint — [(функция(V) или их список, материал)]; tone — {материал: f(V) → множитель (n,) или (n,3)}."""
         if smooth: c.smooth(smooth)
-        tris = int(tris * (s.lean if name != 'm_head' else .82))
+        tris = int(tris * (s.lean if name != 'm_head' else 1))
         V, N, F = c.mesh(tris, keep)
         tag = np.zeros(len(F), int)
         for i, (f, _) in enumerate(paint, 1):
@@ -61,7 +67,8 @@ class P_Man:
         f(t)
         bake_part(t)
         P, N, _, M = t.tri
-        s.raw(name, P, N, np.arange(len(P)).reshape(-1, 3), M, tone, frame, at, lit)
+        q, i, j = np.unique(np.round(np.c_[P * 1e5, N * 100]), axis=0, return_index=True, return_inverse=True)     # общие вершины: сглаживание теней и вес файла
+        s.raw(name, P[i], N[i], j.reshape(-1, 3), M, tone, frame, at, lit)
     def dist(s, P):
         d = np.full(len(P), 9.0)
         for c, fr in s.clays:
@@ -90,6 +97,10 @@ class P_Man:
             P, Q = fr.P(V), unit(fr.D(N))
             S = np.round(np.clip(s.shade(P, Q), 0, 1) * 255) if lit is None else np.full((len(V), 3), 255.0 * lit)
             if part.name.startswith('m_arm'): S = np.maximum(S, 120)   # руку поднимают: лежачая тень не должна ехать с ней
+            if lit is None and len(V) > 60:     # запечённые тени без полос: сглаживание по рёбрам сетки
+                e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); n_ = np.bincount(np.r_[e[:, 0], e[:, 1]], minlength=len(V)) + 1.0
+                for _ in range(5): S = np.stack([(S[:, i] + np.bincount(e[:, 0], S[e[:, 1], i], len(V)) + np.bincount(e[:, 1], S[e[:, 0], i], len(V))) / n_ for i in range(3)], 1)
+                S = np.round(S)
             v = S[:, 0] + 256 * S[:, 1] + 65536 * S[:, 2]
             U = np.zeros((len(F), 3, 2)); U[:, :, 1] = v[F]
             for m in np.unique(M):
@@ -100,7 +111,13 @@ class P_Man:
                     T = np.broadcast_to(q[:, None] if q.ndim == 1 else q, T.shape)
                 c = np.clip(np.round(T * 128), 0, 255)
                 k = M == m
-                U[k, :, 0] = (c[:, 0] + 256 * c[:, 1] + 65536 * c[:, 2])[F[k]]
+                if m.startswith(('hair', 'fur')):
+                    # волосам хватает яркости; остальные 16 бит — место поперёк пряди, метры (0…1.2), шейдер рисует по нему волоски
+                    q = np.asarray(tone['_s'](V), float) if '_s' in tone else V[:, 0] * .7 + V[:, 2] * .7
+                    q = q[F[k]] + .5; per = tone.get('_p')
+                    if per: q = np.where(q.max(1, keepdims=True) - q < per / 2, q, q + per)
+                    U[k, :, 0] = c[:, 1][F[k]] + 256 * np.clip(np.round(q / 1.2 * 65535), 0, 65535)
+                else: U[k, :, 0] = (c[:, 0] + 256 * c[:, 1] + 65536 * c[:, 2])[F[k]]
             part.add(P, F.tolist(), M.tolist(), U.tolist(), None, Q)
 
 def p_pack(p): return dict(name=p.name, pivot=p.pivot, R=p.R, v=p.v, f=p.f, m=p.m, uv=p.uv, n=p.n, nr=p.nr, kids=[p_pack(k) for k in p.kids])

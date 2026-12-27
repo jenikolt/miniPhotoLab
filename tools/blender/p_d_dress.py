@@ -4,19 +4,33 @@ def p_ang(x, z): return np.arctan2(x, z)
 def p_hand(c, W, d, n, s, size=1.0, curl=.32, spread=1.0, k=.0035, thumb=1.0, th=1.0):
     """Кисть от запястья W: d — вдоль пальцев, n — тыльная сторона, s = 1 левая, −1 правая; curl — сгиб в каждом суставе (рад)."""
     d = unit(np.array(d, float)); n = np.array(n, float); n = unit(n - d * n.dot(d)); t = np.cross(d, n) * s; W = np.array(W, float)
-    q = lambda a, b, e: W + size * (a * d + b * n + e * t)
+    q = lambda a, b, e: W + size * (a * d + b * n + e * t); tips = []; c.tips = tips; c.knuckles = []
     m = size * th
     c.chain([W - d * .02 * size, q(.012, 0, 0), q(.035, .001, .002)], [.0235 * m, .0225 * m, .02 * m], .012, 3, flat=(n, 1.35))
     ci = np.array((.0275, .0095, -.0085, -.0255)); ln = (.066, .075, .069, .053)
     for i, (e, l) in enumerate(zip(ci, ln)):
         kx = .086 - .006 * abs(i - 1.2)
-        c.chain([q(.018, 0, e * .55), q(kx * .6, .003, e * .85), q(kx, .003, e)], [.0125 * m, .0125 * m, .0112 * m], .008, 2)
-        p = q(kx, .003, e); P = [p]; a = curl * .55; g = (i - 1.35) * -.055 * spread
+        c.chain([q(.018, 0, e * .55), q(kx * .6, .003, e * .85), q(kx, .003, e)], [.0125 * m, .0125 * m, .0112 * m], .007, 2)
+        c.ell(q(kx - .002, .0095 * th, e), (.0058 * m,) * 3, .0055)                                            # костяшка
+        c.chain([q(kx - .012, .012 * th, e * .97), q(.030, .012 * th, e * .55)], .0011 * m, .006, 1)             # сухожилие
+        if i: c.ell(q(kx + .004, .010 * th, (e + ci[i - 1]) / 2), (.0040 * m,) * 3, .005, op='-')                # ложбинка между костяшками
+        relax = curl * (1 + (.0, -.12, .10, .30)[i]); p = q(kx, .003, e); P = [p]; a = relax * .55; g = (i - 1.35) * -.055 * spread
         for j, f in enumerate((.46, .31, .25)):
-            v = d * math.cos(a) - n * math.sin(a) + t * g; p = p + unit(v) * l * f * size; P.append(p); a += curl * (1 + .18 * i)
-        c.chain(P, [.0104 * m, .0094 * m, .0085 * m, .0066 * m], k, 3)
+            v = d * math.cos(a) - n * math.sin(a) + t * g; p = p + unit(v) * l * f * size; P.append(p); a += relax * (1 + .18 * i)
+        c.chain(P, [.0100 * m, .0089 * m, .0081 * m, .0062 * m], k, 3)
+        for j in (1, 2): c.ell(P[j], (.0096 * m, .0092 * m, .0096 * m), .003)                                     # суставы
+        v = unit(P[3] - P[2]); u_ = unit(n - v * n.dot(v)); tips.append((P[3] - v * .0045 * size, v, u_, .0062 * m))
     c.chain([q(.016, -.004, .020), q(.046, -.008 * thumb, .042), q(.074, -.013 * thumb, .046), q(.099, -.019 * thumb, .041)], [.0135 * m, .0118 * m, .0098 * m, .0072 * m], k * 1.6, 3)
+    c.ell(q(.046, -.004 * thumb, .042), (.0125 * m,) * 3, .004); v = unit(q(.099, -.019 * thumb, .041) - q(.074, -.013 * thumb, .046)); u_ = unit(t * .75 + n * .55); u_ = unit(u_ - v * u_.dot(v)); tips.append((q(.099, -.019 * thumb, .041) - v * .0035 * size, v, u_, .0070 * m))
+    c.ell(q(-.012, .0135 * th, -.0165), (.0070 * m,) * 3, .008)                                                # косточка запястья
+    c.knuckles = [q(.086 - .006 * abs(i - 1.2), .0095, e) for i, e in enumerate(ci)] + [p_[0] for p_ in tips]
     return q
+
+def p_nails(man, name, fr, tips, mat, tone=(1.02, .92, .92)):
+    """Ногти: выпуклые пластинки на концах пальцев."""
+    for P, v, u, r in tips:
+        q = P_Frame(fr.P(P + u * r * .78)); z = unit(fr.D(u)); y = unit(fr.D(v)); q.R = np.stack([np.cross(y, z), y, z], 1)
+        man.prim(name, lambda t: t.ball(mat, r * .74, 0, 0, 0, 1, 1.30, .32, 10, 6), {mat: lambda V: np.full((len(V), 3), tone)}, q)
 
 def p_torso_w(c, waist=.105, chest=.138, bust=1.0, hip=.15, y0=.55, ysh=1.075, sh=.15, d=1.28, neck=.036, k=1.0, post=0.0):
     """Торс в корсете: таз → талия → грудь → плечи и основание шеи. Всё в долях высоты от y0 до ysh."""
@@ -49,7 +63,9 @@ def p_skirt_sit(man, fr, mat, seat=.5, knee=.38, wide=1.0, tris=7000, seed=2, he
         v = np.sin(a * 11 + 1.3 * np.sin(a * 4 + seed) + 1.6 * np.sin(Y * 7 + seed))
         deep = .019 * fold * low * (np.abs(v) ** .7 * np.sign(v))
         lap = (1 - low) * .0085 * fold * np.sin(X / (.10 + .55 * np.clip(Z + .12, 0, 1)) * 16 + 1.5 * np.sin(Z * 14 + seed))
-        return deep + lap + .004 * fold * p_wave((X, Y * .5, Z), 15, seed)
+        w1 = np.abs(np.sin(a * 17 + 1.7 * np.sin(a * 5 + seed) + .9 * np.sin(Y * 9))) ** .55; fine = .0100 * fold * low * (.5 - w1)                 # мелкие складки между глубокими
+        rad = np.arctan2(X, np.clip(Z + .10, .01, 9)); pull = (1 - low) * .0085 * fold * (1 - 2 * np.abs(np.sin(rad * 13 + seed + .8 * np.sin(Z * 22))) ** .6) * p_sm(.50, .10, Z)   # защипы от пояса к коленям
+        return deep + lap + fine + pull + .003 * fold * p_wave((X, Y * .5, Z), 15, seed)
     c.push(folds)
     if hem: c.push(lambda X, Y, Z: (.012 + .009 * np.sin(p_ang(X, Z - .10) * 62 + 3 * np.sin(Y * 30))) * p_sm(hem + .004, hem - .006, Y))
     c.floor(floor, .003)
@@ -74,15 +90,27 @@ def p_sleeve(man, s, fr, A, E, H, mat, puff=(.095, .108, .095), at=.36, gather=.
         q = np.stack(np.broadcast_arrays(X - A[0], Y - A[1], Z - A[2]), -1); t = q @ d; L = np.linalg.norm(E - A)
         a = np.arctan2(q @ u, q @ v); m = p_sm(.95, .5, t / L)
         r = np.sin(a * 10 + 1.4 * np.sin(a * 3 + seed) + 6 * t * np.sin(a * 2 + seed))
-        return gather * m * r * (.55 + .45 * np.cos(t / L * PI * 1.1)) + fold * p_wave((X, Y * .8, Z), 34, seed) * (1 - m * .5)
+        pl = 1 - 2 * np.abs(np.sin(a * 11 + .9 * np.sin(a * 3 + seed) + 3.0 * t * np.sin(a * 2 + seed))) ** .7      # защипы: узкие ямки, мягкие гребни
+        top = p_sm(.62, .05, t / L); bot = np.exp(-((t / L - .80) / .16) ** 2) if puff else 0
+        return gather * m * r * (.45 + .45 * np.cos(t / L * PI * 1.1)) + (gather * .62 * pl * (top + .55 * bot) if puff else 0) + fold * p_wave((X, Y * .8, Z), 34, seed) * (1 - m * .5)
     c.push(g)
     q = E - A; e = unit(unit(E - A) + unit(H - E))
     # поперечные заломы у локтя
-    c.push(lambda X, Y, Z: .0022 * np.sin(((X - E[0]) * e[0] + (Y - E[1]) * e[1] + (Z - E[2]) * e[2]) / .0085) * np.exp(-(((X - E[0]) ** 2 + (Y - E[1]) ** 2 + (Z - E[2]) ** 2) / .055 ** 2)))
+    inn = unit(unit(A - E) + unit(H - E)); w_ = np.cross(e, inn)     # внутренняя сторона локтя: там заломы глубже, веером
+    def elbow(X, Y, Z):
+        a, b, g_ = ((X - E[0]) * v_[0] + (Y - E[1]) * v_[1] + (Z - E[2]) * v_[2] for v_ in (e, inn, w_)); r2 = a * a + b * b + g_ * g_
+        f = np.sin(a / (.0062 + .10 * np.clip(.045 - b, 0, .05)) + .8 * np.sin(g_ * 90 + seed)); return (.0026 + .0046 * p_sm(-.02, .03, b)) * (1 - 2 * np.abs(f) ** .8) * -1 * np.exp(-r2 / .070 ** 2)
+    c.push(elbow)
+    if end >= 0:   # поперечные складки у запястья и шов
+        x_ = unit(H - E); L2 = np.linalg.norm(H - E); y_ = unit(np.cross(x_, (0, 0, 1)))
+        def low_(X, Y, Z):
+            a = (X - E[0]) * x_[0] + (Y - E[1]) * x_[1] + (Z - E[2]) * x_[2]; b = (X - E[0]) * y_[0] + (Y - E[1]) * y_[1] + (Z - E[2]) * y_[2]; k_ = p_sm(.35, .6, a / L2) * p_sm(1.02, .9, a / L2)
+            return .0024 * k_ * np.sin(a / .0056 + 2.2 * np.sin(b * 70 + seed)) * (.5 + .5 * np.sin(b * 55 + a * 40 + seed))
+        c.push(low_)
     man.mesh('m_arm' + 'LR'[s < 0], c, mat, tris, list(paint), tone, fr)
     return c
 
-def p_arm(man, s, fr, E, H, mat, hand, r=(.036, .031, .0245), start=None, tris=3600, tone=None, h=.0024, paint=(), wr=None):
+def p_arm(man, s, fr, E, H, mat, hand, r=(.036, .031, .0245), start=None, tris=3600, tone=None, h=.0024, paint=(), wr=None, skin_tone=(1.0, 1.08, 1.15)):
     """Предплечье с кистью одной лепкой (голая рука или перчатка). hand — параметры p_hand: d, n, curl…"""
     E, H = (np.array(v, float) * (s, 1, 1) for v in (E, H)); S = E if start is None else np.array(start, float) * (s, 1, 1)
     pts = [S, E, lerp(E, H, .5), H] if start is not None else [E, lerp(E, H, .5), H]
@@ -92,7 +120,10 @@ def p_arm(man, s, fr, E, H, mat, hand, r=(.036, .031, .0245), start=None, tris=3
     c.chain(pts, rr, .01, 4)
     p_hand(c, H, s=s, **hand)
     if wr: e = unit(H - E); c.push(lambda X, Y, Z: wr * np.sin(((X - H[0]) * e[0] + (Y - H[1]) * e[1] + (Z - H[2]) * e[2]) / .0021) * np.exp(-(((X - H[0]) ** 2 + (Y - H[1]) ** 2 + (Z - H[2]) ** 2) / .03 ** 2)))
-    man.mesh('m_arm' + 'LR'[s < 0], c, mat, tris, list(paint), tone, fr)
+    if mat.startswith('skin'):     # теплее костяшки и кончики
+        K_ = np.array(c.knuckles); b0 = np.array(skin_tone); tone = {mat: lambda V: b0 * (1 + .03 * p_wave(V, 90, 2)[:, None] * (.4, 1, 1)) * (1 - np.array((-.02, .13, .12)) * np.exp(-(np.linalg.norm(V[:, None] - K_[None], axis=2).min(1) / .009) ** 2)[:, None])}
+    H_ = H; man.mesh('m_arm' + 'LR'[s < 0], c, mat, tris, list(paint), tone, fr, 1, lambda V: np.where((V - H_) @ unit(np.array(hand['d'], float)) > -.03, .8, .2))
+    if mat.startswith('skin'): p_nails(man, 'm_arm' + 'LR'[s < 0], fr, c.tips, mat, tuple(b0 * (1.02, .90, .92)))
     return c
 
 def p_bones(man, fr, A, E, H, hip=.56, chest=.84, neck=(0, 1.13, -.022)):
@@ -166,10 +197,14 @@ def p_shawl(man, c, fr, name, mat, inner, outer, lift=.005, th=.003, nj=8, strip
         rim += t
     man.raw(name, V2, N2, F + rim, M + [mat] * len(rim), tone, fr)
 
-def p_buttons(man, c, fr, name, mat, pts, r=.007, far=.3):
+def p_buttons(man, c, fr, name, mat, pts, r=.007, far=.3, holes=True):
     for x, y in pts:
         P, N = p_on(c, x, y, far=far); q = P_Frame(fr.P(P + N * .001)); z = unit(fr.D(N)); u = unit(np.cross((0, 1, 0), z)); q.R = np.stack([u, np.cross(z, u), z], 1)
-        man.prim(name, lambda t: t.ball(mat, r, 0, 0, 0, 1, 1, .45, 10, 6), None, q)
+        def btn(t):
+            t.ball(mat, r, 0, 0, 0, 1, 1, .34, 12, 4); t.tube(mat, [(r * .86 * math.cos(b), r * .86 * math.sin(b), r * .16) for b in np.arange(12) * 2 * PI / 12], r * .17, 3, wrap=True)
+            if holes:
+                for b in range(4): t.ball('eyeDark', r * .15, r * .27 * (1 if b & 1 else -1), r * .27 * (1 if b & 2 else -1), r * .31, 1, 1, .4, 5, 3)
+        man.prim(name, btn, None, q)
 
 def p_shoe(c, x, z, s=1, ry=0, k=1.0, heel=.02, y=0.0):
     """Ботинок носком к +Z."""

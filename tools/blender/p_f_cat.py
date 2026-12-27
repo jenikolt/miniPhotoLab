@@ -1,4 +1,11 @@
 # p_f_cat.py — кот ателье: полосатый, белая манишка и носочки. Сидит на стопке нот (y = .62), хвост свисает сбоку.
+def p_fur(man, name, c, fr, V, N, where, mat, n, l, r, down, seed=1, tone=(.8, 1.25), lift=.35, tint=None):
+    """Пучки шерсти на лепке: where(V) → вес места, down(P) → куда лежит шерсть. Кончики отходят от тела."""
+    w = np.clip(np.asarray(where(V), float), 0, 1); R = np.random.default_rng(seed); w = w / w.sum()
+    for i, j in enumerate(R.choice(len(V), n, p=w)):
+        P, q = V[j], N[j]; d = np.asarray(down(P), float); d = unit(d - q * (d @ q) + R.normal(0, .10, 3)); k = l * R.uniform(.7, 1.3); t = 1.0 if tint is None else float(tint(P[None])[0])
+        p_lock(man, fr, mat, [P - q * .0015, P + d * k * .45 + q * k * lift * .45, P + d * k + q * k * lift * .75], r * R.uniform(.7, 1.3), name=name, seg=3, sides=3, flat=1.8, out=q, tone=(tone[0] * t, tone[1] * t), tip=.04, root=.75, seed=i * 1.3 + seed, at=.3, soft=.72, dark=.94)
+
 @p_person('cat')
 def cat(p):
     m = P_Man(p, 'cat', .95); Y = .62; fr = P_Frame((.004, .958, .072), rx=3, ry=3, rz=-4)
@@ -16,7 +23,12 @@ def cat(p):
     def stripe(V):
         X, Y_, Z = V.T; q = np.sin(Y_ * 105 + 2.2 * np.abs(np.sin(p_ang(X, Z) * 1.5)) + 1.2 * np.sin(np.abs(X) * 60)); d = .34 + .90 * p_sm(-.2, .45, q)
         return d[:, None] * np.array((1.0, .98, .95))
-    m.mesh('m_torso', c, 'furTabby', 5200, [(bib, 'furWhite'), (sock, 'furWhite')], {'furTabby': stripe}, P_ID, 0, None, 1)
+    TV, TN, _ = m.mesh('m_torso', c, 'furTabby', 5200, [(bib, 'furWhite'), (sock, 'furWhite')], {'furTabby': stripe, '_s': lambda V: p_ang(V[:, 0], V[:, 2]) * .08, '_p': 2 * PI * .08}, P_ID, 0, None, 1)
+    st = lambda V: stripe(V)[:, 0]; dn = lambda P: (P[0] * 1.5, -1, .25)
+    ch = lambda V: 1 - np.sqrt((V[:, 0] / .050) ** 2 + ((V[:, 1] - .835) / .085) ** 2)
+    p_fur(m, 'm_torso', c, P_ID, TV, TN, lambda V: (ch(V) > .06) * (V[:, 2] > .02) * 1.0, 'furWhite', 130, .026, .0040, dn, 1, (.95, 1.05), .20)
+    p_fur(m, 'm_torso', c, P_ID, TV, TN, lambda V: (ch(V) < -.05) * (ch(V) > -.55) * (V[:, 2] > -.01) * (V[:, 1] > .72), 'furTabby', 50, .023, .0048, dn, 2, (.95, 1.12), .22, st)
+    p_fur(m, 'm_torso', c, P_ID, TV, TN, lambda V: (V[:, 1] > .66) * (V[:, 2] < .05) * 1.0, 'furTabby', 100, .022, .0050, lambda P: (P[0] * 2, -1, -.3), 3, (.95, 1.12), .22, st)
     # голова
     man = m; man.node('head', (0, -.022, -.012), fr, 'neck'); h = m.clay((-.075, -.075, -.075), (.075, .10, .085), .00125, fr)
     h.ell((0, .006, .0), (.0570, .0475, .0500)); h.ell((0, -.040, -.030), (.040, .040, .036), .03)
@@ -46,7 +58,11 @@ def cat(p):
         T -= .55 * p_sm(.2, .8, np.sin(Z * 210)) * p_sm(-.004, -.02, Z)
         r = near(V); T = T * (1 - .55 * np.exp(-((r - .0150) / .0030) ** 2) * (Z > .02))
         return T
-    m.mesh('m_head', h, 'furTabby', 6000, [(muz, 'furWhite'), (nose, 'lips')], {'furTabby': mark, 'lips': lambda V: np.full((len(V), 3), (1.05, 1.5, 1.4))}, fr, 0, keep, 1)
+    HV, HN, _ = m.mesh('m_head', h, 'furTabby', 6600, [(muz, 'furWhite'), (nose, 'lips')], {'furTabby': mark, 'lips': lambda V: np.full((len(V), 3), (1.05, 1.5, 1.4)), '_s': lambda V: np.arctan2(V[:, 0], V[:, 1] + .01) * .05, '_p': 2 * PI * .05}, fr, 0, keep, 1)
+    out_ = lambda P: (np.sign(P[0]) * 1.0, -.75, -.55)
+    p_fur(m, 'm_head', h, fr, HV, HN, lambda V: (np.abs(V[:, 0]) > .038) * (V[:, 1] < .004) * (V[:, 1] > -.045) * (V[:, 2] > -.02), 'furTabby', 46, .019, .0042, out_, 4, (.95, 1.12), .22, mark)
+    p_fur(m, 'm_head', h, fr, HV, HN, lambda V: (np.abs(V[:, 0]) < .036) * (V[:, 1] < -.034) * (V[:, 2] > .0), 'furWhite', 34, .016, .0042, lambda P: (P[0] * 8, -1, .15), 5, (.95, 1.05), .18)
+    p_fur(m, 'm_head', h, fr, HV, HN, lambda V: (V[:, 1] > .028) * (V[:, 2] < .035) * 1.0, 'furTabby', 26, .013, .0034, lambda P: (P[0] * 6, .3, -1), 6, (.95, 1.1), .12, mark)
     for s, n in ((1, 'L'), (-1, 'R')):
         E = np.array((s * .0235, .0085, ez)); F = P_Frame(fr.P(E)); F.R = fr.R.copy()
         m.node('eye' + n, (0, 0, 0), F, 'head'); m.node('lid' + n, (0, 0, 0), F, 'head')
@@ -75,6 +91,8 @@ def cat(p):
         e.chain([(0, -.008, 0), (0, .012, 0), (s * .002, .040, .0)], [.0215, .0150, .0020], .004, 1, flat=((0, 0, 1), 2.6)); e.chain([(0, -.004, .0085), (0, .012, .0065), (s * .002, .033, .0025)], [.0150, .0100, .0010], .003, 1, op='-', flat=((0, 0, 1), 2.2))
         ins = lambda V: np.where(V[:, 2] > -.004, .0150 - .0150 * np.clip(V[:, 1] + .004, 0, 1) / .037 - np.abs(V[:, 0]), -1.0)
         m.mesh('ear' + n, e, 'furTabby', 700, [([ins, lambda V: V[:, 2] + .003], 'skinPale')], {'furTabby': lambda V: np.full(len(V), .72), 'skinPale': lambda V: np.full((len(V), 3), (.85, .70, .66))}, q, 0)
+        for i in range(6): a = (i - 2.5) * .0034; p_lock(m, q, 'furWhite', [(a, -.004 + .001 * (i % 3), .0040), (a * 1.25 - s * .001, .010, .0085), (a * .7 - s * .003 * (i % 2), .017 + .0025 * (i % 3), .0062)], .0021, name='ear' + n, seg=3, sides=4, flat=1.6, out=(0, 0, 1), tone=(.86, .98), tip=.05, root=.8, seed=i, soft=.8, dark=.95)
+        for i in range(3): p_lock(m, q, 'furTabby', [(s * .002 + (i - 1) * .0012, .036, .0), (s * .002 + (i - 1) * .002, .042, .0), (s * .003 + (i - 1) * .0035, .049, -.001)], .0016, name='ear' + n, seg=3, sides=4, out=(0, 0, 1), tone=(.5, .6), tip=.05, root=.9, seed=i)
         def wh(t):
             for i, (a, l) in enumerate(((10, .050), (0, .056), (-11, .050), (-22, .040))): d = np.array((s * math.cos(a * D2R), math.sin(a * D2R) - .05, -.18)); o = np.array((s * .0145, -.014 - .0028 * i, .0545)); t.tube('eyeWhite', [o, o + d * l * .5 + (0, .002, 0), o + d * l], [.00055, .0004, .0001], 3)
         m.prim('head', wh, None, fr, lit=1)
@@ -85,5 +103,7 @@ def cat(p):
     t = m.clay((-.02, .32, -.17), (.25, .70, .14), .0036); t.chain(P, [.021, .021, .0205, .020, .019, .0175, .010], .004, 6)
     S = spline(P, 12); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(S, axis=0), axis=1))]
     def ring(V): i = ((V[:, None] - S[None]) ** 2).sum(2).argmin(1); return np.where(L[i] > L[-1] - .035, .32, .42 + .75 * p_sm(-.2, .5, np.sin(L[i] * 150)))
-    m.mesh('m_tail', t, 'furTabby', 1500, [], {'furTabby': ring}, P_ID)
+    LV, LN, _ = m.mesh('m_tail', t, 'furTabby', 1500, [], {'furTabby': ring}, P_ID)
+    def along(P): i = min(((P - S) ** 2).sum(1).argmin(), len(S) - 2); return S[i + 1] - S[i]
+    p_fur(m, 'm_tail', t, P_ID, LV, LN, lambda V: np.ones(len(V)), 'furTabby', 90, .025, .0050, along, 7, (.95, 1.12), .20, ring)
     m.finish()

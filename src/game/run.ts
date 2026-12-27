@@ -67,19 +67,18 @@ export async function restore(k: Kit, j: Pick<Job, 'id' | 'who' | 'process'> & {
   return true;
 }
 const inStudio = (k: Kit) => ['home', 'studio', 'light', 'glass', 'loupe', 'shoot', 'desk'].includes(k.ctx.rig.pose);
-export async function toStudio(k: Kit, pose: 'studio' | 'desk' | 'home', cast: SitterId[]) {
+/** Обычный день в ателье, без перехода. */
+export function studioDay(k: Kit, cast: SitterId[]) {
   const { env } = k.ctx;
-  const set = () => {
-    env.ruby = env.rubyTo = 0;
-    env.cloth = env.clothTo = 0;
-    env.sunTo = 1;
-    k.photo.view(false);
-    k.photo.glow(0);
-    k.people.cast(cast);
-    k.loops('studio');
-  };
-  await k.room(pose, set);
+  env.ruby = env.rubyTo = 0;
+  env.cloth = env.clothTo = 0;
+  env.sunTo = 1;
+  k.photo.view(false);
+  k.photo.glow(0);
+  k.people.cast(cast);
+  k.loops('studio');
 }
+export const toStudio = (k: Kit, pose: 'studio' | 'desk' | 'home', cast: SitterId[]) => k.room(pose, () => studioDay(k, cast));
 /** Прожить заказ целиком. true — работа отдана, false — партию прервали. */
 export async function run(k: Kit, job: Job, resumed: boolean): Promise<boolean> {
   const t = k.begin(),

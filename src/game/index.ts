@@ -5,7 +5,7 @@ import { btn, nextBtn } from '../ui/dom';
 import { applySettings, book, menu } from './book';
 import { box, desk } from './desk';
 import { createKit, type Live } from './kit';
-import { newJob, run, toStudio } from './run';
+import { newJob, run, studioDay } from './run';
 import { createStore, type Job } from './store';
 export function createGame(ctx: Ctx): Part {
   const ui = ctx.ui as UIRoot,
@@ -122,7 +122,10 @@ export function createGame(ctx: Ctx): Part {
       ui.start();
       void loop(j);
     };
-    void toStudio(k, 'home', []).then(() => ctx.rig.go('title', { instant: true }));
+    k.hide('plate', 'sheet', 'mount');
+    studioDay(k, []);
+    void ui.fade(false, 0);
+    void ctx.rig.go('title', { instant: true });
     ctx.audio.music('title');
     ui.title(
       kept

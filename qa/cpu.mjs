@@ -1,4 +1,4 @@
-// Куда уходит процессор: профиль живого цикла готовой сборки. node qa/cpu.mjs [--pose=home] [--quality=1] [--night=1]. Сначала node tools/build.mjs.
+// Куда уходит процессор: профиль живого цикла готовой сборки. node qa/cpu.mjs [--pose=home] [--quality=1] [--ruby=1]. Сначала node tools/build.mjs.
 import { chromium } from 'playwright-core';
 import { bundle } from '../tools/bundle.mjs';
 import { attach, slot } from '../tools/page.mjs';
@@ -18,12 +18,12 @@ try {
   await p.waitForFunction(() => document.body.dataset.ready, null, { timeout: 60000 });
   const cdp = await c.newCDPSession(p);
   await p.evaluate(
-    async ([pose, night]) => {
-      __lat.set(+night, 0);
+    async ([pose, ruby]) => {
+      __lat.set({ ruby: +ruby });
       await __lat.ctx.rig.go(pose, { instant: true });
       __lat.step(1 / 30, 20);
     },
-    [a.pose ?? 'home', a.night ?? 0],
+    [a.pose ?? 'home', a.ruby ?? 0],
   );
   await cdp.send('Profiler.enable');
   await cdp.send('Profiler.setSamplingInterval', { interval: 200 });

@@ -134,6 +134,9 @@ export function clientLine(o: Order, w: Work, grade: Grade, flaw: Flaw | null, s
   const voice = o.id === 'plate' || typeof w.who === 'string' ? window : w.who.length > 1 ? family : w.who[0] === 'cat' ? cat : clemence,
     list = voice.grade[grade],
     own = flaw && grade !== 'good' ? voice.flaw[flaw] : undefined,
-    [who, text, mood] = own ?? list[Math.floor(hash(seed, 3) * list.length)];
+    // птичку не выпускали: на неё не сошлёшься
+    still: Line | undefined = own && voice === family && flaw === 'blur' && !w.shot?.bird ? { who: 'emile', text: 'Я сидел! Это нога сама пошла.', mood: 'surprised' } : undefined;
+  if (still) return still;
+  const [who, text, mood] = own ?? list[Math.floor(hash(seed, 3) * list.length)];
   return { who, text, mood };
 }

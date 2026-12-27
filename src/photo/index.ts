@@ -357,7 +357,7 @@ export function createPhoto(ctx: Ctx): PhotoLab {
       const h = Math.round((w * PLATE.h) / PLATE.w),
         t = target(w, h, THREE.UnsignedByteType);
       uniforms();
-      U.uMode.value = { print: 2, negative: 1, aged: 3 }[kind];
+      U.uMode.value = { print: 2, negative: 1, aged: 3, late: 4 }[kind];
       U.uPunch.value = 0;
       draw(lookM, t);
       U.uPunch.value = 1;

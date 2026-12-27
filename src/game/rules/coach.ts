@@ -42,6 +42,7 @@ export const developed = (t: number, face: number) => (face >= READY.face && t >
 function develop(s: Of<'develop'>) {
   const ready = developed(s.t, s.face);
   if (ready && (s.t > 1.9 || s.face > 1.45)) return 'Хватит, чернеет уже вся пластина. Вынимайте!';
+  if (ready && s.face < READY.face) return 'Темнее уже не станет. Вынимайте';
   if (ready) return 'Лицо плотное, тени проступили. Вынимайте';
   if (s.peek) return s.t < 0.35 ? 'Едва видно. Опустите обратно' : 'Лицо ещё прозрачное. Опустите обратно';
   if (s.even < 0.5) return 'Раствор стоит, пойдут пятна. Качайте ванночку';
@@ -50,9 +51,9 @@ function develop(s: Of<'develop'>) {
   return 'Качайте. Можно поднять пластину к фонарю';
 }
 function fix(s: Of<'fix'>) {
-  if (s.t < 0.2) return 'Молочное пятно должно уйти. Свет пока не впускайте';
+  if (s.t < 0.2) return 'Белёсая муть должна уйти. Свет пока не впускайте';
   if (s.t < 1) return 'Муть тает. Подождите, пока стекло станет чистым';
-  return 'Стекло чистое. Откройте занавеску';
+  return 'Муть сошла. Откройте занавеску';
 }
 function print(s: Of<'print'>) {
   if (s.peek) {
@@ -65,7 +66,8 @@ function print(s: Of<'print'>) {
   if (s.k >= READY.print) return 'Загляните под крышку: лист, похоже, готов';
   if (s.cloud) return 'Облако. Печать идёт медленнее, это не беда';
   if (s.k < 0.35) return s.place === 'sun' ? 'Лист темнеет сам. Дайте солнцу поработать' : 'Лист темнеет сам. В тени это небыстро';
-  return 'Загляните под крышку, потом закройте снова';
+  if (s.k < 0.65) return 'Ещё рано. Можно заглянуть и снова закрыть';
+  return 'Уже скоро. Загляните под крышку';
 }
 function tone(s: Of<'tone'>) {
   if (s.phase === 'wash') return s.t < 1 ? 'Вода белеет: уходит лишнее серебро. Качайте' : 'Вода чистая. Переложите лист в золото';

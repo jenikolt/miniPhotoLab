@@ -1,12 +1,13 @@
 // Шаги 4, 5 и 7 в тёмной комнате: проявка, закрепление, золотой тон.
 import { wait } from '../../core/anim';
 import { btn, el, nextBtn } from '../../ui/dom';
-import { rhythm } from '../../ui/widgets';
+import { rhythm, swatches } from '../../ui/widgets';
 import { rocking, type Kit, type Result } from '../kit';
+import { developed } from '../rules/coach';
 import type { Job } from '../store';
 /** Секунд игры до нормальной проявки. */
 const DEV = 18;
-const beat = (even: number, on: boolean) => (!on ? 'Стоит на месте' : even > 0.6 ? 'Хорошо, ровно' : even > 0.3 ? 'Чуть живее' : 'Покачивайте');
+const beat = (even: number, on: boolean) => (!on ? 'Покачайте' : even > 0.6 ? 'Хорошо, ровно' : even > 0.3 ? 'Чуть живее' : 'Покачивайте');
 export async function develop(k: Kit, job: Job): Promise<Result> {
   const { env, audio } = k.ctx,
     { photo } = k,
@@ -80,6 +81,8 @@ export async function develop(k: Kit, job: Job): Promise<Result> {
         ring.hidden = peek;
         ring.set(rock.phase, rock.even, beat(rock.even, rock.even > 0.12));
         const s = photo.stats();
+        // пока рано, вынуть можно, но кнопка не зовёт
+        go.className = developed(dev, s.nFace) ? 'main' : 'ghost';
         k.ui.line(rock.paused ? 'Пауза. Коснитесь ванночки, чтобы продолжить' : rock.started ? k.rules.coach({ step: 'develop', t: dev, even: rock.even, face: s.nFace, lo: s.nLo, peek }) : k.content.STEP.develop.line);
         k.ui.hint(!rock.started ? { at: k.at(k.dev.slot('dev'), 0, 0, 0.05), kind: 'swing' } : null);
       },
@@ -128,7 +131,7 @@ export async function fix(k: Kit, job: Job): Promise<Result> {
         f = Math.min(1, f + (dt / 15) * (1 + rock.even) * quick);
         photo.set({ fix: f });
         k.dev.tray('fix').liquid(0xc4d6d4, 0.1 + 0.35 * f);
-        ring.set(rock.phase, rock.even, f >= 1 ? 'Стекло чистое' : beat(rock.even, rock.even > 0.12));
+        ring.set(rock.phase, rock.even, f >= 1 ? 'Муть сошла' : beat(rock.even, rock.even > 0.12));
         k.ui.line(k.rules.coach({ step: 'fix', t: f }));
         if (f >= 1) go.disabled = false;
         k.ui.hint(f < 0.05 ? { at: k.at(k.dev.slot('fix'), 0, 0, 0.05), kind: 'swing' } : null);
@@ -159,10 +162,10 @@ export async function fix(k: Kit, job: Job): Promise<Result> {
   const out = await new Promise<Result>(ok => {
     k.panel('fix', {
       title: 'Негатив',
-      line: '',
+      line: n.text,
       card: () => k.card('negative'),
       body: [el('p', '', 'Тёмное здесь станет светлым на бумаге, прозрачное потемнеет.')],
-      foot: [btn('Переснять', () => ok('reshoot'), n.reshoot ? 'main' : 'ghost'), nextBtn('Печатать', () => ok('next'))],
+      foot: [(n.reshoot ? nextBtn : (t: string, f: () => void) => btn(t, f, 'ghost'))('Переснять', () => ok('reshoot')), n.reshoot ? btn('Всё равно печатать', () => ok('next'), 'ghost') : nextBtn('Печатать', () => ok('next'))],
     }, job);
     k.say(n.text, Math.max(5, n.text.length * 0.08));
   });
@@ -180,13 +183,15 @@ export async function tone(k: Kit, job: Job): Promise<Result> {
     k.dev.shutter(true);
     k.hide('plate');
     k.dev.tray('water').liquid(0xc4d6d4, 0);
-    k.dev.tray('gold').liquid(0xe0c45a, 0.05);
+    k.dev.tray('fix').liquid(0xc4d6d4, 0);
+    k.dev.tray('gold').liquid(0xe9dfb4, 0.02);
     void k.put('sheet', 'water', { instant: true, high: 0.14 });
   });
   if (!k.alive(t)) return 'left';
   audio.play('paper');
   await k.put('sheet', 'water', { sec: 0.7, up: 0 });
   photo.wet.sheet = 1;
+  const tones = swatches(['#b5694a', '#8f5a45', '#6f4f47', '#5f4a55', '#56596a'], ['рыжий', 'бурый', 'шоколад', 'слива', 'сизый']);
   const phase = (tray: 'water' | 'gold' | 'fix', name: 'wash' | 'gold' | 'fix', act: string, tick: (dt: number, even: number) => { t: number; can: boolean; auto?: boolean }) =>
     new Promise<void>(ok => {
       const rock = rocking(k, tray),
@@ -210,7 +215,7 @@ export async function tone(k: Kit, job: Job): Promise<Result> {
           k.ui.hint(!rock.started && any < 6 ? { at: k.at(k.dev.slot(tray), 0, 0, 0.05), kind: 'swing' } : null);
         },
       });
-      k.panel('tone', { body: [ring], foot: [go] }, job);
+      k.panel('tone', { body: [ring, name === 'gold' && tones], foot: [go] }, job);
       if (name === 'wash') k.why('tone');
     });
   const acts = k.content.STEP.tone.act,
@@ -223,6 +228,7 @@ export async function tone(k: Kit, job: Job): Promise<Result> {
     return { t: w, can: w >= 1 };
   });
   if (!k.alive(t)) return 'left';
+  k.ui.panel(null);
   void k.go('gold');
   audio.play('plateOut');
   await k.put('sheet', 'gold', { sec: 1.1 });
@@ -230,9 +236,11 @@ export async function tone(k: Kit, job: Job): Promise<Result> {
   await phase('gold', 'gold', acts[1], (dt, e) => {
     g = Math.min(1.5, g + (dt / 15) * (0.75 + 0.35 * e));
     photo.set({ tone: g });
+    tones.near(g < 0.2 ? 0 : g < 0.4 ? 1 : g < 0.75 ? 2 : g < 1.2 ? 3 : 4);
     return { t: g, can: true };
   });
   if (!k.alive(t)) return 'left';
+  k.ui.panel(null);
   void k.go('fix');
   audio.play('plateOut');
   await k.put('sheet', 'fix', { sec: 1.1 });

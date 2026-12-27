@@ -61,7 +61,7 @@ float negative( vec2 uv ) {
   float L = uHas > 0.5 ? texture2D( tLat, uv ).r * uRange.y - uRange.x : -9.0;
   /* где раствор стоял, проявка отстала: пятна и полосы вдоль ванночки */
   float n = ( vnoise( uv * vec2( 1.7, 2.3 ) + 1.7 ) - 0.5 ) * 0.8 + 0.5 * ( vnoise( vec2( uv.x * 7.0 + sin( uv.y * 5.0 ) * 0.5, uv.y * 0.9 ) ) - 0.5 );
-  float t = uDev * ( 1.0 + uUneven * n * 1.3 ), D = density( L, max( t, 0.0 ) );
+  float t = uDev * ( 1.0 + uUneven * n * 2.4 ), D = density( L, max( t, uDev * 0.12 ) );
   /* зерно: сильнее в средних тонах */
   float g = hash( floor( uv * vec2( 1100.0, 1520.0 ) ) ) - 0.5 + ( vnoise( uv * vec2( 420.0, 580.0 ) ) - 0.5 ) * 0.8;
   return max( 0.0, D + g * 0.055 * sqrt( max( D, 0.0 ) ) );
@@ -79,11 +79,13 @@ void main() {
     gl_FragColor = vec4( pow( c, vec3( 1.9 / 2.2 ) ), a * rim ); return;
   }
   if ( uMode == 1 ) { float t = pow( 10.0, -( D * 1.0 + milk * 0.55 ) ) * ( 1.0 - 0.5 * specks( uv ) ); gl_FragColor = vec4( vec3( pow( rim * t + ( 1.0 - rim ), 1.0 / 2.2 ) ), 1.0 ); return; }
-  if ( uMode == 3 ) {
+  if ( uMode >= 3 ) {
     /* полвека в коробке: трещина от угла, серебряное зеркало по краям, пыль, облезший угол */
     float cr = abs( uv.y - 0.86 + uv.x * 0.42 + ( fbm( uv * 6.0 ) - 0.5 ) * 0.10 ); float line = smoothstep( 0.0035, 0.0012, cr ) * step( uv.x, 0.72 );
     float edge = smoothstep( 0.10, 0.0, min( min( uv.x, 1.0 - uv.x ), min( uv.y, 1.0 - uv.y ) ) + ( fbm( uv * 9.0 ) - 0.5 ) * 0.10 );
     float bare = smoothstep( 0.02, 0.0, length( ( uv - vec2( 1.0, 0.0 ) ) * vec2( 0.72, 1.0 ) ) - 0.10 - ( fbm( uv * 14.0 ) - 0.5 ) * 0.09 );
+    /* отпечаток 1948 года с той же пластины: холодный серебряный, трещина и голый угол печатаются чёрным */
+    if ( uMode == 4 ) { float q = finished( printed( D ) ); vec3 v = vec3( 0.90, 0.89, 0.86 ) * pow( 10.0, -q * 1.08 ); v = mix( v, vec3( 0.025 ), max( bare, line * 0.85 ) ); gl_FragColor = vec4( pow( v, vec3( 1.0 / 2.2 ) ), 1.0 ); return; }
     float t = pow( 10.0, -( D * 0.92 + 0.08 + edge * 0.35 ) ); t = mix( t, 0.95, max( bare, line * 0.7 ) ) * ( 1.0 - 0.75 * specks( uv ) - 0.5 * specks( uv * 1.7 + 3.0 ) );
     gl_FragColor = vec4( pow( t * mix( vec3( 1.0, 0.95, 0.84 ), vec3( 0.86, 0.90, 1.0 ), edge * 0.5 ), vec3( 1.0 / 2.2 ) ), 1.0 ); return;
   }

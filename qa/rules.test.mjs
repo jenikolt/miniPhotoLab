@@ -169,6 +169,21 @@ test('живая сцена: при верной работе ни белая б
     assert.ok(nice(v), `${n} ${roof}/${side} k${k} ${n1.place}: ${v.flaws}`);
   }
 });
+test('первопричина: недодержку не сваливают на проявитель, а вертлявого Эмиля на шторы', () => {
+  // замер игры: крышку закрыли на десятой доле срока и держали пластину в проявителе до упора
+  const need = rules.need(0.4, 0.6), p = { ...FRESH, dev: 1.8, fix: 1, tone: 0.6, pfix: 1, hard: HARD.sun };
+  p.sun = sunFor(-1.05, p, 0.42);
+  const px = [...Array(8).fill(-2.21), ...Array.from({ length: 84 }, (_, i) => -2.21 + (1.65 * i) / 83), ...Array(8).fill(-0.56), -1.05].map(enc),
+    w = { id: 'u', order: 'red', who: ['clemence'], process: p, shot: { sec: need * 0.1, need, blur: 0, soft: 0, roof: 0.4, side: 0.6, bird: false }, stats: measure(px, [px.length - 1], p, 0, 0), place: 'sun', mount: 'cream', attempt: 1 };
+  assert.equal(rules.judge(content.ORDERS.red, w).retry.step, 'expose');
+  const q = { ...p, dev: 1 };
+  q.sun = sunFor(-0.09, q, 0.42);
+  const fine = [...Array.from({ length: 99 }, (_, i) => -1.22 + (1.46 * i) / 98), -0.09].map(enc),
+    o = { ...w, order: 'family', who: FAMILY, process: q, shot: { ...w.shot, sec: 4, need: 4, blur: 0.5 }, stats: measure(fine, [99], q, 0.5, 0) };
+  const v = rules.judge(content.ORDERS.family, o);
+  assert.match(v.retry.text, /птичку/);
+  assert.doesNotMatch(v.client.text, /птичк/);
+});
 /* ---------- изъяны ---------- */
 const BAD = {
   dark: [{ k: 1.9 }, { dev: 0.4, k: 1.7 }, { expo: 0.3, k: 1.8 }, { pfix: 0.2, k: 1.1 }], pale: [{ k: 0.45 }], flat: [{ dev: 0.5 }, { roof: 1, side: 0, dev: 0.75 }], harsh: [{ place: 'shade', dev: 1.6, roof: 0, side: 1 }, { place: 'shade', roof: 0, side: 1, depth: 1.5, hi: 0.4 }],

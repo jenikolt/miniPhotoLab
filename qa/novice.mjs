@@ -204,7 +204,7 @@ try {
       await live(0.5);
       continue;
     }
-    if (o.next && /ынимайте|Переложите|Готово|чистое|вынимать|чернеет/.test(L)) {
+    if (o.next && /ынимайте|Переложите|Готово|чистое|вынимать|чернеет|сошла/.test(L)) {
       await shot('ready');
       await tap(o.next);
       await live(1);

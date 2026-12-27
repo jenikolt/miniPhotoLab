@@ -29,8 +29,15 @@ function harshCause(c: Case): [CauseId, StepId] {
 function blurCause(h: Shot, order: OrderId | null): [CauseId, StepId] {
   if (h.sec > h.need * 1.5) return ['blur.long', 'expose'];
   if (order === 'red') return ['blur.still', 'expose'];
-  if (h.need > 3.3) return ['blur.light', 'light'];
+  // птичку забыли, а свет был терпимый: дело в Эмиле, а не в шторах
+  if (h.need > (h.bird ? 3.3 : 5)) return ['blur.light', 'light'];
   return [h.bird ? 'blur.still' : 'blur.bird', 'expose'];
+}
+/** Недодержанную пластину поневоле держат в проявителе дольше: резкость и вуаль тут следствие, причина — нехватка света. */
+function rootFirst(out: Found[]) {
+  const root = out.find(f => f.cause === 'empty.shot');
+  if (root && root.sev >= 1) for (const f of out) if (f.cause === 'harsh.dev' || f.cause === 'fogged.dev') f.sev = Math.min(f.sev, 0.9);
+  return out;
 }
 /** Изъяны самой пластины: их видно ещё до печати. */
 export function plateFlaws(c: Case): Found[] {
@@ -47,7 +54,7 @@ export function plateFlaws(c: Case): Found[] {
   else add('fogged', dev, 'fogged.dev', 'develop');
   add('emptyShadows', ramp(shadows(shot, p), -0.1, -0.36), 'empty.shot', 'expose');
   add('burntLights', ramp(exposed(shot), 0.3, 0.52), 'burnt.shot', 'expose');
-  return out;
+  return rootFirst(out);
 }
 /** Всё, что видно на готовом отпечатке, главное первым. */
 export function printFlaws(c: Case, tone: boolean): Found[] {
@@ -67,5 +74,5 @@ export function printFlaws(c: Case, tone: boolean): Found[] {
     add('orange', ramp(p.tone, 0.42, 0.22), ['orange.tone', 'tone']);
     add('cold', ramp(p.tone, 1.2, 1.42), ['cold.tone', 'tone']);
   }
-  return out.sort((a, b) => b.sev - a.sev);
+  return rootFirst(out).sort((a, b) => b.sev - a.sev);
 }

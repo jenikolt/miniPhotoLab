@@ -52,7 +52,7 @@ export interface PhotoLab extends Photo {
   /** Скрытое изображение для сохранения и обратно. */
   export(): HTMLCanvasElement;
   import(img: CanvasImageSource): void;
-  /** Картинка для альбома: отпечаток, негатив или позитив с пластины через полвека (age). */
-  thumb(kind: 'print' | 'negative' | 'aged', w: number): HTMLCanvasElement;
+  /** Картинка для альбома: отпечаток, негатив или позитив с пластины через полвека (aged), отпечаток с неё в 1948 году (late). */
+  thumb(kind: 'print' | 'negative' | 'aged' | 'late', w: number): HTMLCanvasElement;
   update(dt: number): void;
 }

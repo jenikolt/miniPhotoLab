@@ -186,12 +186,16 @@ async function deliver(k: Kit, o: Order, w: Work, t: number): Promise<StepId | n
   await wait(1.1);
   if (!k.alive(t)) return null;
   k.say(v.client, 14);
-  return new Promise(ok => {
+  return new Promise<StepId | null>(done => {
+    const ok = (s: StepId | null) => {
+      k.ui.hush();
+      done(s);
+    };
     k.use({});
     k.ui.trail(0, 0);
     const again = v.retry ? btn(v.retry.text, () => ok(v.retry!.step), v.grade === 'poor' ? 'main' : 'ghost') : null,
       give = v.grade === 'poor' && again ? btn('Отдать так', () => ok(null), 'ghost') : nextBtn('Отдать снимок', () => ok(null));
     if (v.grade === 'poor' && again) again.dataset.next = '';
-    k.ui.panel({ title: GRADE[v.grade], line: v.master, body: [el('p', 'dim', 'Просьба была такая: ', o.wish)], foot: [again, give] });
+    k.ui.panel({ title: GRADE[v.grade], line: v.master, body: [el('p', 'dim', `Просьба: «${o.wish.replace(/\.$/, '')}».`)], foot: [again, give] });
   });
 }

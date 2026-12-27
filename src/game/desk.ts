@@ -125,8 +125,9 @@ export async function box(k: Kit): Promise<void> {
 }
 export function epilogue(k: Kit, w: Work, kept: boolean): Promise<void> {
   const e = k.content.UI.epilogue(w),
-    pic = kept ? k.photo.thumb('aged', 520) : thumb(k, w.id, '');
-  pic.className = 'aged';
+    pic = el('div', 'aged', kept ? k.photo.thumb('aged', 520) : thumb(k, w.id, ''));
+  // стекло кладут на бумагу: негатив медленно становится отпечатком
+  if (kept) pic.append(k.photo.thumb('late', 520));
   pic.setAttribute('role', 'img');
   pic.setAttribute('aria-label', 'Та самая пластина, треснувшая за полвека');
   k.ctx.audio.loop('studio', 0);

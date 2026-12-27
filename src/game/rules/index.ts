@@ -23,7 +23,7 @@ function negative(s: Stats, shot: Shot | null, p: Process): ReturnType<Rules['ne
     worst = main?.sev >= 1 ? main : null,
     reshoot = found.some(f => f.sev >= 1.6 && f.flaw !== 'fogged' && f.flaw !== 'burntLights') || (!!shot && s.nFace < 0.3),
     t = worst ? NEGATIVE.flaw[worst.cause] : !!shot && s.nFace < 0.3 ? NEGATIVE.thin : sun < 0.9 ? NEGATIVE.weak : sun > 1.16 ? NEGATIVE.strong : NEGATIVE.good;
-  return { text: `${t ?? NEGATIVE.good} ${reshoot ? NEGATIVE.again : NEGATIVE[place]}`, flaws: found.map(f => f.flaw), place, reshoot };
+  return { text: `${t ?? NEGATIVE.good} ${reshoot ? NEGATIVE.again : worst && worst.step !== 'fix' ? NEGATIVE.choice : NEGATIVE[place]}`, flaws: found.map(f => f.flaw), place, reshoot };
 }
 const gradeOf = (f: Found[]): Verdict['grade'] => {
   const top = f[0]?.sev ?? 0,

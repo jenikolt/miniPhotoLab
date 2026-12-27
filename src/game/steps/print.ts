@@ -48,10 +48,10 @@ export async function print(k: Kit, job: Job): Promise<Result> {
   await k.dev.frame.place(job.place);
   await k.go(job.place);
   if (!k.alive(t)) return 'left';
-  // 2. печать: время сжато так, чтобы верный отпечаток занимал около 16 секунд на солнце и 24 в тени
+  // 2. печать: время сжато так, чтобы верный отпечаток занимал около 12 секунд на солнце и 18 в тени
   const s0 = photo.stats(),
     want = sunFor(s0.face, photo.process, TARGET),
-    sec = job.place === 'sun' ? 16 : 24;
+    sec = job.place === 'sun' ? 12 : 18;
   let sun = 0,
     peek = 0,
     goal = 0,
@@ -112,15 +112,17 @@ export async function mount(k: Kit, job: Job): Promise<Result> {
     { audio } = k.ctx,
     t = k.token;
   k.drawMount(job.mount, false, photo.turned);
-  await k.room('press', () => {
+  await k.room('card', () => {
     k.loops('studio');
     k.hide('plate');
     photo.wet.sheet = 0;
     photo.sheet.bend?.(0);
-    void k.put('mount', 'press', { instant: true });
-    void k.put('sheet', 'press', { instant: true, high: 0.0022 });
     // снимок выше середины: внизу поле для тиснения
-    photo.sheet.position.z = -0.018;
+    k.mount.add(photo.sheet);
+    photo.sheet.position.set(0, 0.0022, -0.018);
+    photo.sheet.rotation.set(0, 0, 0);
+    photo.sheet.visible = true;
+    void k.put('mount', 'desk', { instant: true });
   });
   if (!k.alive(t)) return 'left';
   await new Promise<void>(ok => {
@@ -144,6 +146,10 @@ export async function mount(k: Kit, job: Job): Promise<Result> {
     k.panel('mount', { line: k.rules.coach({ step: 'mount', phase: 'pick' }), body: [row], foot: [nextBtn(k.content.STEP.mount.act[0], () => ok())] }, job);
     k.why('mount');
   });
+  if (!k.alive(t)) return 'left';
+  k.ui.panel(null);
+  void k.go('press');
+  await k.put('mount', 'press', { sec: 1.1 });
   if (!k.alive(t)) return 'left';
   let lever = 0,
     done = false,

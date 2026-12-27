@@ -34,10 +34,13 @@
 .set input[type='checkbox'] { width: 26px; height: 26px; accent-color: var(--wine); }
 .set select { font: inherit; min-height: 44px; padding: 4px 10px; background: var(--card2); color: inherit; border: 1.5px solid var(--dim); border-radius: 6px; }
 .then { display: grid; grid-template-columns: minmax(200px, 42%) 1fr; gap: 26px; align-items: center; }
-.aged { display: block; width: 100%; max-height: 62vh; object-fit: contain; }
+.aged { position: relative; }
+.aged > * { display: block; width: 100%; max-height: 62vh; object-fit: contain; }
+.aged > :nth-child(2) { position: absolute; inset: 0; opacity: 0; animation: late 7s ease-in-out 9s forwards; }
+@keyframes late { to { opacity: 1; } }
 dialog.late { background: #1d1815; color: #ece2d0; }
 dialog.late .inner > h2 { color: #d9b45a; }
-@media (max-width: 620px) { .then { grid-template-columns: 1fr; } .aged { max-height: 44vh; } }
+@media (max-width: 620px) { .then { grid-template-columns: 1fr; } .aged > * { max-height: 44vh; } }
 /* штора: слева темно, справа свет, ручка под пальцем */
 .scale .win:has(.knob) { background: linear-gradient(90deg, #3a2a20, #8d7450 45%, #f6e7bd); cursor: ew-resize; }
 .scale .knob { position: absolute; top: 4px; bottom: 4px; width: 28px; left: calc((100% - 28px) * var(--v, 0)); border-radius: 5px; background: var(--wine); box-shadow: 0 0 0 2px var(--card), 0 2px 6px rgba(20, 10, 4, 0.5); }

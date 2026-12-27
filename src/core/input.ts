@@ -4,6 +4,7 @@ import type { Rig } from './rig';
 import type { Taps } from './taps';
 import type { UIRoot } from '../ui';
 /** Мышь, касания, клавиши. Один палец вращает (если шаг не взял жест себе), два — сдвиг и приближение, касание — живые предметы. */
+const WIDE = new Set(['title', 'home', 'studio', 'lab', 'balcony', 'desk', 'retouch', 'window', 'shoot']);
 export function bindInput(ctx: Ctx, rig: Rig, taps: Taps, ui: UIRoot) {
   const el = ctx.renderer.domElement,
     ray = new THREE.Raycaster(),
@@ -152,7 +153,8 @@ export function bindInput(ctx: Ctx, rig: Rig, taps: Taps, ui: UIRoot) {
         const e = hover;
         hover = null;
         const t = taps.find(aim(e.clientX, e.clientY));
-        ui.tip(t ? (typeof t.label === 'string' ? t.label : t.label()) : null, e.clientX, e.clientY);
+        // вплотную к снимку подписи декора мешают смотреть
+        ui.tip(t && WIDE.has(rig.pose) ? (typeof t.label === 'string' ? t.label : t.label()) : null, e.clientX, e.clientY);
         el.style.cursor = t ? 'pointer' : 'grab';
       }
     },

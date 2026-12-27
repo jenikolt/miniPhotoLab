@@ -34,16 +34,26 @@ export class Rig implements IRig {
   get turning() {
     return this.gap() > 0.0006 || this.jolt > 0.01;
   }
+  private get tall() {
+    // решает экран, а не свободная часть: иначе высота панели меняла бы ракурс
+    return innerWidth < innerHeight;
+  }
+  private center(p: PoseId): V3 {
+    const v: Pose = POSES[p];
+    return (this.tall && v.tall?.t) || v.t;
+  }
   /** Расстояние, с которого поза целиком входит в свободную часть экрана. */
   private fit(p: PoseId) {
     const v: Pose = POSES[p],
       f = this.stage.free,
-      w = f.w / f.h < 1 && v.pw ? v.pw : v.w;
-    return Math.max((w * innerHeight) / (T2 * f.w), (v.h * innerHeight) / (T2 * f.h));
+      tall = this.tall ? v.tall : undefined,
+      w = tall?.w ?? (this.tall && v.pw ? v.pw : v.w),
+      h = tall?.h ?? v.h;
+    return Math.max((w * innerHeight) / (T2 * f.w), (h * innerHeight) / (T2 * f.h));
   }
   private aim(p: PoseId) {
     const v: Pose = POSES[p];
-    this.goal.t.set(...(v.t as V3));
+    this.goal.t.set(...this.center(p));
     this.goal.az = v.az;
     this.goal.el = v.el;
     this.goal.d = this.base = this.fit(p);
@@ -101,12 +111,13 @@ export class Rig implements IRig {
     const s = (this.cur.d * T2) / innerHeight,
       c = Math.cos(this.cur.az),
       n = Math.sin(this.cur.az),
+      at = this.center(this.pose),
       v = POSES[this.pose],
       rx = v.w * 0.42,
       rz = Math.min(3, v.w * 0.32),
       g = this.goal.t;
-    g.x = clamp(g.x - dx * s * c - dy * s * n, v.t[0] - rx, v.t[0] + rx);
-    g.z = clamp(g.z + dx * s * n - dy * s * c, v.t[2] - rz, v.t[2] + rz);
+    g.x = clamp(g.x - dx * s * c - dy * s * n, at[0] - rx, at[0] + rx);
+    g.z = clamp(g.z + dx * s * n - dy * s * c, at[2] - rz, at[2] + rz);
   }
   shake(k: number) {
     this.jolt = Math.max(this.jolt, Math.min(1, k));

@@ -1,14 +1,14 @@
 // Изъяны снимка: насколько заметен, почему вышел и что с этим делать. Тексты причин — в content/causes.ts.
 import { HARD, type Process, type Stats } from '../../photo/model';
 import type { Flaw, OrderId, Shot, StepId } from '../schema';
-import { contrast, relief, shadows, veil } from './contrast';
+import { contrast, exposed, relief, shadows, veil } from './contrast';
 export type CauseId =
   | 'dark.print' | 'dark.thin' | 'dark.shot' | 'dark.fix' | 'pale.print' | 'pale.dense' | 'flat.sun' | 'flat.dev' | 'flat.light' | 'harsh.shade' | 'harsh.dev' | 'harsh.light'
   | 'blur.long' | 'blur.light' | 'blur.bird' | 'blur.still' | 'soft.focus' | 'streaks.rock' | 'fogged.dev' | 'fogged.fix' | 'empty.shot'
   | 'burnt.shot' | 'burnt.shade' | 'burnt.pale' | 'orange.tone' | 'cold.tone';
-export interface Found { flaw: Flaw; /** 0 — не видно, .4 — заметит мастер, 1 — заметит заказчик, 2 — снимок испорчен. */ sev: number; cause: CauseId; step: StepId }
+export interface Found { flaw: Flaw; /** 0 — не видно, .2 — заметит мастер, 1 — заметит заказчик, 2 — снимок испорчен. */ sev: number; cause: CauseId; step: StepId }
 /** С этой силы изъян называют вслух. */
-export const SEEN = 0.4;
+export const SEEN = 0.2;
 /** 0 в точке a, 1 в точке b, дальше растёт до 3. */
 const ramp = (x: number, a: number, b: number) => Math.min(3, Math.max(0, (x - a) / (b - a)));
 const flatOf = (c: number) => ramp(c, 0.86, 0.76),
@@ -38,15 +38,15 @@ export function plateFlaws(c: Case): Found[] {
     out: Found[] = [];
   if (!shot) return out;
   const add = (flaw: Flaw, sev: number, cause: CauseId, step: StepId) => sev >= SEEN && out.push({ flaw, sev, cause, step });
-  add('blur', ramp(s.blur, 0.12, 0.42), ...blurCause(shot, c.order));
-  add('soft', ramp(s.soft, 0.1, 0.36), 'soft.focus', 'focus');
-  add('streaks', ramp(p.uneven, 0.22, 0.52), 'streaks.rock', 'develop');
+  add('blur', ramp(s.blur, 0.06, 0.42), ...blurCause(shot, c.order));
+  add('soft', ramp(s.soft, 0.05, 0.36), 'soft.focus', 'focus');
+  add('streaks', ramp(p.uneven, 0.12, 0.52), 'streaks.rock', 'develop');
   const dev = ramp(veil(p), 0.19, 0.27),
     milk = ramp(p.fix, 0.92, 0.78);
   if (milk > dev) add('fogged', milk, 'fogged.fix', 'fix');
   else add('fogged', dev, 'fogged.dev', 'develop');
-  add('emptyShadows', ramp(shadows(s, p), -0.2, -0.38), 'empty.shot', 'expose');
-  add('burntLights', ramp(s.face, 0.36, 0.56), 'burnt.shot', 'expose');
+  add('emptyShadows', ramp(shadows(shot, p), -0.1, -0.36), 'empty.shot', 'expose');
+  add('burntLights', ramp(exposed(shot), 0.3, 0.52), 'burnt.shot', 'expose');
   return out;
 }
 /** Всё, что видно на готовом отпечатке, главное первым. */
@@ -54,8 +54,8 @@ export function printFlaws(c: Case, tone: boolean): Found[] {
   const { s, p, shot } = c,
     out = plateFlaws(c),
     add = (flaw: Flaw, sev: number, [cause, step]: [CauseId, StepId]) => sev >= SEEN && out.push({ flaw, sev, cause, step });
-  const dark = ramp(s.pFace, 0.345, 0.275),
-    pale = ramp(s.pFace, 0.52, 0.605);
+  const dark = ramp(s.pFace, 0.37, 0.275),
+    pale = ramp(s.pFace, 0.475, 0.605);
   add('dark', dark, p.pfix < 0.6 ? ['dark.fix', 'tone'] : shot && s.nFace < 0.42 ? (p.dev < 0.75 ? ['dark.thin', 'develop'] : ['dark.shot', 'expose']) : ['dark.print', 'print']);
   add('pale', pale, shot && s.nFace > 1.75 ? ['pale.dense', 'develop'] : ['pale.print', 'print']);
   const k = contrast(s, p, shot);
@@ -64,8 +64,8 @@ export function printFlaws(c: Case, tone: boolean): Found[] {
   // белое небо — ещё не изъян, изъян — голая бумага без рисунка
   if (!out.some(f => f.flaw === 'burntLights') && pale < 1) add('burntLights', ramp(s.pHi, 0.92, 0.98), c.place === 'shade' ? ['burnt.shade', 'print'] : ['burnt.pale', 'print']);
   if (tone) {
-    add('orange', ramp(p.tone, 0.38, 0.22), ['orange.tone', 'tone']);
-    add('cold', ramp(p.tone, 1.24, 1.42), ['cold.tone', 'tone']);
+    add('orange', ramp(p.tone, 0.42, 0.22), ['orange.tone', 'tone']);
+    add('cold', ramp(p.tone, 1.2, 1.42), ['cold.tone', 'tone']);
   }
   return out.sort((a, b) => b.sev - a.sev);
 }

@@ -94,7 +94,7 @@ function novice(orderId, seed, style = {}) {
   let tone = 0; const wait = 0.2 + r() * 2;
   react = wait * 3;
   for (let i = 0; i < 2000; i++) { tone += dt / 18; if (/ынимайте|вынимать/.test(say({ step: 'tone', phase: 'gold', t: tone })) && (react -= dt) <= 0) break; }
-  return { ...judge({ roof, side, expo, dev, uneven: style.slow ? r() * 0.5 : 0.1 + r() * 0.12, k, place: at, tone, blur, soft: off, order: orderId, who: cast, bird: bird !== null, depth: 0.9 + r() * 0.6, hi: 0.1 + r() * 0.3 }), seen, expo, at };
+  return { ...judge({ roof, side, expo, dev, uneven: style.slow ? r() * 0.5 : 0.1 + r() * 0.12, k, place: at, tone, blur, soft: off * 1.25, order: orderId, who: cast, bird: bird !== null, depth: 0.9 + r() * 0.6, hi: 0.1 + r() * 0.3 }), seen, expo, at };
 }
 
 const FAMILY = ['father', 'mother', 'emile'];
@@ -137,9 +137,41 @@ test('у портрета несколько хороших решений', () 
   }
 });
 
+/** Замер живой сцены (люди и свет игры, верная выдержка): кто, крыша, бок, L лица, теней, светов. У семьи лицо — мать. */
+const REAL = [
+  ['family', 0.4, 0.6, -0.09, -1.22, 0.24],
+  ['family', 0.4, 0.9, -0.09, -1.22, 0.25],
+  ['family', 1, 1, -0.11, -1.21, 0.24],
+  ['family', 1, 0.1, -0.07, -1.18, 0.22],
+  ['family', 0.1, 1, -0.13, -1.35, 0.27],
+  ['red', 0.4, 0.6, -0.20, -1.35, 0.35],
+  ['red', 0.4, 0.9, -0.23, -1.40, 0.35],
+  ['red', 1, 1, -0.25, -1.36, 0.31],
+  ['red', 1, 0.1, -0.17, -1.24, 0.33],
+  ['red', 0.1, 1, -0.28, -1.52, 0.33],
+  ['cat', 0.4, 0.6, -0.10, -0.49, 0.75],
+  ['cat', 0.4, 0.9, -0.11, -0.49, 0.80],
+  ['cat', 1, 1, -0.09, -0.50, 0.75],
+  ['cat', 1, 0.1, -0.09, -0.52, 0.66],
+  ['cat', 0.1, 1, -0.13, -0.47, 0.88],
+];
+test('живая сцена: при верной работе ни белая блузка, ни шерсть кота не считаются изъяном', () => {
+  for (const [n, roof, side, face, lo, hi] of REAL) for (const k of [0.9, 1, 1.15, 1.3]) {
+    const order = { family: 'family', red: 'red', cat: 'free' }[n], who = { family: FAMILY, red: ['clemence'], cat: ['cat'] }[n], need = rules.need(roof, side),
+      work = place => {
+        const p = { ...FRESH, dev: 1, fix: 1, tone: 0.8, pfix: 1, hard: HARD[place] };
+        p.sun = sunFor(face, p, 0.42) * k;
+        // 100 точек: 8 тёмных, 8 светлых, остальное между ними, лицо отдельно
+        const px = [...Array(8).fill(lo), ...Array.from({ length: 84 }, (_, i) => lo + ((hi - lo) * i) / 83), ...Array(8).fill(hi), face].map(enc);
+        return { id: n + k, order, who, process: p, shot: { sec: need, need, blur: 0.02, soft: 0.05, roof, side, bird: false }, stats: measure(px, [px.length - 1], p, 0.02, 0.05), place, mount: 'cream', attempt: 1 };
+      },
+      a = work('sun'), n1 = rules.negative(a.stats, a.shot, a.process), v = rules.judge(content.ORDERS[order], work(n1.place));
+    assert.ok(nice(v), `${n} ${roof}/${side} k${k} ${n1.place}: ${v.flaws}`);
+  }
+});
 /* ---------- изъяны ---------- */
 const BAD = {
-  dark: [{ k: 1.9 }, { dev: 0.4, k: 1.7 }, { expo: 0.3, k: 1.8 }, { pfix: 0.2, k: 1.25 }], pale: [{ k: 0.45 }], flat: [{ dev: 0.5 }, { roof: 1, side: 0, dev: 0.75 }], harsh: [{ place: 'shade', dev: 1.6, roof: 0, side: 1 }, { place: 'shade', roof: 0, side: 1, depth: 1.5, hi: 0.4 }],
+  dark: [{ k: 1.9 }, { dev: 0.4, k: 1.7 }, { expo: 0.3, k: 1.8 }, { pfix: 0.2, k: 1.1 }], pale: [{ k: 0.45 }], flat: [{ dev: 0.5 }, { roof: 1, side: 0, dev: 0.75 }], harsh: [{ place: 'shade', dev: 1.6, roof: 0, side: 1 }, { place: 'shade', roof: 0, side: 1, depth: 1.5, hi: 0.4 }],
   blur: [{ blur: 0.7 }, { blur: 0.7, order: 'family' }, { blur: 0.7, order: 'family', roof: 0.2, side: 0.4 }, { blur: 0.8, expo: 2 }], soft: [{ soft: 0.5 }], streaks: [{ uneven: 0.7 }], fogged: [{ dev: 2.2 }, { fix: 0.6 }],
   emptyShadows: [{ expo: 0.35 }], burntLights: [{ expo: 4.5 }], orange: [{ tone: 0.1 }], cold: [{ tone: 1.5 }],
 };

@@ -8,8 +8,8 @@ import { createEnv } from './env';
 /** Настройка света; на съёмке правится через scene.userData.light. dir — откуда светит. */
 export const LOOK = {
   sun: 0xffd9a0, sunK: 5.6, dir: [0.34, 0.8, 0.82] as [number, number, number],
-  sky: 0xdfeaf6, skyK: 12.5, sideK: 1.75, hemi: 1.05, ground: 0x9c8a74,
-  fill: 0xfff3e2, fillK: 0.7, env: 0.55, tint: 0xffffff,
+  sky: 0xdfeaf6, skyK: 14, sideK: 1.75, hemi: 1.05, ground: 0x9c8a74,
+  fill: 0xfff3e2, fillK: 1.0, env: 0.55, tint: 0xffffff,
   ruby: 0xff200e, rubyK: 0.62, yellow: 0xfff0d9, yellowK: 3.2,
   /** Сила света в середине ванночки на крупном плане. */ pool: 1.9,
 };
@@ -146,11 +146,11 @@ export function createLights(ctx: Ctx) {
       // карта теней рисуется, только если её место видно
       if (warm > 0) warm--;
       else {
-        // издали тени обновляются по очереди, по одной карте за кадр: дыхание людей там не видно, а вызовов втрое меньше
+        // издали тени обновляются по очереди, по одной карте через кадр: дыхание людей там не видно, а вызовов меньше; на телефоне вблизи карты чередуются
         const wide = !tight && INDOOR.has(pose);
-        turn = (turn + 1) % 3;
+        turn = (turn + 1) % 6;
         sun.shadow.needsUpdate = SUNNY.has(pose) && (!wide || turn === 0);
-        panes.forEach((l, i) => (l.shadow.needsUpdate = tight || (wide && turn === i + 1)));
+        panes.forEach((l, i) => (l.shadow.needsUpdate = tight ? q.level > 1 || turn % 2 === i : wide && turn === i * 2 + 2));
       }
       const s = env.sun;
       sun.color.set(LOOK.sun);
@@ -174,7 +174,7 @@ export function createLights(ctx: Ctx) {
       const bath = pose === 'dev' || pose === 'fix' || pose === 'water' || pose === 'gold' ? AT[pose] : null,
         P = ART[A.POOL];
       pool += ((bath ? 1 : 0) - pool) * Math.min(1, dt * 2.5);
-      if (bath) P.set(bath[0], bath[2], LOOK.pool, 0);
+      if (bath) P.set(bath[0], bath[2], LOOK.pool * (pose === 'fix' ? 1.5 : 1), 0);
       P.w = pool;
       ART[A.ZONE].set(s, env.cloth, t % 1000, 0);
     },

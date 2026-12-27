@@ -24,7 +24,7 @@ def p_torso_w(c, waist=.105, chest=.138, bust=1.0, hip=.15, y0=.55, ysh=1.075, s
     c.chain([(0, Y(-.04), -.022), (0, Y(.12), -.018), (0, Y(.37), -.008), (0, Y(.62), .002), (0, Y(.80), -.002), (0, Y(.90), -.010)], [hip, hip * .92, waist, chest * .92, chest, chest * .82], .03, 5, flat=F)
     for s in (-1, 1):
         c.cap((s * .045, Y(.985), -.018), (s * sh, Y(.945), -.014), .042 * k, .044 * k, .045)
-        c.chain([(0, Y(1.13), -.024), (s * .05, Y(1.02), -.022), (s * .11, Y(.97), -.016)], [.022, .024, .026], .04, 3)
+        c.chain([(0, Y(1.05), -.026), (s * .05, Y(1.0), -.022), (s * .11, Y(.965), -.016)], [.022, .024, .026], .035, 3)
         if bust: c.ell((s * .058, Y(.765), .068), (.060, .056 * bust, .046 * bust), .035)
     c.cap((0, Y(1.0), -.02), (0, Y(1.17), -.022), neck * 1.12, neck * .95, .03)
     for s in (-1, 1): c.chain([(s * .012, Y(1.005), .024), (s * .06, Y(1.02), .022), (s * .12, Y(.985), .0)], [.006, .006, .006], .022, 3)   # ключицы
@@ -47,8 +47,8 @@ def p_skirt_sit(man, fr, mat, seat=.5, knee=.38, wide=1.0, tris=7000, seed=2, he
     def folds(X, Y, Z):
         a = p_ang(X, Z - .10); low = p_sm(y + .06, y * .35, Y)
         v = np.sin(a * 11 + 1.3 * np.sin(a * 4 + seed) + 1.6 * np.sin(Y * 7 + seed))
-        deep = .0155 * fold * low * (np.abs(v) ** .7 * np.sign(v))
-        lap = (1 - low) * .0042 * fold * np.sin(X / (.10 + .55 * np.clip(Z + .12, 0, 1)) * 16 + 1.5 * np.sin(Z * 14 + seed))
+        deep = .019 * fold * low * (np.abs(v) ** .7 * np.sign(v))
+        lap = (1 - low) * .0085 * fold * np.sin(X / (.10 + .55 * np.clip(Z + .12, 0, 1)) * 16 + 1.5 * np.sin(Z * 14 + seed))
         return deep + lap + .004 * fold * p_wave((X, Y * .5, Z), 15, seed)
     c.push(folds)
     if hem: c.push(lambda X, Y, Z: (.012 + .009 * np.sin(p_ang(X, Z - .10) * 62 + 3 * np.sin(Y * 30))) * p_sm(hem + .004, hem - .006, Y))
@@ -105,7 +105,7 @@ def p_bones(man, fr, A, E, H, hip=.56, chest=.84, neck=(0, 1.13, -.022)):
 def p_ribbon(man, name, fr, P, N, w, mat, wave=0.0, waves=0, th=.0012, tone=None, up=None, n=4, flare=0.0):
     """Лента или рюш вдоль линии P: N — наружу, up — куда ширина; wave — волна рюша, метры."""
     P, N = np.array(P, float), unit(np.array(N, float)); k = len(P); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; L /= L[-1]
-    T = unit(np.gradient(P, axis=0)); U = unit(np.cross(T, N)) if up is None else np.broadcast_to(unit(np.array(up, float)), P.shape)
+    T = unit(np.gradient(P, axis=0)); U = unit(np.cross(T, N)) if up is None else unit(np.array(up, float) - N * (N @ np.array(up, float))[:, None])
     R = []
     for j in range(n + 1):
         v = j / n; o = (wave * v ** .7 * np.sin(L * waves * 2 * PI) + flare * v ** 1.5)[:, None]
@@ -118,12 +118,19 @@ def p_ribbon(man, name, fr, P, N, w, mat, wave=0.0, waves=0, th=.0012, tone=None
     B = len(V); V = np.concatenate([V, V - M * th]); F = F + [tuple(i + B for i in f[::-1]) for f in F]; M = np.concatenate([M, -M])
     man.raw(name, V, M, F, [mat] * len(F), tone, fr)
 
-def p_edge(V, N, g, n=150, lift=.002, tol=1e-7):
-    """Линия разреза на готовой сетке (g(V) = 0), по кругу: точки и нормали — для кружева и кантов."""
-    q = np.abs(g(V)) < tol; P, M = V[q], N[q]; a = np.arctan2(P[:, 0], P[:, 2]); i = np.argsort(a); a, P, M = a[i], P[i], M[i]
-    A = np.linspace(-PI, PI, n)
-    f = lambda Q: np.stack([np.interp(A, np.r_[a - 2 * PI, a, a + 2 * PI], np.tile(Q[:, k], 3)) for k in range(3)], 1)
-    P, M = f(P), f(M)
+def p_ring(man, clays, y, n=120, lift=.001, o=(0, 0), frame=P_ID, far=.3):
+    """Кольцо по поверхности лепок [(лепка, рамка)…]: y(угол) — высота, угол 0 — спереди, o — ось (x, z). Точки и нормали в рамке frame."""
+    A = np.linspace(-PI, PI, n); D = np.stack([np.sin(A), 0 * A, np.cos(A)], 1)
+    C = np.stack([0 * A + o[0], np.array([y(a) for a in A]), 0 * A + o[1]], 1)
+    def near(P):
+        d = np.full(len(P), 9.0); W = frame.P(P)
+        for c, f in clays:
+            L = f.I(W); Q = np.clip(L, c.lo, c.lo + (c.n - 1) * c.h); d = np.minimum(d, c.at(Q) + np.linalg.norm(L - Q, axis=1))
+        return d
+    t = np.full(n, far)
+    for _ in range(90): t = np.maximum(t - np.clip(near(C + D * t[:, None]), 0, .02) * .7, .002)
+    P = C + D * t[:, None]; e = .002
+    N = unit(np.stack([near(P + v) - near(P - v) for v in np.eye(3) * e], 1))
     for _ in range(2):
-        for Q in (P, M): Q[1:-1] = (Q[:-2] + 2 * Q[1:-1] + Q[2:]) / 4
-    M = unit(M); return P + M * lift, M
+        for Q in (P, N): Q[1:-1] = (Q[:-2] + 2 * Q[1:-1] + Q[2:]) / 4
+    return P + unit(N) * lift, unit(N)

@@ -12,14 +12,14 @@ def clemence(p):
     LN = np.vectorize(line)
     silk = lambda V: LN(p_ang(V[:, 0], V[:, 2])) - V[:, 1]
     c.push(lambda X, Y, Z: p_flat(silk, X, Y, Z).clip(-.004, .004) * .55 + .0022)
-    c.push(lambda X, Y, Z: .0026 * p_sm(1.0, .93, Y) * p_sm(.70, .80, Y) * np.sin(X * (190 - 60 * (Y - .75)) + .8 * np.sin(Y * 30)) * (Z > 0))
+    c.push(lambda X, Y, Z: .0042 * p_sm(1.0, .93, Y) * p_sm(.70, .80, Y) * np.sin(X * (190 - 60 * (Y - .75)) + .8 * np.sin(Y * 30)) * (Z > 0))
     c.push(p_folds(.0016, 40, 3, (1, .5, 1)))
     belt = [lambda V: V[:, 1] - .722 - .05 * np.maximum(-V[:, 2], 0) + .22 * np.maximum(V[:, 2], 0), lambda V: .772 - .22 * np.maximum(V[:, 2], 0) - V[:, 1]]
     def sk(V):
         T = np.ones((len(V), 3)); return T
-    V, N, _ = m.mesh('m_torso', c, 'skinPale', 9000, [(silk, 'silkRed'), (belt, 'velvetBlack')], {'skinPale': sk}, B, 1, lambda V: p_sm(.9, .98, V[:, 1]) * .5)
+    m.mesh('m_torso', c, 'skinPale', 9000, [(silk, 'silkRed'), (belt, 'velvetBlack')], {'skinPale': sk}, B, 1, lambda V: p_sm(.9, .98, V[:, 1]) * .5)
     # кружево по вырезу
-    P, N = p_edge(V, N, silk, 170)
+    P, N = p_ring(m, [(c, B)], line, 170, .002, (0, 0), B)
     p_ribbon(m, 'm_torso', B, P, N + (0, .3, 0), .020, 'lace', .0035, 44, .0010, None, (0, 1, 0), 4, .002)
     p_ribbon(m, 'm_torso', B, P + N * .003, N, -.034, 'lace', .005, 38, .0010, None, (0, 1, 0), 4, .006)
     for s in (-1, 1):
@@ -44,12 +44,10 @@ def clemence(p):
             c.chain([(s * .066, .012, .038), (s * .0735, -.012, .034), (s * .0695, -.032, .037), (s * .0745, -.050, .033), (s * .0705, -.064, .036)], [.0042, .0040, .0034, .0028, .0012], .001, 4)
     hr = p_hair_up(m, fr, 'hairBrown', extra=fringe, tris=24000, n=25, r=.0125, puff=.019, front=.8, low=.004, knotr=.036, knot=(0, .118, -.036), h=.0016)
     # бархотка с камеей, серьги, роза в волосах
-    Q = P_Frame((0, 1.302, .012), rx=1, ry=5)
-    def choker(t):
-        S = 40; ring = lambda y, r: [(r * math.sin(a), y, -.0225 + r * math.cos(a)) for a in -np.arange(S) * 2 * PI / S]
-        t.loft('velvetBlack', [ring(-.1365, .0375), ring(-.137, .0405), ring(-.1575, .0412), ring(-.158, .0385)], False, False)
-        t.ball('brass', .0095, 0, -.150, .0185, 1, 1.28, .32, 16, 8); t.ball('porcelain', .0074, 0, -.150, .0205, 1, 1.3, .36, 14, 8)
-    m.prim('neck', choker, None, Q)
+    P, N = p_ring(m, [(k, fr), (c, B)], lambda a: 1.139 - .003 * math.cos(a), 90, .0012, (0, -.012), P_ID, .1)
+    p_ribbon(m, 'neck', P_ID, P, N, .021, 'velvetBlack', th=.003, up=(0, 1, 0))
+    i = np.linalg.norm(P[:, :2] - (.004, 1.139), axis=1) + (P[:, 2] < 0); q = P_Frame(P[i.argmin()] + (0, .009, .003), ry=5, rx=-6)
+    m.prim('neck', lambda t: (t.ball('brass', .0098, 0, 0, 0, 1, 1.28, .34, 18, 8), t.ball('porcelain', .0076, 0, 0, .0022, 1, 1.3, .36, 16, 8)), None, q)
     def rings(t):
         for s in (-1, 1): t.ball('gold', .0036, s * .0795, -.0405, -.0015, seg=10, n=6); t.ball('porcelain', .0056, s * .0800, -.0510, -.0015, 1, 1.25, 1, 12, 8)
     m.prim('head', rings, None, fr)

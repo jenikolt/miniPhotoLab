@@ -6,7 +6,7 @@ import { clientLine, PRAISE } from '../content/clients';
 import { caption } from '../content/captions';
 import { plateFlaws, printFlaws, type Found } from './causes';
 import { coach } from './coach';
-import { contrast } from './contrast';
+import { contrast, whites } from './contrast';
 import { fidget, hash } from './fidget';
 /** Замерено экспонометром игры по лицу Клеманс (meter() при 25 положениях штор): освещённость складывается из остатка, крыши и бока. */
 const need = (roof: number, side: number) => 1 / (0.0389 + 0.2015 * roof + 0.1446 * side);
@@ -18,7 +18,7 @@ function negative(s: Stats, shot: Shot | null, p: Process): ReturnType<Rules['ne
     sun = contrast(s, { ...p, hard: HARD.sun }, shot),
     shade = contrast(s, { ...p, hard: HARD.shade }, shot),
     // мерим, где ближе к середине; при равенстве солнце: быстрее
-    place = Math.abs(shade - 1.02) + 0.06 < Math.abs(sun - 1.02) ? 'shade' : 'sun',
+    place = Math.abs(shade - 1.02) + 0.06 < Math.abs(sun - 1.02) && whites(s, { ...p, hard: HARD.shade }) < 0.92 ? 'shade' : 'sun',
     main = found[0],
     worst = main?.sev >= 1 ? main : null,
     reshoot = found.some(f => f.sev >= 1.6 && f.flaw !== 'fogged' && f.flaw !== 'burntLights') || (!!shot && s.nFace < 0.3),

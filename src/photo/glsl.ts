@@ -73,9 +73,10 @@ void main() {
   float clear = smoothstep( 0.0, 0.30, uFix * 1.32 - fbm( uv * 3.0 + 5.0 ) - 0.02 * uFix ), milk = 1.0 - clear;
   vec2 e = min( uv, 1.0 - uv ) * vec2( 0.13, 0.18 ); float rim = smoothstep( 0.0028, 0.0034, min( e.x, e.y ) + ( vnoise( uv * 60.0 ) - 0.5 ) * 0.0008 );
   if ( uMode == 0 ) {
-    float cover = 1.0 - pow( 10.0, -D * 1.15 ); vec3 cream = vec3( 0.80, 0.77, 0.64 ), silver = vec3( 0.040, 0.038, 0.036 );
+    float cover = 1.0 - pow( 10.0, -D * 0.85 ); vec3 cream = vec3( 0.88, 0.85, 0.74 ), silver = vec3( 0.040, 0.038, 0.036 );
     vec3 c = mix( cream, silver, cover * 0.97 ); float a = max( cover, milk * 0.94 );
-    c = mix( silver, c, max( milk, 0.0 ) + ( 1.0 - milk ) * 0.0 ); gl_FragColor = vec4( pow( c, vec3( 1.0 / 2.2 ) ), a * rim ); return;
+    c = mix( silver, c, max( milk, 0.0 ) + ( 1.0 - milk ) * 0.0 ); /* в красном свете глаз сжимает яркости: почернение показываем гуще, чем оно есть */
+    gl_FragColor = vec4( pow( c, vec3( 1.9 / 2.2 ) ), a * rim ); return;
   }
   if ( uMode == 1 ) { float t = pow( 10.0, -( D * 1.0 + milk * 0.55 ) ) * ( 1.0 - 0.5 * specks( uv ) ); gl_FragColor = vec4( vec3( pow( rim * t + ( 1.0 - rim ), 1.0 / 2.2 ) ), 1.0 ); return; }
   if ( uMode == 3 ) {
@@ -90,6 +91,6 @@ void main() {
   /* до растворов снимок лилово-рыжий, самое тёмное отливает бронзой */
   vec3 k = mix( vec3( 0.66, 1.16, 1.14 ), tint( max( g, 0.0 ), P ), clamp( max( uPfix, uTone * 2.0 ), 0.0, 1.0 ) );
   vec3 paper = mix( vec3( 0.93, 0.885, 0.86 ), vec3( 0.93, 0.895, 0.80 ), uPfix ); paper *= 0.985 + 0.03 * vnoise( uv * vec2( 260.0, 360.0 ) );
-  vec3 c = paper * pow( vec3( 10.0 ), -P * k ); c += vec3( 0.05, 0.028, 0.010 ) * smoothstep( 1.5, 2.3, P ) * ( 1.0 - uPfix );
+  vec3 c = paper * pow( vec3( 10.0 ), -P * k ); c += vec3( 0.030, 0.015, 0.010 ) * smoothstep( 1.7, 2.6, P ) * ( 1.0 - uPfix );
   gl_FragColor = vec4( pow( c, vec3( 1.0 / 2.2 ) ), 1.0 );
 }`;

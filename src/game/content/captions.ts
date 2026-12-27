@@ -1,7 +1,7 @@
 // Подпись в альбоме: кто и что решил игрок. До 60 знаков.
 import type { SitterId } from '../../core/layout';
 import type { Work } from '../schema';
-import { sideness } from '../rules/contrast';
+import { exposed, sideness } from '../rules/contrast';
 import { plateOf } from './plates';
 const NAME: Record<SitterId, string> = { clemence: 'Клеманс', father: 'Месье Лоран', mother: 'Мадам Лоран', emile: 'Эмиль', cat: 'Кот Магний' };
 export const whoOf = (w: Work) => (typeof w.who === 'string' ? plateOf(w.who)?.name ?? 'Старый Париж' : w.who.length > 1 ? 'Семья Лоран' : NAME[w.who[0]] ?? 'Портрет');
@@ -16,7 +16,7 @@ function deed(w: Work): string {
   if (s.soft > 0.3) return 'сквозь дымку';
   if (p.uneven > 0.45) return 'с разводами';
   if (h.bird) return 'взгляд на птичку';
-  if (s.face < -0.25 && p.dev > 1.2) return 'мало света, долгая проявка';
+  if (exposed(h) < -0.2 && p.dev > 1.2) return 'мало света, долгая проявка';
   const k = sideness(h);
   if (k > 0.78) return 'свет сбоку';
   if (k < 0.3) return 'свет с крыши';

@@ -147,7 +147,16 @@ export class Prints {
       g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
       g.computeVertexNormals();
     }
-    void smooth;
+    // овал гладкий вдоль контура: нормали соседних реек усредняются, грани профиля остаются
+    if (smooth) {
+      const q = g.attributes.normal as THREE.BufferAttribute,
+        per = (S.length - 1) * 6,
+        sum = new Map<string, THREE.Vector3>(),
+        key = (i: number) => `${Math.floor((i % per) / 6)}:${pos[i * 3].toFixed(4)}:${pos[i * 3 + 1].toFixed(4)}:${pos[i * 3 + 2].toFixed(4)}`,
+        v = new THREE.Vector3();
+      for (let i = 0; i < q.count; i++) sum.set(key(i), (sum.get(key(i)) ?? new THREE.Vector3()).add(v.fromBufferAttribute(q, i)));
+      for (let i = 0; i < q.count; i++) (v.copy(sum.get(key(i))!).normalize(), q.setXYZ(i, v.x, v.y, v.z));
+    }
     return typeof wood === 'number' ? this.k.solid(g, wood, 0.6) : new THREE.Mesh(g, this.k.ctx.mats.get(wood));
   }
   /** Подставка-ножка сзади, чтобы рамка стояла на столе. */

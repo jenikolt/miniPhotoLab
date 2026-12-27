@@ -59,7 +59,7 @@ export function createPress(ctx: Ctx) {
       if (heavy.still(to) && k === to) return;
       k = heavy.step(to, dt);
       if (heavy.still(to)) k = heavy.x = to;
-      if (!hit && k > 0.95) ((hit = true), sound(ctx, 'press', root), ctx.rig?.shake(0.12));
+      if (!hit && k > 0.95) ((hit = true), sound(ctx, 'press', root));
       if (k < 0.7) hit = false;
       const q = Math.min(1.02, Math.max(-0.02, k));
       lever.rotation.x = l0 + q * 34 * RAD;

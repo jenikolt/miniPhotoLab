@@ -26,7 +26,7 @@ export function createBalconyDecor(k: Kit): Part {
     rope: THREE.Vector3[] = [];
   for (let i = 0; i <= 14; i++) rope.push(new THREE.Vector3(x0 + ((x1 - x0) * i) / 14, sag(i / 14, Y), Z));
   to.add(k.solid(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rope), 28, 0.0032, 4), 0xd8ccb4));
-  k.put(k.solid(new THREE.CylinderGeometry(0.011, 0.014, Y + 0.05, 8), 0x2b2b2e, 0.4), { at: [x1, (Y + 0.05) / 2, Z] }, to);
+  k.put(k.solid(new THREE.CylinderGeometry(0.008, 0.011, Y + 0.05, 8), 0x2b2b2e, 0.4), { at: [x1, (Y + 0.05) / 2, Z] }, to);
   k.put(k.solid(new THREE.SphereGeometry(0.022, 10, 7), 0xb98a3c, 0.8), { at: [x1, Y + 0.06, Z] }, to);
   const wash = ([['da_sheet', 4.03], ['da_hankies', 4.5], ['da_nightcap', 4.82]] as const).map(([n, x], i) => ({
     o: k.loose(k.model(n, { at: [x, sag((x - x0) / (x1 - x0), Y), Z] }, null, { all: true }), [], true).node,
@@ -43,6 +43,18 @@ export function createBalconyDecor(k: Kit): Part {
   pin(0.05, -0.143);
   k.put(leaf('strip'), { at: [0.005, 0.0024, -0.025], rx: -90, rz: -3 }, top);
   pin(-0.049, -0.028);
+  k.put(leaf('log'), { at: [-0.535, 0.0026, -0.03], rx: -90, rz: 5 }, top);
+  pin(-0.54, -0.076);
+  // осенний лист и перо занёс ветер
+  const blown = (pts: [number, number][], color: number, at: readonly [number, number, number], ry: number) => {
+    const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), 1).rotateX(-Math.PI / 2),
+      a = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < a.count; i++) a.setY(i, Math.abs(a.getX(i)) * 0.35 + a.getZ(i) ** 2 * 3);
+    g.computeVertexNormals();
+    k.put(k.solid(g, color, 0.15), { at, ry }, top);
+  };
+  blown([[0.0015, -0.03], [0.002, -0.014], [0.014, -0.016], [0.011, -0.006], [0.022, 0.002], [0.012, 0.006], [0.013, 0.014], [0.005, 0.012], [0, 0.026], [-0.005, 0.012], [-0.013, 0.014], [-0.012, 0.006], [-0.022, 0.002], [-0.011, -0.006], [-0.014, -0.016], [-0.002, -0.014], [-0.0015, -0.03]], 0xb8651f, [-0.235, 0.004, 0.115], 40);
+  blown([[0, -0.04], [0.002, -0.022], [0.0075, -0.012], [0.008, 0.012], [0, 0.034], [-0.005, 0.014], [-0.0055, -0.012], [-0.001, -0.022]], 0x8f959c, [0.545, 0.004, 0.05], -58);
   to.add(top);
   // ── голуби
   const birds = [
@@ -64,6 +76,7 @@ export function createBalconyDecor(k: Kit): Part {
   k.tap('geranium', 'Герань', 'Герань поливают щедро. Сосед снизу уже обзавёлся зонтом.', [0.3, 0.42, 0.3], [3.72, 0.2, 2.02]);
   k.tap('catbowl', 'Кошачья миска', 'Миска кота. Молоко допивают голуби, пока он спит.', [0.18, 0.08, 0.18], [3.78, 0.04, 1.42], { sound: 'meow' });
   k.tap('note', 'Записка мадам', '«Поднимать одну половинку! И темнее, чем хочется». Почерк строгий.', [0.12, 0.02, 0.15], [AT.stand[0], 0.92, AT.stand[2] - 0.07], { sound: 'paper' });
+  k.tap('log', 'Листок печатника', '«10:20 солнце, 10:32 облако, 10:40 голубь». Печать дело погодное.', [0.09, 0.02, 0.12], [AT.stand[0] - 0.535, 0.9, AT.stand[2] - 0.02], { sound: 'paper' });
   return {
     update(dt, t) {
       gust = damp(gust, 0, 0.8, dt);

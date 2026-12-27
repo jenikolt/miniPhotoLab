@@ -119,14 +119,14 @@ export function createCity(ctx: Ctx) {
       k.box(wall, x - t, y, c - L, x + t, ht, c + L, '-y');
       k.tint = hex(0xded4c0);
       k.box(wall, x - t * 1.25, ht, c - L - 0.01, x + t * 1.25, ht + 0.03 * s, c + L + 0.01, '-y');
-      const np = Math.max(2, Math.round((2 * L) / (0.13 * s)));
+      const np = Math.max(2, Math.round((2 * L) / (0.19 * s)));
       for (let i = 0; i < np; i++) {
-        if (r() < 0.13) continue;
+        if (r() < 0.16) continue;
         const z = c - L + ((i + 0.5) * 2 * L) / np,
           hh = (0.12 + r() * 0.1) * s,
           y0 = ht + 0.03 * s;
         k.tint = pick(POTS);
-        k.rod(wall, [x, y0, z], [x, y0 + hh, z], 0.042 * s, 0.032 * s, h.near ? 7 : 5, { caps: false });
+        k.rod(wall, [x, y0, z], [x, y0 + hh, z], (0.04 + r() * 0.014) * s, 0.034 * s, h.near ? 7 : 5, { caps: false });
         k.tint = hex(0x2a211d);
         k.rod(wall, [x, y0 + hh - 0.012, z], [x, y0 + hh - 0.01, z], 0.031 * s, 0.031 * s, 5);
       }

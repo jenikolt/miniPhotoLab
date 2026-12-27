@@ -12,7 +12,7 @@ def p_over(S, K, u, puff, W=1.0):
     q = lerp(np.array(S, float), np.array(K, float), u) - C
     return C + q / np.linalg.norm(q / R) * (1 + puff / .084)
 
-def p_hair_up(man, fr, mat, W=1.0, knot=(0, .128, -.034), puff=.024, low=.006, front=1.0, n=33, r=.0098, tris=12000, seed=3, tone=(.62, 1.35), line=P_LINE, part=None, knotr=.03, grey=None, extra=None, wave=.004, h=.0018):
+def p_hair_up(man, fr, mat, W=1.0, knot=(0, .128, -.034), puff=.024, low=.006, front=1.0, n=33, r=.0098, tris=12000, seed=3, tone=(.5, 1.5), line=P_LINE, part=None, knotr=.03, grey=None, extra=None, wave=.004, h=.0018):
     """Высокая причёска: пряди от всего края вверх к узлу. part — x пробора; extra(c) — чёлка, локоны, шиньон."""
     c = man.clay((-.13, -.115, -.15), (.13, .215, .125), h, fr)
     c.ell((0, .046, -.021), (.0755 * W, .083, .091))
@@ -38,7 +38,7 @@ def p_hair_up(man, fr, mat, W=1.0, knot=(0, .128, -.034), puff=.024, low=.006, f
         rad = knotr * (1 - .62 * t); y = K[1] + .002 + knotr * 1.25 * t
         c.ell(K + (0, knotr * .4, 0), (knotr * .8, knotr * .9, knotr * .8), .004)
         c.chain([K * (1, 0, 1) + (d * math.sin(q), yy, d * math.cos(q)) for d, yy, q in zip(rad, y, a)], knotr * (.46 - .12 * t), .0012, 2)
-    p_strands(c, (K[0], K[2]), 84, .0006, seed)
+    p_strands(c, (K[0], K[2]), 66, .0011, seed)
     if extra: extra(c)
     def tn(V):
         a = np.arctan2(V[:, 0], V[:, 2] - K[2])
@@ -51,4 +51,5 @@ def p_curl(c, at, r=.0075, th=.0033, turns=1.35, s=1, out=(0, 0, 1), start=0.0, 
     """Завиток на лбу или у виска: плоская спираль, прижатая к коже (нормаль out)."""
     n = unit(np.array(out, float)); u = unit(np.cross((0, 1, 0), n)); v = np.cross(n, u); at = np.array(at, float)
     P = [at + (u * math.cos(a) * s + v * math.sin(a)) * r * (1 - .68 * t) + n * (.0025 * t + th * .4) + np.array((0, drop * (1 - t), 0)) for t, a in ((t, start + t * turns * 2 * PI) for t in np.linspace(0, 1, 11))]
+    c.ell(at + n * th * .1, (r * .85, r * .85, r * .5), .001)
     c.chain(P, [th * .6, th, th, th, th, th, th, th, th, th * .9, th * .7], .0008, 2)

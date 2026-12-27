@@ -114,8 +114,9 @@ export function createFrame(ctx: Ctx) {
       show = smooth(0.6, 1, peek),
       off = smooth(0.5, 1, o);
     turn.rotation.x = Math.PI * f;
-    turn.position.y = T / 2 + up * 0.125 + show * 0.03;
-    root.rotation.x = lean - show * 0.24;
+    turn.position.y = T / 2 + up * 0.125 + show * 0.125;
+    turn.position.z = show * 0.05;
+    root.rotation.x = lean - show * 0.66; // рамку берут в руки и поворачивают к глазам: подбородок не прячется в сгибе
     latch[0].rotation.y = 90 * RAD * Math.max(free, smooth(0.45, 0.6, o));
     latch[1].rotation.y = 90 * RAD * smooth(0.45, 0.6, o);
     spring[0].rotation.z = -112 * RAD * free;

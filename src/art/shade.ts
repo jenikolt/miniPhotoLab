@@ -133,7 +133,7 @@ const LIGHT = /* glsl */ `
     float NV = clamp( dot( N, V ), 1e-3, 1.0 ), al = max( material.roughness * material.roughness, 0.004 ), roof = aENV.x, side = aENV.y, ruby = aENV.z;
     vec3 E = vec3( 0.0 ), S = vec3( 0.0 ), zone = artZone( aP + aG * 0.01 );
     /* общий рассеянный свет: в ателье зависит от штор, в тёмной комнате почти нет */
-    float amb = zone.x * ( 0.07 + 0.56 * roof + 0.11 * side ) + zone.y * mix( 0.42, 0.036, ruby ) + zone.z;
+    float amb = zone.x * ( 0.08 + 0.64 * roof + 0.13 * side ) + zone.y * mix( 0.42, 0.036, ruby ) + zone.z;
     vec3 tone = mix( vec3( 1.0 ), mix( vec3( 1.0, 0.955, 0.885 ), vec3( 1.0, 0.17, 0.055 ), ruby ), zone.y );
     irradiance *= aETINT.rgb * amb * tone; radiance *= aETINT.rgb * amb * tone;
     { float c = mix( 0.80, 1.0, smoothstep( 0.0, 0.35, aP.y + abs( N.y ) * 0.4 ) ) * mix( 0.82, 1.0, smoothstep( 0.0, 0.6, aP.z + 2.2 + max( N.z, 0.0 ) * 0.7 ) ); if ( aP.y < -0.02 ) c = 1.0; irradiance *= c; }
@@ -163,7 +163,7 @@ const LIGHT = /* glsl */ `
       vec3 l = ${v3(AT.lamp[0], AT.lamp[1], AT.lamp[2] + 0.1)} - aP; float d2 = dot( l, l ); l /= sqrt( d2 ) + 1e-4;
       float k = aRUBY.w * ruby / ( 0.16 + d2 ) * ( 0.35 + 0.65 * smoothstep( -0.5, 0.4, -l.z + 0.6 ) );
       /* крупно светится одна ванночка, стол уходит в темноту */ { vec4 o = uArt[ __POOL__ ]; vec2 q = ( aP.xz - o.xy ) / vec2( 0.155, 0.185 ); float r = dot( q, q ); k *= mix( 1.0, 0.13 + o.z * exp( -r * r * 0.9 ), o.w ); }
-      /* рядом с фонарём свет рыжее, вдали густой: в темноте видно форму, а не заливку */ vec3 rc = aRUBY.rgb * k + vec3( 0.0, 0.17, 0.060 ) * k * k / ( k + 0.8 );
+      /* рядом с фонарём свет рыжее, вдали густой: в темноте видно форму, а не заливку */ vec3 rc = aRUBY.rgb * k + vec3( 0.0, 0.115, 0.062 ) * k * k / ( k + 0.8 );
       E += rc * artDiff( dot( N, l ), 0.10 ); S += ( rc + vec3( 0.0, 0.05, 0.02 ) * k ) * min( artSpec( N, V, l, al + 0.04, NV ), 8.0 ) * 0.8;
       /* окно под жёлтой занавеской в задней стене справа */
       l = ${v3(2.75, 1.9, -2.05)} - aP; d2 = dot( l, l ); l /= sqrt( d2 ) + 1e-4; k = aYEL.w * ( 1.0 - ruby ) / ( 0.6 + d2 );

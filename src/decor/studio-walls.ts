@@ -12,14 +12,14 @@ export function createWalls(k: Kit, prints: Prints): Part {
     gold = 'brass' as const,
     wall = (id: PrintId, h: number, z: number, y: number, o: Parameters<Prints['hang']>[5] = {}) => prints.hang(id, h, [X, y, z], -90, to, o);
   // перегородка: за двадцать лет развешано без плана, самые дорогие ближе к мадам
-  wall('perrin', 0.4, -1.42, 1.82, { oval: true, mat: 0.045, bar: 0.045, wood: gold });
+  wall('perrin', 0.4, -1.42, 1.82, { oval: true, mat: 0.04, bar: 0.034, wood: gold });
   wall('dame', 0.36, -0.88, 1.86, { bar: 0.045, wood: gold });
   wall('mariee', 0.27, -1.86, 1.94, { bar: 0.03 });
   wall('grandmere', 0.17, -1.86, 1.52, { oval: true, bar: 0.022, wood: 'walnutDark' });
   wall('jumelles', 0.2, -1.09, 1.36, { bar: 0.024 });
   wall('baryton', 0.22, -0.82, 1.38, { bar: 0.03, wood: 'walnutDark' });
   wall('capitaine', 0.24, -0.44, 1.94, { bar: 0.028 });
-  wall('marin', 0.17, -0.5, 1.5, { oval: true, bar: 0.022, wood: gold });
+  wall('marin', 0.17, -0.5, 1.5, { oval: true, bar: 0.017, wood: gold });
   wall('cuisinier', 0.22, -0.13, 1.93, { bar: 0.03, wood: 'walnutDark' });
   wall('soldat', 0.18, -0.2, 1.5, { bar: 0.02, rz: 2.2 });
   wall('famille', 0.3, -0.78, 2.42, { bar: 0.036 });
@@ -34,27 +34,29 @@ export function createWalls(k: Kit, prints: Prints): Part {
   prints.hang(page('prices'), 0.38, [X, 1.5, 0.33], -90, to, { ratio: 0.27 / 0.38, mat: 0, bar: 0.02, wood: 'walnutDark' });
   // простенок: над зеркалом и по бокам
   const Z = S.z0 + 0.006;
-  prints.hang('veuve', 0.14, [0.29, 1.98, Z], 0, to, { oval: true, bar: 0.018, wood: gold, mat: 0.012 });
+  prints.hang('veuve', 0.14, [0.29, 1.98, Z], 0, to, { oval: true, bar: 0.014, wood: gold, mat: 0.012 });
   prints.hang(page('diploma'), 0.2, [0.63, 2.13, Z], 0, to, { ratio: 0.36 / 0.27, mat: 0, bar: 0.016, wood: 'walnutDark' });
   // афиша Клеманс и пейзаж за печкой
   poster(k, prints);
   return clock(k);
 }
+/** Картинка художника, уменьшенная в общий атлас. */
+export function picture(k: Kit, tex: 'poster' | 'painting') {
+  const [w, h] = tex === 'poster' ? [320, 480] : [372, 248];
+  return k.cell(tex, w, h, (g, a, b) => {
+    const img = k.ctx.assets.texture(tex)?.image as HTMLImageElement | undefined;
+    g.fillStyle = '#b08a5a';
+    g.fillRect(0, 0, a, b);
+    if (img) g.drawImage(img, 0, 0, a, b);
+  });
+}
 function poster(k: Kit, prints: Prints) {
-  const pic = (key: string, tex: string, w: number, h: number) => {
-      const img = k.ctx.assets.texture(tex)?.image as HTMLImageElement | undefined;
-      return k.cell(key, w, h, (g, a, b) => {
-        g.fillStyle = '#b08a5a';
-        g.fillRect(0, 0, a, b);
-        if (img) g.drawImage(img, 0, 0, a, b);
-      });
-    },
-    X = S.x0 + 0.008;
-  k.put(k.leaf(0.56, 0.84, pic('poster', 'poster', 320, 480), 0.05, (u, v) => 0.004 + 0.02 * v * v * (u > 0.5 ? (u - 0.5) * 2 : 0)), { at: [X, 2.0, 1.82], ry: 90, rz: -1.2 }, k.room);
+  const X = S.x0 + 0.008;
+  k.put(k.leaf(0.56, 0.84, picture(k, 'poster'), 0.05, (u, v) => 0.004 + 0.02 * v * v * (u > 0.5 ? (u - 0.5) * 2 : 0)), { at: [X, 2.0, 1.82], ry: 90, rz: -1.2 }, k.room);
   for (const [y, z] of [[2.4, 1.56], [2.4, 2.08], [1.6, 2.08]]) k.put(k.solid(new THREE.SphereGeometry(0.009, 7, 5), 0xb98a3c, 0.8), { at: [X + 0.008, y, z] }, k.room);
   // большие работы прислонены к панели под окном: вешать уже некуда
   const lean = (o: THREE.Object3D, x: number, half: number, ry = 0) => k.put(o, { at: [x, half * 0.985, -2.05], rx: -8, ry }, k.room);
-  lean(prints.frame(pic('painting', 'painting', 420, 280), 0.36, { ratio: 1.5, mat: 0, bar: 0.045, wood: 'brass' }), -2.62, 0.225);
+  lean(prints.frame(picture(k, 'painting'), 0.36, { ratio: 1.5, mat: 0, bar: 0.045, wood: 'brass' }), -2.62, 0.225);
   lean(prints.frame('statue', 0.46, { mat: 0.05, bar: 0.035 }), -1.36, 0.315, -4);
 }
 /** Часы идут по времени сцены: без четверти три, свет ещё хорош. */

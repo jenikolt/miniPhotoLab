@@ -144,11 +144,15 @@ export const PAGES: Record<string, Page> = {
       });
     },
   },
-  meow: {
-    w: 0.09, h: 0.03, dens: 1000,
+  // листок печатника: солнце и облака
+  log: {
+    w: 0.075, h: 0.11, dens: 1200,
     draw(g, w, h) {
-      paper(g, w, h, '#efe6d2');
-      text(g, 'FIXATEUR', w / 2, h * 0.55, serif(16, 700));
+      paper(g, w, h, '#efe5cc');
+      ['10 h 20  soleil', '10 h 32  nuage', '10 h 33  soleil', '10 h 40  pigeon', '10 h 41  soleil'].forEach((s, i) => {
+        text(g, s, w * 0.07, h * (0.14 + i * 0.17), hand(14), i === 3 ? '#8f1d1d' : '#2d3f74', 'left');
+        rule(g, w * 0.05, w * 0.95, h * (0.2 + i * 0.17), 'rgba(60,80,140,.25)', 1);
+      });
     },
   },
 };

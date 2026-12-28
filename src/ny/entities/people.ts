@@ -1,7 +1,7 @@
 // Люди лаборатории: кто где стоит по SPOTS, что делает, куда смотрит. Владелец — аниматор людей.
 import * as THREE from 'three';
 import { tapBox } from '../../core/taps';
-import { PEOPLE, SPOTS, WALLS, type PersonId, type SceneId } from '../layout';
+import { PEOPLE, SPOTS, WALLS, type PersonId, type SceneId, type Spot } from '../layout';
 import type { Act, Ctx, People } from '../types';
 import { figure, type Figure } from './people-build';
 import { Life, type Stage } from './people-life';
@@ -19,6 +19,8 @@ const BASE: Record<SceneId, Partial<Record<PersonId, Act>>> = {
   show: {},
   guest: { sol: 'work' },
 };
+/** У стола Сол стоит сбоку от своего увеличителя: зрителю видны и руки, и луч. */
+const ASIDE: Spot = { at: [2.64, -1.2], ry: 205 };
 export function createPeople(ctx: Ctx): { api: People; update(dt: number, t: number): void } {
   const map = {} as Record<PersonId, Person>,
     list: Person[] = [],
@@ -48,7 +50,7 @@ export function createPeople(ctx: Ctx): { api: People; update(dt: number, t: num
         const spot = SPOTS[s][p.id];
         p.f.root.visible = !!spot;
         if (!spot) continue;
-        p.life.place(spot, BASE[s][p.id] ?? 'idle');
+        p.life.place(p.id === 'sol' && BASE[s].sol === 'work' ? ASIDE : spot, BASE[s][p.id] ?? 'idle');
         const low = !p.f.sat && spot.sit ? 0.3 : 0;
         p.body.scale.y = 1 - low * 0.55;
         p.body.position.y = (p.f.size.max.y / 2) * (1 - low * 0.55) + low * 0.05;

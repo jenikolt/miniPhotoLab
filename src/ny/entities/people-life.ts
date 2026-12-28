@@ -187,7 +187,7 @@ export class Life {
   private workLook() {
     const t = this.sc.age,
       { target, id } = this;
-    if (id === 'sol') return (target.set(2.3 + 0.03 * wob(t * 0.5, 1), 0.86, -1.76), true);
+    if (id === 'sol') return (target.set(2.34 + 0.03 * wob(t * 0.5, 1), 0.86, -1.76), true);
     if (id === 'mae') return Math.sin(t * 0.42) > 0.72 ? false : (target.set(-4.24, 1.06, 1.24), true);
     if (id === 'nell') return Math.sin(t * 0.38 + 1) > 0.55 ? false : (target.set(-1.44, 0.77, 0.7), true);
     return false;
@@ -198,10 +198,10 @@ export class Life {
   /** Собеседник: кто говорит, иначе ближайший. */
   private near(): Life | null {
     let best: Life | null = null,
-      d = 3;
+      d = 4;
     for (const p of this.stage.all) {
       if (p === this || !p.f.root.visible) continue;
-      const q = p.headAt.distanceTo(this.headAt) - (p.speaking ? 1 : 0);
+      const q = p.headAt.distanceTo(this.headAt) - (p.speaking ? 2.5 : 0);
       if (q < d) ((d = q), (best = p));
     }
     return best;
@@ -289,7 +289,7 @@ export class Life {
     const nod = act === 'nod' ? 0.17 * Math.sin(Math.min(1, this.since / 1.4) * TAU * 1.5) * Math.sin(Math.min(1, this.since / 1.4) * Math.PI) : 0,
       no = act === 'argue' ? 0.055 * Math.sin(this.since * 6.5) * clamp(Math.sin(this.since * 0.9) * 3, 0, 1) : 0,
       ny = clamp(this.yaw * 0.86 - cy, -1.05, 1.05) + no,
-      np = clamp(this.pitch * 0.82 - this.lean * 1.3, -0.45, 0.62) + 0.7 * this.face.now.nod;
+      np = clamp(this.pitch * (act === 'work' && this.id !== 'sol' ? 0.62 : 0.82) - this.lean * 1.3, -0.45, 0.62) + 0.7 * this.face.now.nod;
     spin(b.neck, 0.4 * np + 0.02 * say * wob(t * 1.6, s), 0.38 * ny, -0.35 * this.side + 0.012 * wob(t * 0.5, s + 8));
     spin(b.head, 0.6 * np + nod + 0.035 * say * wob(t * 1.7, s + 1), 0.62 * ny, -0.65 * this.side + 0.02 * wob(t * 0.42, s + 4) + this.face.now.tip * 0.09 + 0.035 * say * wob(t * 0.9, s + 3));
     // руки — в системе покоя груди
@@ -332,7 +332,7 @@ export class Life {
     }
     const seat = this.spot!.sit ?? 0,
       step = this.feet.find(q => q.k < 1);
-    f.drop = sit ? seat + 0.085 - H.at.y : -0.016 - 0.006 * Math.abs(this.pose);
+    f.drop = sit ? seat + 0.085 - H.at.y : -0.004 - 0.002 * Math.abs(this.pose);
     const bob = step ? -0.012 * Math.sin(step.k * Math.PI) : 0;
     H.o.position.set(H.p.x + (sit ? 0 : 0.026 * this.pose + 0.004 * wob(t * 0.35, s)), H.p.y + f.drop + bob, H.p.z + (sit ? -0.05 : 0));
     spin(H, sit ? -0.06 : 0, sit ? 0 : 0.05 * this.pose, sit ? 0 : 0.05 * this.pose);

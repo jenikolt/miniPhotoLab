@@ -106,7 +106,7 @@ export function peopleMat(ctx: Ctx, g: Group) {
     s = put(s, '#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = clamp( diffuseColor.rgb, 0.0, 2.0 );');
     s = put(s, '#include <emissivemap_fragment>', FX + '#include <emissivemap_fragment>');
     // затенение щелей и мягкая тень от света сверху: весь свет художника уже собран в irradiance и radiance
-    s = put(s, '#include <lights_fragment_end>', '{ float ao = clamp( vVis.x, 0.0, 1.0 ) * mix( 1.0, clamp( vVis.z, 0.0, 1.0 ), 0.42 ); irradiance *= ao; radiance *= ao; }\n#include <lights_fragment_end>');
+    s = put(s, '#include <lights_fragment_end>', '{ float ao = clamp( vVis.x, 0.0, 1.0 ) * mix( 1.0, clamp( vVis.z, 0.0, 1.0 ), 0.34 ); irradiance *= ao; radiance *= ao; }\n#include <lights_fragment_end>');
     p.fragmentShader = s;
   };
   m.customProgramCacheKey = () => 'ny-people';

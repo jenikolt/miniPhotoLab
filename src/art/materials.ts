@@ -41,6 +41,17 @@ const DEF: Record<MatName, Def> = {
   paper: paper(), paperOld: paper(), card: paper({ r: 0.7, two: false }), cardboard: paper({ two: false, fiberK: 0.2 }), cork: { r: 0.9, grime: 0.6 }, wax: { r: 0.4 }, rubber: { r: 0.7 }, porcelain: { r: 0.14 }, enamelWhite: { r: 0.2 }, enamelChip: { r: 0.4 }, papierMache: { r: 0.8 }, feather: cloth({ two: true }), leaf: { r: 0.5, two: true, thin: 0.5 }, soil: { r: 1 }, bread: { r: 0.8 },
   glass: clear(0.14), glassAmber: clear(0.8, 0.08), glassGreen: clear(0.6), glassBlue: clear(0.6), glassFrost: clear(0.6, 0.5), liquidClear: liquid(0.35), liquidDev: liquid(0.6), liquidGold: liquid(0.5),
   glowRuby: { r: 0.4, ei: 0.8, glow: 2 }, glowYellow: { r: 0.5, ei: 1.5, glow: 3 }, glowSky: { r: 0.5, ei: 1, glow: 1 }, glowEmber: { r: 0.6, ei: 1.6, glow: 1 },
+  // Нью-Йорк, 1948
+  maple: wood(0.5), plywood: wood(0.7), floorWorn: wood(0.6, { grime: 0.35, scratch: 0.4 }), brickRed: { r: 0.92, grime: 0.4 },
+  brickPaint: { r: 0.8, grime: 0.3 }, plasterGreen: { r: 0.85, grime: 0.25, peel: 0.05, peelT: 0.6 }, lino: { r: 0.6, grime: 0.4, scratch: 0.35 }, chrome: metal(0.14, { env: 1.4 }),
+  steelDark: metal(0.45), galvan: metal(0.5, { m: 0.75 }), aluminium: metal(0.4), enamelBlack: paint(0.3),
+  enamelGrey: paint(0.42), enamelGreen: paint(0.42), enamelRed: paint(0.36), crinkle: paint(0.62, { peel: 0.2, peelT: 0.05 }),
+  bakelite: plastic(0.25), ivory: plastic(0.35), rubberBlack: { r: 0.8 }, denim: cloth(),
+  flannel: cloth({ fuzz: 0.6 }), cordBrown: cloth({ fuzz: 0.7 }), knitGreen: cloth({ fiberK: 0.35, fuzz: 0.7 }), knitMustard: cloth({ fiberK: 0.35, fuzz: 0.7 }),
+  shirtBlue: cloth({ fiberK: 0.08 }), gabardine: cloth({ fiberK: 0.12 }), curtainBlack: cloth({ two: true, fuzz: 0.5 }), apron: cloth({ r: 0.6, fiberK: 0.1 }),
+  skinBrown: skin, skinDeep: skin, skinOlive: skin, hairBlack: hair,
+  hairWhite: hair, filmBase: clear(0.75, 0.2), liquidStop: liquid(0.4), glowAmber: { r: 0.4, ei: 1, glow: 2 },
+  glowNeon: { r: 0.4, ei: 2, glow: 3 }, glowBulb: { r: 0.4, ei: 2, glow: 1 }, glowWindow: { r: 0.5, ei: 1, glow: 1 }, glowDial: { r: 0.5, ei: 0.5, glow: 1 },
 };
 export function createMats(ctx: Ctx): Mats {
   const cache = new Map<string, THREE.MeshStandardMaterial>(),

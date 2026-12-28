@@ -40,6 +40,12 @@ export const MATS = [
   'glass', 'glassAmber', 'glassGreen', 'glassBlue', 'glassFrost', 'liquidClear', 'liquidDev', 'liquidGold',
   // светится
   'glowRuby', 'glowYellow', 'glowSky', 'glowEmber',
+  // Нью-Йорк, 1948
+  'maple', 'plywood', 'floorWorn', 'brickRed', 'brickPaint', 'plasterGreen', 'lino', 'chrome', 'steelDark',
+  'galvan', 'aluminium', 'enamelBlack', 'enamelGrey', 'enamelGreen', 'enamelRed', 'crinkle', 'bakelite', 'ivory',
+  'rubberBlack', 'denim', 'flannel', 'cordBrown', 'knitGreen', 'knitMustard', 'shirtBlue', 'gabardine', 'curtainBlack',
+  'apron', 'skinBrown', 'skinDeep', 'skinOlive', 'hairBlack', 'hairWhite', 'filmBase', 'liquidStop', 'glowAmber',
+  'glowNeon', 'glowBulb', 'glowWindow', 'glowDial',
 ] as const;
 export type MatName = (typeof MATS)[number];
 export interface Mats {

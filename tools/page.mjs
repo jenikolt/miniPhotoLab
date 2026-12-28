@@ -1,5 +1,5 @@
 // Общее для съёмки и проверок: очередь на два браузера и страница игры без сервера.
-import { openSync, closeSync, rmSync, statSync, readFileSync, existsSync } from 'node:fs';
+import { openSync, closeSync, rmSync, statSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { html, ROOT } from './bundle.mjs';
 /** Занять одно из двух мест; вернуть функцию освобождения. */
@@ -36,6 +36,11 @@ export async function attach(p, { js, css }) {
         body: html({ head: `<style>${css}</style>`, script: '<script src="/app.js"></script>' }),
       });
     if (u === '/app.js') return r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: js });
+    // кадр для съёмки приборов: первый готовый негатив
+    if (u === '/ny-frame') {
+      const list = readdirSync(path.join(ROOT, 'assets/photos/ny')).filter(f => f.endsWith('.webp') && !f.startsWith('contact'));
+      return r.fulfill({ contentType: 'text/plain', body: (process.env.FRAME ?? list[0] ?? '../paris/statue-industrie').replace('.webp', '') });
+    }
     const f = path.join(ROOT, 'assets', u);
     return existsSync(f) && statSync(f).isFile() ? r.fulfill({ body: readFileSync(f) }) : r.fulfill({ status: 404, body: '' });
   });

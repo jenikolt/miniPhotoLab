@@ -2,6 +2,7 @@
 import { wait } from '../../core/anim';
 import { btn, el, nextBtn } from '../../ui/dom';
 import { MODELS, plateOf } from './content';
+import { nav } from '../../shell/nav';
 import type { Kit } from './kit';
 import { FREE, restore, toStudio } from './run';
 import type { Job } from './store';
@@ -133,12 +134,14 @@ export function epilogue(k: Kit, w: Work, kept: boolean): Promise<void> {
   k.ctx.audio.loop('studio', 0);
   k.ctx.audio.music('finale');
   return new Promise(ok => {
-    const end = nextBtn('Вернуться в ателье', () => k.ui.closeModal());
+    // пластина уже в коробке: её можно напечатать в другом городе
+    const on = kept && Array.isArray(w.who) ? btn('Напечатать её в Нью-Йорке', () => nav.enter('ny'), 'ghost') : '',
+      end = nextBtn('Вернуться в ателье', () => k.ui.closeModal());
     k.ui.openModal({
       title: e.place,
       cls: 'wide late',
       firm: true,
-      body: [el('div', 'then', pic, el('div', '', ...e.lines.map(l => el('p', '', l)), el('p', 'big', e.last), el('div', 'acts', end)))],
+      body: [el('div', 'then', pic, el('div', '', ...e.lines.map(l => el('p', '', l)), el('p', 'big', e.last), el('div', 'acts', end, on)))],
       onClose: () => ok(),
     });
   });

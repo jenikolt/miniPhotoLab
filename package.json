@@ -10,7 +10,7 @@
     "serve": "node tools/serve.mjs",
     "shot": "node tools/shot.mjs",
     "test": "node --test qa/*.test.mjs",
-    "qa": "node qa/play.mjs",
+    "qa": "node qa/play.mjs && node qa/ny-play.mjs",
     "cpu": "node qa/cpu.mjs",
     "deploy": "node tools/deploy.mjs"
   },

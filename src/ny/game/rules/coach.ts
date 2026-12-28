@@ -4,7 +4,7 @@ import { BLANK, TONE } from './facts';
 import type { Live } from '../schema';
 type Of<S extends Live['step']> = Extract<Live, { step: S }>;
 /** Общие границы: ими же пользуется тест новичка. */
-export const READY = { focus: 0.1, on: 0.85, empty: 0.03, held: 0.12, deep: 0.36, heldMax: 0.5, added: 0.3, addedMax: 3, dev: 0.95, devMax: 1.6 };
+export const READY = { focus: 0.1, on: 0.85, empty: 0.03, held: 0.33, deep: 0.42, heldMax: 0.6, added: 0.3, addedMax: 3, dev: 0.95, devMax: 1.6 };
 function pick(s: Of<'pick'>) {
   if (s.marked) return `Кадр ${s.marked.n} отмечен. Идём к увеличителю`;
   const f = s.over;
@@ -28,14 +28,14 @@ function frame(s: Of<'frame'>) {
 function strip(s: Of<'strip'>) {
   if (s.phase === 'print') return s.band <= 0 ? 'Держите палец на полоске: свет горит, картон сам пойдёт дальше' : s.band < 4 ? 'Держите. Каждый следующий кусочек светится дольше' : 'Последний кусочек, самый долгий';
   if (s.phase === 'rock') return 'Полоска в проявителе. Пять кусочков темнеют по-разному';
-  return s.band < 0 ? 'Коснитесь кусочка, где главное не чёрное и не белёсое' : band(s.band, s.right);
+  return s.band < 0 ? 'Коснитесь кусочка, где чёрное уже чёрное, а рисунок ещё виден' : band(s.band, s.right);
 }
 export function band(i: number, right: number) {
   const d = i - right;
   if (d <= -2) return 'Почти белая бумага. Возьмите кусочек, где светили дольше';
-  if (d === -1) return 'Бледновато. Соседний, потемнее, держит лучше';
-  if (d === 0) return 'В самый раз: и светлое, и тёмное на месте. Берём';
-  if (d === 1) return 'Густо. Соседний, посветлее, вернее. Но дело вкуса';
+  if (d === -1) return 'Светло, но чёрное ещё серое. Соседний, потемнее, вернее';
+  if (d === 0) return 'В самый раз. Что темновато, потом достанем рукой. Берём';
+  if (d === 1) return 'Густо, рисунок уже тонет. Соседний, посветлее, вернее';
   return 'Всё провалилось в чёрное. Возьмите кусочек, где светили меньше';
 }
 function hand(s: Of<'hand'>) {

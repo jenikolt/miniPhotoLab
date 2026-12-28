@@ -1,12 +1,12 @@
 // Открытие выставки и подписи: всё из решений игрока. Гости приходят с улицы, у каждого свой повод посмотреть.
 import type { Frame, Line, Work } from '../schema';
 import { facts, hash, type Deed, type Facts } from '../rules/facts';
-type Key = Deed | 'fogged' | 'streaks' | 'soft' | 'weak' | 'dark' | 'pale' | 'halo' | 'blank' | 'hidden' | 'cropped' | 'heir' | 'again';
+type Key = Deed | 'weight' | 'fogged' | 'streaks' | 'soft' | 'weak' | 'dark' | 'pale' | 'halo' | 'blank' | 'hidden' | 'cropped' | 'heir' | 'again';
 /** Что сказать об этом снимке в первую очередь: сначала случай, который видно от двери, потом решения. */
 const ORDER: Deed[] = ['lit', 'opened', 'burned', 'left', 'tight', 'turned', 'hard', 'gentle', 'deep', 'bright', 'whole', 'bare'];
 const SPOILT = ['cropped', 'fogged', 'streaks', 'weak', 'soft', 'halo', 'dark', 'pale', 'hidden', 'blank'] as const;
 export function keysOf(w: Work, x: Facts): Key[] {
-  return [...(w.order === 'plate96' ? (['heir'] as const) : []), ...SPOILT.filter(k => x.flaws.includes(k)), ...ORDER.filter(k => x.deeds.includes(k)), ...(w.version > 1 ? (['again'] as const) : [])];
+  return [...(w.order === 'plate96' ? (['heir'] as const) : []), ...SPOILT.filter(k => x.flaws.includes(k)).map(k => (k === 'hidden' && w.order !== 'club' ? 'left' : k)), ...ORDER.filter(k => x.deeds.includes(k)).map(k => (k === 'burned' && x.light !== 'наверху' ? 'weight' : k)), ...(w.version > 1 ? (['again'] as const) : [])];
 }
 const QUOTES: Record<Key, string[]> = {
   lit: [
@@ -29,8 +29,12 @@ const QUOTES: Record<Key, string[]> = {
     'Наверху тут что-то собирается. Я бы на их месте взял зонт.',
     'Обычно я смотрю на людей. А тут первым делом посмотрела вверх.',
   ],
+  weight: [
+    'Светлое место, а не слепит. Глаз туда заходит и остаётся.',
+    'Я сперва решила, что там пусто. А там вон сколько всего.',
+  ],
   tight: [
-    'Так близко я стою к людям только в метро. И там мне неловко.',
+    'Так близко к чужому я стою только в метро. И там мне неловко.',
     'Хочется отойти на шаг, а отойти некуда. Стена. Здорово.',
     'Тут, наверное, что-то было по бокам. Но мне хватает и этого.',
   ],
@@ -76,7 +80,7 @@ const QUOTES: Record<Key, string[]> = {
   pale: ['Уже почти исчез. Хорошо, что я успела.', 'Как письмо, которое много раз читали.'],
   halo: ['Тут будто свечу поднесли. Не знаю, откуда, но поднесли.', 'Вот это пятно зачем? Я от него глаз не могу отвести.'],
   hidden: ['Лица не видно, а слышно. У вас радио играет?', 'Кто это в темноте? Мой брат тоже всегда так садится.'],
-  blank: ['Белый верх. У меня в окне так же: небо есть, а рассказать нечего.', 'Сверху пусто, снизу толкотня. Ну да, это наш город.'],
+  blank: ['Белое, и всё. У меня в окне так же: небо есть, а рассказать нечего.', 'Тут пусто, а рядом толкотня. Ну да, это наш город.'],
   cropped: ['Самое главное, по-моему, вышло за дверь. Подожду, вдруг вернётся.', 'Интересно, что было дальше, за краем. Это уже вторая серия?'],
   heir: ['Тысяча восемьсот девяносто шестой? А смотрит, будто мы встретились на лестнице.', 'Трещина сверху вниз, а смотреть не мешает. Как в нашем окне.'],
   again: ['Мне сказали, это не первый лист. А где первый? Хочу сравнить.', 'Перепечатывали? Правильно. Я письма тоже с первого раза не отправляю.'],
@@ -86,7 +90,8 @@ const DEED: Record<Key, [string, string]> = {
   lit: ['свет удержан кружком', 'достали из тени'],
   opened: ['тёмное приоткрыто', 'тёмное открыто'],
   left: ['темноту оставили', 'есть темнота'],
-  burned: ['светлому дали вес', 'небо весомее'],
+  burned: ['небу дали вес', 'небо весомее'],
+  weight: ['светлому дали вес', 'светлое весомее'],
   tight: ['подошли вплотную', 'ближе'],
   turned: ['лист повернули', 'повёрнуто'],
   hard: ['синее стекло, жёстко', 'жёстко'],
@@ -103,7 +108,7 @@ const DEED: Record<Key, [string, string]> = {
   pale: ['почти растаял', 'бледно'],
   halo: ['след руки виден', 'след руки'],
   hidden: ['главное в темноте', 'в темноте'],
-  blank: ['небо осталось белым', 'белый верх'],
+  blank: ['светлое осталось белым', 'есть белое'],
   cropped: ['главное за краем', 'за краем'],
   heir: ['с трещиной', 'с трещиной'],
   again: ['второй взгляд', 'ещё раз'],
@@ -125,6 +130,7 @@ export function caption(w: Work, f: Frame): string {
 }
 type Item = { w: Work; f: Frame; x: Facts; keys: Key[] };
 const quoted = (i: Item) => `«${i.f.title.split(/[,:]/)[0]}»`;
+const ROOM = ['Пальто сложили на стол, стаканчики поставили на подоконник.', 'Стульев не хватило, но никто и не садится.', 'Поезд прошёл, стёкла дрогнули, никто не обернулся.', 'Кто-то принёс пончики и держит их подальше от стены.'];
 const NUM = ['ноль', 'один', 'два', 'три', 'четыре', 'пять', 'шесть'];
 const say = (t: string, x: Facts) => t.replace('{dark}', x.dark);
 /** Что осталось в негативе: последняя мысль о снимке, где решение было самым сильным. */
@@ -134,7 +140,8 @@ function rest(i: Item): string {
   if (d.includes('left') || i.x.flaws.includes('hidden')) return `Негатив ${quoted(i)} вернулся в конверт. То, что вы оставили в темноте, на нём есть.`;
   if (d.includes('tight') || d.includes('turned')) return `Негатив ${quoted(i)} вернулся в конверт. Всё, что вы отрезали, по-прежнему там.`;
   if (d.includes('lit') || d.includes('opened')) return `Негатив ${quoted(i)} вернулся в конверт. Свет, который вы придержали, остался только на листе.`;
-  if (d.includes('burned')) return `Негатив ${quoted(i)} вернулся в конверт. Небо на нём прежнее. Тяжёлым его сделали вы.`;
+  if (i.keys.includes('weight')) return `Негатив ${quoted(i)} вернулся в конверт. Светлое на нём прежнее. Весомым его сделали вы.`;
+  if (i.keys.includes('burned')) return `Негатив ${quoted(i)} вернулся в конверт. Небо на нём прежнее. Тяжёлым его сделали вы.`;
   return `Негатив ${quoted(i)} вернулся в конверт. Завтра из него можно напечатать совсем другой вечер.`;
 }
 export function show(list: { w: Work; f: Frame }[]): { title: string; lines: string[]; quotes: Line[]; last: string } {
@@ -149,7 +156,7 @@ export function show(list: { w: Work; f: Frame }[]): { title: string; lines: str
     shown = has('lit', 'opened'),
     sky = has('burned'),
     cut = has('tight', 'turned', 'cropped'),
-    entire = has('whole'),
+    entire = has('whole').filter(i => i.f.id !== cut[0]?.f.id),
     redo = all.filter(i => i.w.version > 1),
     sheets = all.reduce((a, i) => a + i.w.version, 0),
     seed = hash(all.map(i => i.w.id).join()),
@@ -165,12 +172,12 @@ export function show(list: { w: Work; f: Frame }[]): { title: string; lines: str
     ],
     best = score.sort((a, b) => b[0] - a[0])[0],
     title = n > 1 && best[0] >= n / 2 ? best[1] : n === 1 ? 'Выставка одного снимка' : 'Негатив один';
-  lines.push(n === 1 ? 'На проволоке один снимок. Зато к нему не протолкнуться.' : `На проволоке ${n === 2 ? 'два снимка' : n < 5 ? `${NUM[n]} снимка` : `${NUM[n]} снимков`}. Пальто сложили на стол, стаканчики поставили на подоконник.`);
+  lines.push(n === 1 ? 'На проволоке один снимок. Зато к нему не протолкнуться.' : `На проволоке ${n === 2 ? 'два снимка' : n < 5 ? `${NUM[n]} снимка` : `${NUM[n]} снимков`}. ${ROOM[seed % ROOM.length]}`);
   const two = kept[0] && shown.find(i => i !== kept[0]);
   if (two) lines.push(`У снимка ${quoted(kept[0])} молчат, у ${quoted(two)} разговаривают. Темнота и свет, оба ваши.`);
   else if (kept[0]) lines.push(`К снимку ${quoted(kept[0])} подходят вплотную: вы оставили там темноту, и в неё заглядывают.`);
   else if (shown[0]) lines.push(`У снимка ${quoted(shown[0])} никто не щурится. Вы придержали там свет, и всё видно.`);
-  if (sky[0]) lines.push(`Перед снимком ${quoted(sky[0])} кто-то поднимает воротник. Светлое там теперь с весом.`);
+  if (sky[0]) lines.push(`Перед снимком ${quoted(sky[0])} кто-то поднимает воротник. Небо там теперь с весом.`);
   if (cut[0] && entire[0]) lines.push(`${quoted(cut[0])} вы обрезали, ${quoted(entire[0])} оставили целиком. Сол и Нелл меняются местами и опять спорят.`);
   else if (cut[0]) lines.push(`Нелл рассказывает всем, что осталось за краем снимка ${quoted(cut[0])}. Сол просит её не рассказывать.`);
   else if (entire[0] && n > 1) lines.push('Сол ходит вдоль стены с ладонью у глаз и мысленно всё обрезает.');

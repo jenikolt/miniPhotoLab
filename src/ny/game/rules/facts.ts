@@ -48,8 +48,8 @@ export function facts(w: Work, f: Frame, order: OrderId = w.order): Facts {
     weak = w.dev < 0.72,
     fog = w.flash > 0.05,
     on = s.main.on >= 0.6,
-    dark = on && m < tone * 0.4,
-    pale = on && !halo && m > Math.max(0.6, tone * 1.8);
+    dark = on && m < (self ? Math.min(tone * 0.4, (f.tone ?? TONE) * 0.7) : tone * 0.4),
+    pale = on && !halo && !(self && risen) && m > Math.max(0.5, tone * 1.8);
   // сначала то, что испортило весь лист
   add(!on, 'cropped');
   add(fog, 'fogged');
@@ -61,7 +61,7 @@ export function facts(w: Work, f: Frame, order: OrderId = w.order): Facts {
   add(!!halo, 'halo');
   if (!fog && !weak && !dark && !pale && on) {
     add(!!d && (self ? m < tone * 0.62 : order !== 'plate96' && d.mean < 0.05), 'hidden');
-    add(!!b && order !== 'plate96' && b.mean > BLANK, 'blank');
+    add(!!b && order !== 'plate96' && (b.mean > BLANK || (b.hi > 0.895 && !w.strokes.some(q => q.kind === 'burn'))), 'blank');
     add(s.range < (w.filter <= 3 ? 0.62 : 0.5), 'flat');
     add(w.filter >= 7 && (s.black > 0.1 || (w.filter === 10 && s.range > 0.84) || (!b && s.white > 0.5)), 'harsh');
   }
@@ -73,8 +73,8 @@ export function facts(w: Work, f: Frame, order: OrderId = w.order): Facts {
   did(risen && !self && !halo, 'opened');
   did(!!d && !risen && !self && d.mean < 0.12, 'left');
   did(sunk && !halo, 'burned');
-  did(on && m >= tone * 0.4 && m < tone * 0.72, 'deep');
-  did(on && m > tone * 1.4 && !pale, 'bright');
+  did(on && !dark && m < tone * 0.72, 'deep');
+  did(on && m > tone * 1.4 + 0.05 && !pale, 'bright');
   did(w.crop.zoom > 1.4, 'tight');
   did(w.crop.turned === flat, 'turned');
   did(w.filter >= 7, 'hard');

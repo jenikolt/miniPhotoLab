@@ -11,7 +11,7 @@ function strip(need: number, seed: number) {
   return { steps: [0, 1, 2, 3, 4].map(i => need * STEP ** (i - right)), right };
 }
 function filter(n: FilterId, s: Stats, f: Frame): string {
-  const sky = f.burn.length > 0 && (s.burn[0]?.mean ?? 0) > BLANK;
+  const sky = f.burn.length > 0 && ((s.burn[0]?.mean ?? 0) > BLANK || (s.burn[0]?.hi ?? 0) > 0.895);
   if (n < 5) {
     if (s.range < 0.62) return 'Мягко, даже вяло: рисунок есть везде, а чёрного нет';
     if (f.burn.length && !sky) return 'Мягко: в светлом появился рисунок, и земля не провалилась';

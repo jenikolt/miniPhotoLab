@@ -59,28 +59,29 @@ void main() {
   if ( uMode == 3 ) {
     vec2 p = uView.xy + ( uv - 0.5 ) * uView.zw; float r = length( vUv - 0.5 ) * 2.0;
     vec3 c = contact( p ); if ( uView.z < 0.9 ) c *= 1.0 - 0.5 * smoothstep( 0.72, 1.0, r );
-    gl_FragColor = vec4( pow( c, vec3( 1.0 / 2.2 ) ), 1.0 ); return;
+    gl_FragColor = vec4( c, 1.0 ); return;
   }
   if ( uMode == 2 ) {
     /* глазок: сильно увеличенная середина, видно само зерно */
     vec2 p = uv - 0.5; float r = length( p ) * 2.0; vec2 q = uCrop.xy + p * uCrop.zw * 0.16; float D = film( q, uSoft ), n = 0.0; vec2 g = q * vec2( uNegRatio, 1.0 ) * 760.0;
     float s = uSoft * 3.4; for ( int i = 0; i < 9; i ++ ) { float a = float( i ) * 2.4, k = sqrt( float( i ) / 9.0 ) * s; n += vnoise( g + vec2( cos( a ), sin( a ) ) * k ) - 0.5; } n /= 9.0;
-    float t = pow( 10.0, -clamp( D + n * 1.5, 0.0, 2.2 ) ); vec3 c = uTint * ( 0.06 + 1.1 * t ) * smoothstep( 1.0, 0.93, r ); gl_FragColor = vec4( pow( c, vec3( 1.0 / 2.2 ) ), 1.0 ); return;
+    float t = pow( 10.0, -clamp( D + n * 1.5, 0.0, 2.2 ) ); vec3 c = uTint * ( 0.06 + 1.1 * t ) * smoothstep( 1.0, 0.93, r ); gl_FragColor = vec4( c, 1.0 ); return;
   }
   if ( uMode == 4 ) {
     float b = floor( uv.x * 5.0 ), f = fract( uv.x * 5.0 ); vec2 q = uBand.xy + ( vec2( f, uv.y ) - 0.5 ) * uBand.zw;
     bool on = uHas > 0.5 && q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0; float D = film( q, 0.0 ), T = uSteps[ int( b ) ];
     float P = on && T > 0.0 ? density( log( T * uLight ) * 0.4342945 + 0.85 - D - grain( q, D, 0.0 ), uGrades[ int( b ) ], uDev, uFlash ) : density( -9.0, uS, uDev, uFlash );
-    vec3 c = paper( P, uv ); c = mix( c, vec3( 0.9 ), step( abs( f - 0.5 ), 0.5 ) * step( 0.494, abs( f - 0.5 ) ) * step( 0.02, uDev ) ); gl_FragColor = vec4( pow( c, vec3( 1.0 / 2.2 ) ), 1.0 ); return;
+    vec3 c = paper( P, uv ); c = mix( c, vec3( 0.9 ), step( abs( f - 0.5 ), 0.5 ) * step( 0.494, abs( f - 0.5 ) ) * step( 0.02, uDev ) ); gl_FragColor = vec4( c, 1.0 ); return;
   }
   vec2 q = uCrop.xy + ( uv - 0.5 ) * uCrop.zw; bool on = uHas > 0.5 && q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0;
   float D = on ? film( q, uSoft ) : 9.0;
   if ( uMode == 1 ) {
     /* луч: негатив на белом листе, тёмное и светлое наоборот */
     float t = on ? pow( 10.0, -( D + grain( q, D, uSoft ) ) ) : uHas > 0.5 ? 0.0 : 0.8; vec2 c = uv - 0.5; float v = 1.0 - 0.5 * dot( c, c );
-    vec3 k = uTint * t * v * uGlow * shadow( uv ); gl_FragColor = vec4( pow( clamp( k, 0.0, 1.0 ), vec3( 1.0 / 2.2 ) ), 1.0 ); return;
+    vec3 k = uTint * t * v * uGlow * shadow( uv ); gl_FragColor = vec4( clamp( k, 0.0, 1.0 ), 1.0 ); return;
   }
   float T = texture2D( tMap, uv ).r, t = develop( uv ), x = on && T > 0.0 ? log( T * uLight ) * 0.4342945 + 0.85 - D - grain( q, D, uSoft ) : -9.0;
   float P = density( x, uS, t, uFlash * ( 0.75 + 0.5 * vnoise( uv * 3.0 + 4.0 ) ) );
-  gl_FragColor = vec4( pow( paper( P, uv ), vec3( 1.0 / 2.2 ) ), 1.0 );
+  // цель хранит sRGB и кодирует сама: здесь только линейный свет
+  gl_FragColor = vec4( paper( P, uv ), 1.0 );
 }`;

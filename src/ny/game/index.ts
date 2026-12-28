@@ -5,7 +5,9 @@ import { applySettings, menu } from '../../game/menu';
 import { btn, nextBtn } from '../../ui/dom';
 import type { Ctx, Part, PersonId } from '../types';
 import { book, desk, show } from './desk';
-import { createKit, type Live } from './kit';
+import { createKit, spots, type Live } from './kit';
+import { light } from './steps/frame';
+import { ROLLS } from '../photo';
 import { run } from './run';
 import { createStore, newJob, type Job } from './store';
 const NAMES: Record<PersonId, string> = { mae: 'Мэй, дежурная', sol: 'Сол, печатник', nell: 'Нелл, ученица', guest: 'Гость с пластиной' };
@@ -135,7 +137,8 @@ export function createGame(ctx: Ctx): Part {
   title(store.job());
   void k.wall.load();
   (window as unknown as { __game: unknown }).__game = {
-    k, store, newJob,
+    k, store, newJob, light, spots,
+    photos: async () => ({ frames: ROLLS }),
     get job() {
       return job;
     },

@@ -1,9 +1,9 @@
 {
   "name": "mini-photo-lab",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Скрытое изображение. Фотоателье в Париже 1896 года: 3D-миниатюра на three.js, PWA",
+  "description": "Скрытое изображение. Париж 1896 года и Нью-Йорк 1948-го: старые фотомастерские, 3D-миниатюра на three.js, PWA",
   "scripts": {
     "check": "tsc --noEmit",
     "build": "node tools/build.mjs",
@@ -17,7 +17,9 @@
   "devDependencies": {
     "@fontsource/alegreya-sans": "^5.3.1",
     "@fontsource/marck-script": "^5.3.1",
+    "@fontsource/neucha": "^6.0.0",
     "@fontsource/old-standard-tt": "^5.3.1",
+    "@fontsource/oswald": "^6.0.1",
     "@types/three": "^0.188.0",
     "esbuild": "^0.28.2",
     "playwright-core": "^1.66.1",

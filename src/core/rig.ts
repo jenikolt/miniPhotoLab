@@ -1,14 +1,11 @@
 import * as THREE from 'three';
-import type { Ctx, PoseId, Rig as IRig } from './types';
-import { POSES, type Pose, type V3 } from './layout';
+import type { City, Ctx, Pose, Rig as IRig, V3 } from './types';
 import { FOV, type Stage } from './stage';
 import { clamp, damp } from './anim';
-/** Общий вид: можно подъехать близко и двигать. */
-const HALL = new Set<PoseId>(['home', 'title']);
 const T2 = 2 * Math.tan((FOV * Math.PI) / 360);
 /** Камера макета: вращается вокруг точки позы, приближается, сдвигается. Сама не движется, пока игрок работает. */
 export class Rig implements IRig {
-  pose: PoseId = 'title';
+  pose = 'title';
   /** Игрок покрутил камеру сам: при смене размера экрана вид не сбрасывается. */
   manual = false;
   private cur = { t: new THREE.Vector3(), az: 0, el: 0, d: 40 };
@@ -21,6 +18,7 @@ export class Rig implements IRig {
   constructor(
     private ctx: Ctx,
     private stage: Stage,
+    private city: Pick<City, 'poses' | 'hall'>,
   ) {
     this.place('title');
   }
@@ -38,28 +36,28 @@ export class Rig implements IRig {
     // решает экран, а не свободная часть: иначе высота панели меняла бы ракурс
     return innerWidth < innerHeight;
   }
-  private center(p: PoseId): V3 {
-    const v: Pose = POSES[p];
+  private center(p: string): V3 {
+    const v: Pose = this.city.poses[p];
     return (this.tall && v.tall?.t) || v.t;
   }
   /** Расстояние, с которого поза целиком входит в свободную часть экрана. */
-  private fit(p: PoseId) {
-    const v: Pose = POSES[p],
+  private fit(p: string) {
+    const v: Pose = this.city.poses[p],
       f = this.stage.free,
       tall = this.tall ? v.tall : undefined,
       w = tall?.w ?? (this.tall && v.pw ? v.pw : v.w),
       h = tall?.h ?? v.h;
     return Math.max((w * innerHeight) / (T2 * f.w), (h * innerHeight) / (T2 * f.h));
   }
-  private aim(p: PoseId) {
-    const v: Pose = POSES[p];
+  private aim(p: string) {
+    const v: Pose = this.city.poses[p];
     this.goal.t.set(...this.center(p));
     this.goal.az = v.az;
     this.goal.el = v.el;
     this.goal.d = this.base = this.fit(p);
     this.manual = false;
   }
-  place(p: PoseId) {
+  place(p: string) {
     this.pose = p;
     this.aim(p);
     Object.assign(this.cur, { az: this.goal.az, el: this.goal.el, d: this.goal.d });
@@ -72,7 +70,7 @@ export class Rig implements IRig {
     this.waiters = [];
     w.forEach(f => f());
   }
-  async go(p: PoseId, o: { instant?: boolean } = {}) {
+  async go(p: string, o: { instant?: boolean } = {}) {
     const from = this.pose;
     this.release();
     if (o.instant) this.place(p);
@@ -93,7 +91,7 @@ export class Rig implements IRig {
     this.base = d;
   }
   orbit(dx: number, dy: number) {
-    const v = POSES[this.pose];
+    const v = this.city.poses[this.pose];
     this.manual = true;
     this.speed = 14;
     this.goal.az = clamp(this.goal.az - dx * 0.005, v.az - v.lim[0], v.az + v.lim[0]);
@@ -102,7 +100,7 @@ export class Rig implements IRig {
   zoom(k: number) {
     this.manual = true;
     this.speed = 12;
-    const hall = HALL.has(this.pose);
+    const hall = this.city.hall.has(this.pose);
     this.goal.d = clamp(this.goal.d * k, this.base * (hall ? 0.16 : 0.4), this.base * (hall ? 1.12 : 1.8));
   }
   pan(dx: number, dy: number) {
@@ -112,7 +110,7 @@ export class Rig implements IRig {
       c = Math.cos(this.cur.az),
       n = Math.sin(this.cur.az),
       at = this.center(this.pose),
-      v = POSES[this.pose],
+      v = this.city.poses[this.pose],
       rx = v.w * 0.42,
       rz = Math.min(3, v.w * 0.32),
       g = this.goal.t;

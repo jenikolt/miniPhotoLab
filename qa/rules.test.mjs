@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { build } from 'esbuild';
 
-const src = fileURLToPath(new URL('../src/', import.meta.url));
-const mods = { R: 'game/rules/index', Co: 'game/rules/coach', Ca: 'game/rules/causes', K: 'game/rules/contrast', F: 'game/rules/fidget', C: 'game/content/index', CT: 'game/content/causes', Cl: 'game/content/clients', S: 'game/schema', M: 'photo/model', L: 'core/layout' };
+const src = fileURLToPath(new URL('../src/paris/', import.meta.url));
+const mods = { R: 'game/rules/index', Co: 'game/rules/coach', Ca: 'game/rules/causes', K: 'game/rules/contrast', F: 'game/rules/fidget', C: 'game/content/index', CT: 'game/content/causes', Cl: 'game/content/clients', S: 'game/schema', M: 'photo/model', L: 'layout' };
 const out = await build({ stdin: { contents: Object.entries(mods).map(([k, p]) => `export * as ${k} from './${p}';`).join('\n'), resolveDir: src }, bundle: true, write: false, format: 'esm', logLevel: 'error' });
 const G = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
 const { rules } = G.R, { content } = G.C, { READY } = G.Co, { through, shine, sunFor, measure, density, enc, FRESH, HARD } = G.M;
@@ -260,7 +260,7 @@ test('совет по негативу помогает и не спорит с 
 
 /* ---------- старые пластины: настоящие файлы ---------- */
 async function plate(name, dead) {
-  const file = new URL(`../assets/photos/${name}.webp`, import.meta.url), img = sharp(fileURLToPath(file)), m = await img.metadata(),
+  const file = new URL(`../assets/photos/paris/${name}.webp`, import.meta.url), img = sharp(fileURLToPath(file)), m = await img.metadata(),
     [W, H] = m.width > m.height ? [75, 54] : [54, 75], b = await img.resize(W, H, { fit: 'cover' }).greyscale().raw().toBuffer(),
     px = [...b].map(i => Math.round(((Math.log10((Math.pow(i / 255, 2.2) * 0.93 + 0.012) / 0.24) * 0.92 + 2.4) / 4) * 255) / 255), face = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (((x + 0.5) / W - 0.5) ** 2 + ((y + 0.5) / H - 0.5) ** 2 < 0.16) face.push(y * W + x);
@@ -367,7 +367,7 @@ test('тексты на месте, ссылки верны, длины в пр�
     o.sitters.forEach(x => assert.ok(G.L.SITTERS.includes(x)));
   }
   for (const m of Object.values(G.C.MODELS)) { len(m.sub, 60, m.name); len(m.line.text, 90, m.name); }
-  for (const p of ORDERS.plate.plates) { assert.ok(existsSync(new URL(`../assets/photos/${p}.webp`, import.meta.url)), p); len(G.C.plateOf(p).note, 90, p); }
+  for (const p of ORDERS.plate.plates) { assert.ok(existsSync(new URL(`../assets/photos/paris/${p}.webp`, import.meta.url)), p); len(G.C.plateOf(p).note, 90, p); }
   for (const c of CARDS) { len(c.phrase, 110, c.id); len(c.text, 300, c.id); for (const k of ['real', 'game']) if (c[k]) len(c[k], 130, c.id); }
   CHATTER.forEach(t => len(t, 90, 'мадам')); UI.simplifications.forEach(t => len(t, 110, 'упрощения'));
   len(UI.lead, 100, 'lead'); len(UI.desk.line, 90, 'desk'); len(UI.box.line, 90, 'box'); len(UI.box.why, 110, 'box');

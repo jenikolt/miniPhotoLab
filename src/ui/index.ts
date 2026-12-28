@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Ctx, PersonId, UI } from '../core/types';
+import type { Ctx, UI } from '../core/types';
 import type { Stage } from '../core/stage';
 import type { Rig } from '../core/rig';
 import { $, el, html } from './dom';
@@ -47,7 +47,7 @@ export interface UIRoot extends UI {
   lefty(on: boolean): void;
   layout(): void;
 }
-export function createUI(ctx: Ctx, stage: Stage): UIRoot {
+export function createUI(ctx: Ctx, stage: Stage, words: { home: string }): UIRoot {
   const nop = () => {},
     panel = $('panel'),
     body = $('body'),
@@ -61,7 +61,7 @@ export function createUI(ctx: Ctx, stage: Stage): UIRoot {
   const nav = $('nav'),
     navBtn: Record<string, HTMLButtonElement> = {};
   for (const [id, label, key] of [
-    ['home', 'Всё ателье', 'H'],
+    ['home', words.home, 'H'],
     ['book', 'Записная книжка', 'N'],
     ['mute', 'Звук', 'M'],
     ['menu', 'Меню', ''],
@@ -79,7 +79,7 @@ export function createUI(ctx: Ctx, stage: Stage): UIRoot {
   }
   hintEl.innerHTML = ICON.hand;
   let bubT = 0,
-    bubWho: PersonId = 'perrin',
+    bubWho = '',
     toastT = 0,
     hint: Hint | null = null,
     lineEl: HTMLElement | null = null,
@@ -95,7 +95,7 @@ export function createUI(ctx: Ctx, stage: Stage): UIRoot {
       ($('loadbar').firstElementChild as HTMLElement).style.transform = `scaleX(${k})`;
     },
     ready() {
-      $('load').hidden = true;
+      $('start').classList.add('gone');
       $('starts').hidden = false;
       document.body.classList.add('ready');
       ui.layout();
@@ -125,7 +125,7 @@ export function createUI(ctx: Ctx, stage: Stage): UIRoot {
       toast.classList.add('show');
       toastT = ms / 1000;
     },
-    say(text, sec = Math.max(3.2, text.length * 0.07), who = 'perrin') {
+    say(text, sec = Math.max(3.2, text.length * 0.07), who = '') {
       bubble.textContent = text;
       bubble.classList.add('show');
       bubT = sec;
@@ -153,7 +153,7 @@ export function createUI(ctx: Ctx, stage: Stage): UIRoot {
       }
       if (bubT <= 0) return;
       if ((bubT -= dt) <= 0) return bubble.classList.remove('show');
-      v.copy(ctx.entities.people.head(bubWho)).project(ctx.camera);
+      v.copy(ctx.entities.people.head(bubWho || ctx.host)).project(ctx.camera);
       const w = bubble.offsetWidth / 2 + 8,
         h = bubble.offsetHeight,
         sx = (v.x * 0.5 + 0.5) * innerWidth,

@@ -241,7 +241,7 @@ def rug():
     ys = np.arange(H)[:, None]
     a = im * (1 + f * .07 + wear * .05 + .05 * np.sin(ys * np.pi * .66))[..., None]
     a = a * .93 + a.mean(-1, keepdims=True) * .09
-    p = os.path.join(OUT, 'rug.webp')
+    p = os.path.join(OUT, 'paris', 'rug.webp')
     Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8')).save(p, quality=78, method=6)
     print('rug', os.path.getsize(p) // 1024, 'КБ')
 

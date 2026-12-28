@@ -1,7 +1,8 @@
 # build.py — сборка наборов моделей (общий для модельеров А и Б). Фоновый запуск через run.sh:
-#   sh tools/blender/run.sh studio                                       записать assets/models/studio.glb
+#   sh tools/blender/run.sh studio                                       записать assets/models/paris/studio.glb
 #   sh tools/blender/run.sh people --only=perrin --sheet=op --yaw=180   собрать и снять лист qa/tmp/model/op.png (GLB не пишется)
 # Модели набора ищутся в файлах со своей приставкой: s_*.py — studio, l_*.py — lab, da_*.py — decora, db_*.py — decorb, p_*.py — people.
+# Нью-Йорк: nr_*.py — ny-room, nl_*.py — ny-lab, na_*.py — ny-decora, nb_*.py — ny-decorb, np_*.py — ny-people; пишутся в assets/models/ny/<имя без ny->.glb.
 #   --cols=3 --px=420 --pitch=20 --per=12 — вид листа; --yaw=0,120,240 — несколько листов; --stat — расход вершин; --dir=папка в qa/tmp
 # skip.json — модели, которых игра не использует: в GLB не пишутся, но через --only собираются и снимаются
 import glob
@@ -13,6 +14,7 @@ import time
 HERE = globals().get('HERE') or os.path.dirname(os.path.abspath(__file__)).replace('\\', '/')
 ROOT = os.path.dirname(os.path.dirname(HERE)).replace('\\', '/')
 FILES = dict(studio='s', lab='l', decora='da', decorb='db', people='p')  # набор → приставка файлов
+FILES.update({'ny-room': 'nr', 'ny-lab': 'nl', 'ny-decora': 'na', 'ny-decorb': 'nb', 'ny-people': 'np'})
 
 
 def main(argv):
@@ -50,8 +52,9 @@ def main(argv):
         if 'stat' in opt:
             g['stat'](names)
         if not only and names:
-            os.makedirs(ROOT + '/assets/models', exist_ok=True)
-            g['write_glb'](f'{ROOT}/assets/models/{pack}.glb', names)
+            city, file = ('ny', pack[3:]) if pack.startswith('ny-') else ('paris', pack)
+            os.makedirs(f'{ROOT}/assets/models/{city}', exist_ok=True)
+            g['write_glb'](f'{ROOT}/assets/models/{city}/{file}.glb', names)
     if g['FLIPS']:
         print('вывернутые тела исправлены:', sorted(set(g['FLIPS'])))
     print(f'готово за {time.time() - t:.1f} с')

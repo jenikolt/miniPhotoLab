@@ -14,9 +14,15 @@ importers:
       '@fontsource/marck-script':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/neucha':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/old-standard-tt':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/oswald':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@types/three':
         specifier: ^0.188.0
         version: 0.188.0
@@ -209,8 +215,14 @@ packages:
   '@fontsource/marck-script@5.3.1':
     resolution: {integrity: sha512-SjfxAE6wYSLUpckaW4TL4Hlun2/otkETz/7ej6gfiNSK2jv4D6q2ZQoIQmfnZt4kZEfYFDEsLKSO+qxqYpDovg==}
 
+  '@fontsource/neucha@6.0.0':
+    resolution: {integrity: sha512-psv/CDG4jbnJdGhInEe42MD9uH1LDAAKYmQWzD9b57DoFi42zRfnzLyrhyNa2Pp5PKlY8AFinFbXfHmEOp2ndQ==}
+
   '@fontsource/old-standard-tt@5.3.1':
     resolution: {integrity: sha512-8Yo61jl479XLeEOxOMBDKff0v3hw8LcrXwt5NQ9pXcCZmpwv5/cd4sz92s5q5izAjOclJNJ+cxsMGkd0wJLTYQ==}
+
+  '@fontsource/oswald@6.0.1':
+    resolution: {integrity: sha512-vt44zLwqbgalsA6uAcAaH6EwWaj4acHJ7A7r7NmhBXC2lUQtmSzZSp7NdDRwx1EhIkQEYDK9CdgEpEca1G2c7Q==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -653,7 +665,11 @@ snapshots:
 
   '@fontsource/marck-script@5.3.1': {}
 
+  '@fontsource/neucha@6.0.0': {}
+
   '@fontsource/old-standard-tt@5.3.1': {}
+
+  '@fontsource/oswald@6.0.1': {}
 
   '@img/colour@1.1.0': {}
 

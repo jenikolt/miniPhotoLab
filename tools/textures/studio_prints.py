@@ -1,4 +1,4 @@
-"""Лист портретов для стен ателье: assets/textures/studio-prints.webp, серый, 6×5 карточек 208×288.
+"""Лист портретов для стен ателье: assets/textures/paris/studio-prints.webp, серый, 6×5 карточек 208×288.
 Портреты снимает sh tools/blender/run.sh decora --only=- --prints=all (qa/tmp/prints), виды Парижа — CC0, см. docs/ASSETS.md.
 Старение здесь: кривая пластины, затемнённые края, зерно, пылинки. Тон накладывает игра. Порядок карточек повторён в src/decor/studio-prints.ts."""
 import glob
@@ -24,7 +24,7 @@ def grey(f):
 
 def load(n):
     if n in VIEWS:
-        return grey(f'{ROOT}/assets/photos/{n}.webp')
+        return grey(f'{ROOT}/assets/photos/paris/{n}.webp')
     a = [grey(q) for q in sorted(glob.glob(f'{ROOT}/qa/tmp/prints/{n}-?.png')) or [f'{ROOT}/qa/tmp/prints/{n}.png']]
     # вертелся: выдержка сложила все положения, дольше всего он просидел в середине
     k = np.array([.16, .2, .3, .2, .14][: len(a)])
@@ -60,6 +60,6 @@ names = ORDER + VIEWS
 S = np.zeros((H * -(-len(names) // COLS), W * COLS))
 for i, n in enumerate(names):
     S[i // COLS * H : (i // COLS + 1) * H, i % COLS * W : (i % COLS + 1) * W] = age(load(n), i, n in VIEWS)
-out = f'{ROOT}/assets/textures/studio-prints.webp'
+out = f'{ROOT}/assets/textures/paris/studio-prints.webp'
 Image.fromarray((S * 255).astype('uint8')).convert('RGB').save(out, quality=82, method=6)
 print(out, os.path.getsize(out) // 1024, 'КБ')

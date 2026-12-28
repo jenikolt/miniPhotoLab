@@ -6,9 +6,8 @@ export interface Post {
   resize(w: number, h: number, pr: number): void;
   render(dt: number): void;
 }
-/** Общая яркость: дневной глаз и глаз, привыкший к рубиновому свету. */
-export const EXPO = { day: 1.0, dark: 2.1 };
-export function createPost(ctx: Ctx): Post {
+/** EXPO — общая яркость: обычный глаз и глаз, привыкший к темноте. */
+export function createPost(ctx: Ctx, EXPO: { day: number; dark: number }): Post {
   const { renderer: r, scene, camera, quality: q, env } = ctx,
     expo = () => EXPO.day + (EXPO.dark - EXPO.day) * env.eye;
   scene.userData.expo = EXPO;

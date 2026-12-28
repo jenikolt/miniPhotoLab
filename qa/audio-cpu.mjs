@@ -17,7 +17,7 @@ const js = (
     minify: true,
   })
 ).outputFiles[0].text;
-const only = (await build({ entryPoints: ['src/audio/index.ts'], bundle: true, write: false, format: 'iife', minify: true })).outputFiles[0]
+const only = (await build({ entryPoints: ['src/paris/audio/index.ts'], bundle: true, write: false, format: 'iife', minify: true })).outputFiles[0]
   .text;
 console.log('код, КБ', (only.length / 1024).toFixed(0));
 const free = await slot();

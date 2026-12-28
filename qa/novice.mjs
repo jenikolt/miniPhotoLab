@@ -20,7 +20,7 @@ try {
   p.on('pageerror', e => errs.push(e.stack?.slice(0, 400)));
   p.on('console', m => m.type() === 'error' && !/404/.test(m.text()) && errs.push(m.text().slice(0, 300)));
   await attach(p, built);
-  await p.goto(`http://qa.local/?qa&quality=${a.quality ?? 1}`);
+  await p.goto(`http://qa.local/?qa&quality=${a.quality ?? 1}&city=paris`);
   await p.waitForFunction(() => document.body.dataset.ready, null, { timeout: 60000 });
   let clock = 0;
   const live = sec => (

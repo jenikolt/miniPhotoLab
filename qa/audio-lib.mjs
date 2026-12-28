@@ -1,4 +1,4 @@
-// Общее для проверок звука: сборка модуля, настоящие записи из assets/audio (раскодирует ffmpeg), измерения, поддельный Web Audio.
+// Общее для проверок звука: сборка модуля, настоящие записи из assets/audio/paris (раскодирует ffmpeg), измерения, поддельный Web Audio.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -11,8 +11,8 @@ const root = fileURLToPath(new URL('..', import.meta.url)),
     stdin: {
       contents:
         ['bank', 'tunes', 'instruments', 'chimes', 'speaker', 'loops', 'sound', 'hand', 'places', 'life']
-          .map(n => `export * from './audio/${n}';`)
-          .join('') + `export { Emitter } from './core/events';export { POSES } from './core/layout';`,
+          .map(n => `export * from './paris/audio/${n}';`)
+          .join('') + `export { Emitter } from './core/events';export { POSES } from './paris/layout';`,
       resolveDir: root + 'src',
     },
     bundle: true,
@@ -20,12 +20,12 @@ const root = fileURLToPath(new URL('..', import.meta.url)),
     format: 'esm',
     logLevel: 'error',
   }),
-  types = readFileSync(root + 'src/core/types.ts', 'utf8'),
+  types = readFileSync(root + 'src/paris/types.ts', 'utf8'),
   names = m => [...m[1].matchAll(/'(\w+)'/g)].map(m => m[1]);
 export const A = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64')),
   SOUNDS = names(types.match(/SOUNDS = \[([\s\S]*?)\] as/)),
   LOOPS = names(types.match(/type LoopName =([\s\S]*?);/)),
-  MOODS = names(types.match(/type Mood =([\s\S]*?);/)),
+  MOODS = names(readFileSync(root + 'src/core/types.ts', 'utf8').match(/type Mood =([\s\S]*?);/)),
   PEOPLE = A.TALKERS;
 const packs = new Map();
 /** Раскодировать набор: как в игре, но через ffmpeg. */
@@ -34,7 +34,7 @@ export function decode(name) {
     const { rate } = A.PACKS[name],
       r = spawnSync(
         'ffmpeg',
-        ['-v', 'error', '-i', `${root}assets/audio/${name}.mp3`, '-f', 'f32le', '-ac', '1', '-ar', String(rate), '-'],
+        ['-v', 'error', '-i', `${root}assets/audio/paris/${name}.mp3`, '-f', 'f32le', '-ac', '1', '-ar', String(rate), '-'],
         {
           maxBuffer: 1 << 30,
         },

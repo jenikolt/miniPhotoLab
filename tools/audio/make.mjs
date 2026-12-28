@@ -1,4 +1,4 @@
-// Записи → assets/audio/*.mp3 и src/audio/takes.json. Исходники (сотни мегабайт) в репозиторий не входят:
+// Записи → assets/audio/paris/*.mp3 и src/paris/audio/takes.json. Исходники (сотни мегабайт) в репозиторий не входят:
 // недостающее скачивается по адресам из credits.json в qa/tmp/sound-src.
 // node tools/audio/make.mjs [--only=hands,life]
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -9,8 +9,8 @@ import { NOTE_LV, PACKS } from './cuts.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)),
   ROOT = path.join(HERE, '../..'),
   SRC = path.join(ROOT, 'qa/tmp/sound-src'),
-  OUT = path.join(ROOT, 'assets/audio'),
-  LIST = path.join(ROOT, 'src/audio/takes.json'),
+  OUT = path.join(ROOT, 'assets/audio/paris'),
+  LIST = path.join(ROOT, 'src/paris/audio/takes.json'),
   only = process.argv
     .find(a => a.startsWith('--only='))
     ?.slice(7)

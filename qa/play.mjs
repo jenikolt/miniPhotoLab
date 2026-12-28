@@ -20,7 +20,7 @@ try {
   p.on('console', m => m.type() === 'error' && !/404/.test(m.text()) && errs.push(m.text().slice(0, 300)));
   await attach(p, built);
   const open = async () => {
-    await p.goto('http://qa.local/?qa&quality=0');
+    await p.goto('http://qa.local/?qa&quality=0&city=paris');
     await p.waitForFunction(() => document.body.dataset.ready, null, { timeout: 60000 });
     await live(1);
   };

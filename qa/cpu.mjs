@@ -14,7 +14,7 @@ try {
   const c = await b.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }),
     p = await c.newPage();
   await attach(p, built);
-  await p.goto(`http://qa.local/?qa&quality=${a.quality ?? 1}`);
+  await p.goto(`http://qa.local/?qa&quality=${a.quality ?? 1}&city=${a.city ?? 'paris'}`);
   await p.waitForFunction(() => document.body.dataset.ready, null, { timeout: 60000 });
   const cdp = await c.newCDPSession(p);
   await p.evaluate(

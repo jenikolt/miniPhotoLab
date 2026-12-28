@@ -1,4 +1,4 @@
-"""Готовит архивные снимки для игры: tools/photos/original/*.jpg -> assets/photos/*.webp
+"""Готовит архивные снимки для игры: tools/photos/original/*.jpg -> assets/photos/paris/*.webp
 
 Кадрирование (без полей, паспарту и подписей), нейтральный серый вместо сепии,
 мягкое выравнивание уровней без срезания светов и теней, WebP 1280 px.
@@ -13,7 +13,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "original"
-OUT = HERE.parent.parent / "assets" / "photos"
+OUT = HERE.parent.parent / "assets" / "photos" / "paris"
 LONG, QUALITY = 1280, 82
 SHORT = round(LONG * 13 / 18)  # пластинка 13x18 см
 BLACK, WHITE = 8.0, 247.0  # запас под редкие самые тёмные и самые светлые точки

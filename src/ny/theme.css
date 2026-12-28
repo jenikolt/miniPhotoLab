@@ -1,0 +1,23 @@
+/* Нью-Йорк, 1948: конверт с отметками карандашом. Те же формы, другие краски и шрифт. */
+body[data-city='ny'] {
+  --card: #efe7d8;
+  --card2: #dccfb8;
+  --ink: #1f1c1a;
+  --dim: #5f574d;
+  --gilt: #b8661b;
+  --wine: #a3211b;
+  --wine2: #821812;
+  --rose: #c98a5a;
+  --serif: 'Oswald', 'Arial Narrow', sans-serif;
+  --hand: 'Neucha', cursive;
+  background: #1d1a19;
+}
+body[data-city='ny'] :is(h2, h3, .row b) { font-weight: 600; letter-spacing: 0.005em; }
+body[data-city='ny'] #over { font: 500 18px/1 var(--serif); letter-spacing: 0.03em; }
+body[data-city='ny'] #logo { font: 600 38px/1.05 var(--serif); }
+body[data-city='ny'] .row em { font: 400 17px/1.1 var(--hand); color: var(--wine); }
+body[data-city='ny'] :is(#card, #panel, dialog) { border-radius: 4px; }
+body[data-city='ny'] #card { box-shadow: 0 0 0 1px var(--card2), 0 24px 60px rgba(0, 0, 0, 0.6); }
+body[data-city='ny'] #panel { box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55); }
+body[data-city='ny'] #trail .done { background: var(--ink); border-color: var(--ink); }
+body[data-city='ny'] :is(.main, .ghost) { border-radius: 3px; }

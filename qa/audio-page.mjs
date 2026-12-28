@@ -5,7 +5,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from '../tools/bundle.mjs';
-const DIR = path.join(ROOT, 'assets/audio'),
+const DIR = path.join(ROOT, 'assets/audio/paris'),
   OUT = path.join(ROOT, 'qa/tmp/sounds.html'),
   files = Object.fromEntries(
     readdirSync(DIR)

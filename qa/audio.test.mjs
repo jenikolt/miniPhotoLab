@@ -10,7 +10,7 @@ const at = p => new URL('../' + p, import.meta.url),
   BEDS = Object.keys(A.PACKS.beds.takes),
   SHOTS = Object.keys(A.TAKES).filter(n => !BEDS.includes(n));
 test('файлы на месте, лишних нет, вместе не больше трёх мегабайт', () => {
-  const list = readdirSync(at('assets/audio'))
+  const list = readdirSync(at('assets/audio/paris'))
     .filter(f => f.endsWith('.mp3'))
     .sort();
   assert.deepEqual(
@@ -19,7 +19,7 @@ test('файлы на месте, лишних нет, вместе не бол�
       .map(n => n + '.mp3')
       .sort(),
   );
-  const size = list.reduce((s, f) => s + statSync(at('assets/audio/' + f)).size, 0);
+  const size = list.reduce((s, f) => s + statSync(at('assets/audio/paris/' + f)).size, 0);
   assert.ok(size < 3e6, `${size} байт`);
 });
 test('память: раскодированные наборы не больше 40 МБ', () => {

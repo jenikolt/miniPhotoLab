@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', '..', 'assets', 'textures')
+OUT = os.path.join(HERE, '..', '..', 'assets', 'textures', 'paris')
 
 
 def src(n): return Image.open(os.path.join(HERE, 'original', n + '.webp')).convert('RGB')

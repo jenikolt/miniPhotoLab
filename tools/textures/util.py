@@ -68,14 +68,19 @@ def mix(a, b, k):
     return a * (1 - k[..., None]) + b * k[..., None]
 
 
-def save(name, a, q=84, size=None):
+# общие карты фактур лежат отдельно от городских
+COMMON = {'detail', 'relief', 'brush', 'fiber', 'wood'}
+
+
+def save(name, a, q=84, size=None, city='paris'):
     if a.ndim == 2:
         a = np.repeat(a[..., None], 3, -1)
     im = Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype('uint8'))
     if size:
         im = im.resize((size, size), Image.LANCZOS)
-    p = os.path.join(OUT, name + '.webp')
-    os.makedirs(OUT, exist_ok=True)
+    d = os.path.join(OUT, 'common' if name in COMMON else city)
+    p = os.path.join(d, name + '.webp')
+    os.makedirs(d, exist_ok=True)
     im.save(p, quality=q, method=6, exact=True)
     print(f'{name:14} {im.size[0]}×{im.size[1]} {os.path.getsize(p) // 1024} КБ')
     return a

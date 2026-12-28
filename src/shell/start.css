@@ -1,0 +1,84 @@
+/* стартовый стол: два конверта, из каждого — своя мастерская */
+#start {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 6px;
+  overflow: auto;
+  padding: calc(18px + var(--sat)) calc(18px + var(--sar)) calc(18px + var(--sab)) calc(18px + var(--sal));
+  background: #2a1b12 url('start/table.webp') center / cover;
+  color: #f6ead2;
+  text-align: center;
+  transition: opacity 0.7s, visibility 0s 0.7s;
+}
+#start.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+.qa #start { transition: none; }
+#start h1 { font: 700 clamp(32px, 5.2vw, 58px) / 1 var(--serif); margin: 0; text-wrap: balance; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+#start > p { font-size: 20px; margin: 4px 0 0; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7); }
+#letters { display: flex; justify-content: center; gap: clamp(20px, 4vw, 56px); margin: clamp(18px, 4vh, 44px) 0 clamp(10px, 2vh, 24px); width: 100%; }
+.letter {
+  position: relative;
+  width: min(430px, 43vw);
+  aspect-ratio: 3 / 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 7.5% 0 0 0;
+  padding: clamp(20px, 2.6vw, 36px) clamp(20px, 2.8vw, 38px);
+  border-radius: 4px;
+  background: #e9dcc0 center / cover;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.5), 0 16px 34px rgba(0, 0, 0, 0.5);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.35s, box-shadow 0.35s;
+}
+.letter.paris { background-image: url('start/paris.webp'); color: #2b1d14; transform: rotate(-1.6deg); }
+.letter.ny { background-image: url('start/ny.webp'); background-color: #c99d63; color: #231a13; transform: rotate(1.3deg); }
+@media (hover: hover) {
+  .letter:hover { transform: translateY(-8px) rotate(0deg); box-shadow: 0 2px 2px rgba(0, 0, 0, 0.4), 0 28px 48px rgba(0, 0, 0, 0.55); }
+}
+.letter:active { transform: translateY(-2px); }
+.letter:focus-visible { outline: 3px solid #f2c667; outline-offset: 5px; }
+.letter b { font: italic 400 clamp(17px, 1.7vw, 21px) / 1.1 'Old Standard TT', serif; }
+.letter .name { font: 700 clamp(23px, 2.5vw, 32px) / 1.05 'Old Standard TT', serif; margin: 6px 0 8px; text-wrap: balance; }
+.letter .text { font-size: clamp(16px, 1.35vw, 18px); line-height: 1.28; max-width: 78%; }
+.letter .foot { margin-top: auto; display: flex; gap: 4px 14px; flex-wrap: wrap; align-items: baseline; max-width: 70%; }
+.letter em { font: 400 19px/1.1 'Marck Script', cursive; color: #7a2430; }
+.letter em:empty { display: none; }
+.letter .weight { font-size: 15px; opacity: 0.72; }
+.letter.ny b { font: 500 clamp(15px, 1.5vw, 19px) / 1.1 'Oswald', sans-serif; letter-spacing: 0.03em; }
+.letter.ny .name { font: 600 clamp(22px, 2.35vw, 30px) / 1.12 'Oswald', sans-serif; }
+.letter.ny .foot { margin-left: 21%; max-width: 50%; }
+.letter.ny .name { max-width: 84%; }
+.letter.ny em { font: 400 19px/1.1 'Neucha', cursive; color: #a3211b; }
+.letter.far { opacity: 0.6; }
+/* конверт открыт: второй уходит, внизу полоса загрузки */
+.opening .letter { pointer-events: none; }
+.opening .letter:not(.chosen) { opacity: 0.15; transform: scale(0.94); }
+.opening .chosen { transform: translateY(-6px) rotate(0deg); }
+#start #load { width: min(430px, 80vw); min-height: 58px; font-size: 18px; }
+#start #load button { margin: 10px 5px 0; min-width: 190px; }
+#start #load .ghost { box-shadow: inset 0 0 0 1.5px currentColor; }
+#start:not(.opening)::after { content: ''; height: 58px; flex: none; }
+#start #loadbar { height: 5px; background: rgba(246, 234, 210, 0.22); border-radius: 3px; }
+#start #loadbar i { background: #f2c667; }
+@media (orientation: portrait) and (max-width: 760px) {
+  #letters { flex-direction: column; align-items: center; gap: 20px; margin: 18px 0 8px; }
+  .letter { width: min(400px, 90vw, 48vh); padding: 20px 24px 18px; }
+  .letter .text { max-width: 84%; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #start { padding-top: 8px; }
+  #start h1 { font-size: 26px; }
+  #start > p { font-size: 16px; margin: 0; }
+  #letters { margin: 10px 0 2px; }
+  .letter { width: min(43vw, 88vh); padding: 16px 20px 12px; }
+  .letter .name { font-size: 20px; margin: 4px 0; }
+  .letter .text { font-size: 15px; }
+  #start #load { min-height: 40px; }
+  #start:not(.opening)::after { height: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .letter, #start { transition: none; } }

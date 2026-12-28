@@ -4,9 +4,12 @@ import type { Assets as IAssets, MatName, Mats } from './types';
 declare global {
   interface Window {
     __ASSETS__?: Record<string, string>;
+    /** Файлы сайта: путь → отпечаток. Вписывает сборка. */
+    __FILES__?: Record<string, string>;
   }
 }
-const url = (p: string) => window.__ASSETS__?.[p] ?? p;
+/** Путь внутри assets → адрес. Автономная страница носит файлы в себе; на сайте к имени добавлен отпечаток содержимого: старая копия из кэша не подойдёт. */
+export const url = (p: string) => window.__ASSETS__?.[p] ?? (window.__FILES__?.[p] ? `${p}?h=${window.__FILES__[p]}` : p);
 /** Сборка сжимает модели gzip под тем же именем: распознаём по первым байтам. */
 async function unpack(b: ArrayBuffer) {
   const h = new Uint8Array(b, 0, 2);
@@ -14,21 +17,21 @@ async function unpack(b: ArrayBuffer) {
     ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
     : b;
 }
-const PACKS = ['studio', 'lab', 'decora', 'decorb', 'people'];
 /** Модели из GLB-наборов по имени узла верхнего уровня; материалы заменяются библиотечными по имени. */
 export class Assets implements IAssets {
   private models = new Map<string, THREE.Object3D>();
   private tex = new Map<string, THREE.Texture>();
   private missed = new Set<string>();
   mats!: Mats;
-  async load(list: string[], progress: (k: number) => void) {
+  /** packs — наборы вида «paris/studio», list — текстуры вида «common/detail.webp». */
+  async load(packs: string[], list: string[], progress: (k: number) => void) {
     let done = 0;
-    const total = PACKS.length + list.length,
+    const total = packs.length + list.length,
       tick = () => progress(++done / total),
       gl = new GLTFLoader(),
       tl = new THREE.TextureLoader();
     await Promise.all([
-      ...PACKS.map(async n => {
+      ...packs.map(async n => {
         try {
           const res = await fetch(url(`models/${n}.glb`));
           if (!res.ok) throw new Error(String(res.status));
@@ -49,7 +52,7 @@ export class Assets implements IAssets {
           const t = await tl.loadAsync(url('textures/' + f));
           t.wrapS = t.wrapT = THREE.RepeatWrapping;
           t.anisotropy = 4;
-          this.tex.set(f.replace(/\.\w+$/, ''), t);
+          this.tex.set(f.replace(/^.*\/|\.\w+$/g, ''), t);
         } catch {
           console.warn('Текстура недоступна:', f);
         }

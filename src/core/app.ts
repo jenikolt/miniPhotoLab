@@ -1,5 +1,6 @@
+// Ядро: собирает мастерскую по описанию города и крутит цикл. Сам город загружается отдельным куском (src/main.ts).
 import * as THREE from 'three';
-import type { Ctx, Env, Events, Part } from './types';
+import type { City, Ctx, Events, Part } from './types';
 import { Emitter } from './events';
 import { Stage, pickQuality } from './stage';
 import { Rig } from './rig';
@@ -8,57 +9,18 @@ import { Taps } from './taps';
 import { Assets } from './assets';
 import { bake } from './bake';
 import { tidy } from './tidy';
-import { stubs } from './stubs';
 import { bindInput } from './input';
+import { storage } from './save';
 import { active, tick } from './anim';
 import { createUI } from '../ui';
-import { createArt } from '../art';
 import { createPost } from '../art/post';
-import { createWorld } from '../world';
-import { createDecor } from '../decor';
-import { createEntities } from '../entities';
-import { createAudio } from '../audio';
-import { createGame } from '../game';
-import { createPhoto } from '../photo';
-declare const __TEXTURES__: string[];
-const KEY = 'lat:',
-  /** Позы тёмной комнаты. */
-  DARK = new Set<string>(['lab', 'dev', 'water', 'fix', 'gold', 'lampView']);
-function storage() {
-  return {
-    get<T>(k: string, d: T): T {
-      try {
-        const v = localStorage.getItem(KEY + k);
-        return v === null ? d : JSON.parse(v);
-      } catch {
-        return d;
-      }
-    },
-    set(k: string, v: unknown) {
-      try {
-        localStorage.setItem(KEY + k, JSON.stringify(v));
-      } catch {
-        /* приватный режим */
-      }
-    },
-    /** Стирает ход игры, настройки остаются. */
-    clear() {
-      try {
-        Object.keys(localStorage)
-          .filter(k => k.startsWith(KEY + 'game'))
-          .forEach(k => localStorage.removeItem(k));
-      } catch {
-        /* */
-      }
-    },
-  };
-}
-export async function boot(canvas: HTMLCanvasElement) {
+declare const __TEXTURES__: Record<string, string[]>;
+export async function boot(canvas: HTMLCanvasElement, city: City) {
   const params = new URLSearchParams(location.search),
     qa = params.has('qa'),
     quality = pickQuality();
   document.body.classList.toggle('qa', qa);
-  const env: Env = { roof: 0.6, roofTo: 0.6, side: 0.8, sideTo: 0.8, ruby: 1, rubyTo: 1, sun: 1, sunTo: 1, eye: 0, eyeTo: 0, cloth: 0, clothTo: 0 };
+  const env = city.env();
   const stage = new Stage(canvas, quality, qa),
     assets = new Assets();
   let shadows = 3;
@@ -76,37 +38,35 @@ export async function boot(canvas: HTMLCanvasElement) {
     shadowsDirty: () => {
       shadows = Math.max(shadows, 1);
     },
-    save: storage(),
+    save: storage(city.save),
+    host: city.host,
     qa,
   } as unknown as Ctx;
-  Object.assign(ctx, stubs(ctx));
-  const ui = createUI(ctx, stage);
+  Object.assign(ctx, city.stubs(ctx));
+  const ui = createUI(ctx, stage, city.words);
   ctx.ui = ui;
-  const rig = new Rig(ctx, stage);
+  const rig = new Rig(ctx, stage, city);
   ctx.rig = rig;
   const spots = new Hotspots(ctx, stage, document.getElementById('spots')!),
     taps = new Taps(ctx);
   ctx.hotspots = spots;
   ctx.taps = taps;
   await Promise.all([
-    assets.load(__TEXTURES__, k => ui.loading(k * 0.7)),
+    assets.load(
+      city.models.map(n => `${city.id}/${n}`),
+      [...(__TEXTURES__.common ?? []), ...(__TEXTURES__[city.id] ?? [])],
+      k => ui.loading(k * 0.7),
+    ),
     // шрифт нужен надписям на текстурах; без него ждём не дольше 2 с
     Promise.race([
-      Promise.all(['400 40px "Old Standard TT"', '700 40px "Old Standard TT"', '400 40px "Marck Script"', '500 40px "Alegreya Sans"'].map(f => document.fonts.load(f, 'Ателье 7é'))),
+      Promise.all(city.fonts.map(f => document.fonts.load(f, 'Ателье 7é'))),
       new Promise(r => setTimeout(r, 2000)),
     ]).catch(() => {}),
   ]);
-  const photo = createPhoto(ctx);
+  const photo = city.photo(ctx);
   ctx.photo = photo;
   const parts: { name: string; part: Part; ms: number }[] = [];
-  for (const [name, make] of [
-    ['art', createArt],
-    ['world', createWorld],
-    ['decor', createDecor],
-    ['entities', createEntities],
-    ['audio', createAudio],
-    ['game', createGame],
-  ] as [string, (c: Ctx) => Part][]) {
+  for (const [name, make] of city.parts) {
     const t0 = performance.now();
     try {
       const part = make(ctx);
@@ -121,7 +81,7 @@ export async function boot(canvas: HTMLCanvasElement) {
   // неподвижное склеиваем по материалам: сотни предметов — десятки вызовов отрисовки
   bake(stage.fixed, 4);
   tidy(stage.scene);
-  const post = createPost(ctx);
+  const post = createPost(ctx, city.expo);
   stage.onResize = (w, h, pr) => post.resize(w, h, pr);
   stage.resize();
   const failed = new Set<string>(),
@@ -136,18 +96,10 @@ export async function boot(canvas: HTMLCanvasElement) {
       }
     };
   let time = 0;
-  const input = bindInput(ctx, rig, taps, ui);
-  const slide = (a: number, b: number, s: number) => a + Math.sign(b - a) * Math.min(Math.abs(b - a), s);
+  const input = bindInput(ctx, rig, taps, ui, city.wide);
   function step(dt: number) {
     time += dt;
-    env.roof = slide(env.roof, env.roofTo, dt * 1.6);
-    env.side = slide(env.side, env.sideTo, dt * 1.6);
-    env.ruby = slide(env.ruby, env.rubyTo, dt * 1.2);
-    env.sun = slide(env.sun, env.sunTo, dt * 0.5);
-    // под накидкой и в темноте глаз привыкает не сразу
-    env.eyeTo = DARK.has(rig.pose) ? env.ruby : 0;
-    env.eye = slide(env.eye, env.eyeTo, dt * 0.9);
-    env.cloth = slide(env.cloth, env.clothTo, dt * 2.5);
+    city.flow(ctx, dt);
     input.update(dt);
     tick(dt);
     if (active()) shadows = Math.max(shadows, 1);
@@ -213,6 +165,7 @@ export async function boot(canvas: HTMLCanvasElement) {
     run();
   });
   (window as any).__lat = {
+    city: city.id,
     ctx,
     stage,
     parts,
@@ -224,11 +177,11 @@ export async function boot(canvas: HTMLCanvasElement) {
       return frames;
     },
     photo,
-    /** Мгновенно сменить обстановку (съёмка): {roof, side, ruby, sun, cloth} 0..1. */
-    set(o: Partial<Env>) {
-      for (const [k, v] of Object.entries(o) as [keyof Env, number][]) {
+    /** Мгновенно сменить обстановку (съёмка), например {roof: 1, ruby: 0}. */
+    set(o: Record<string, number>) {
+      for (const [k, v] of Object.entries(o)) {
         env[k] = v;
-        (env as unknown as Record<string, number>)[k + 'To'] = v;
+        if (k + 'To' in env) env[k + 'To'] = v;
       }
     },
     tick: step,
@@ -250,7 +203,7 @@ export async function boot(canvas: HTMLCanvasElement) {
   await Promise.race([warm, new Promise(r => setTimeout(r, 9000))]).catch(e => console.warn('Прогрев шейдеров', e));
   aim?.dispose();
   // первый кадр каждого зала прогревает материалы и текстуры до начала игры
-  for (const p of ['home', 'lab', 'title'] as const) {
+  for (const p of city.warm) {
     rig.place(p);
     shadows = 1;
     step(0.03);

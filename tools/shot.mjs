@@ -1,6 +1,7 @@
 // Снимок игры в Chrome на видеокарте. Цикл не крутится: кадры считает step(), поэтому CPU почти не занят. Очередь — два браузера на команду.
 // node tools/shot.mjs --name=art-hall --pose="home;lab;sun" --env="roof:.3,side:1,ruby:0" --only=world,decor --t=1 --size=1280x720 --quality=2 --eval="__lat.ctx.env"
-// --pose — позы из layout.ts через «;» (несколько → name-home.png …). --cam=x,y,z,tx,ty,tz[;…] — свободная камера (--fov=26)
+// --city=ny|paris (без него — Нью-Йорк)
+// --pose — позы из layout.ts города через «;» (несколько → name-home.png …). --cam=x,y,z,tx,ty,tz[;…] — свободная камера (--fov=26)
 // --t — сколько секунд прожить до снимка; --frames="0.4;1.2;2" — серия через столько секунд (накопительно)
 // --jsf=файл с кодом; --js=код до съёмки (async; P=__lat, c=ctx); --after=код перед каждым кадром; --touch — телефон; --hud — игра начата, виден интерфейс
 import { chromium } from 'playwright-core';
@@ -29,7 +30,7 @@ try {
   p.on('pageerror', e => console.log('ОШИБКА', e.stack?.slice(0, 900)));
   p.on('console', m => ['error', 'warning'].includes(m.type()) && console.log(m.type(), m.text().slice(0, 700)));
   await attach(p, { js, css });
-  await p.goto(`http://qa.local/?qa&quality=${a.quality ?? 2}`);
+  await p.goto(`http://qa.local/?qa&quality=${a.quality ?? 2}&city=${a.city ?? 'ny'}`);
   await p.waitForFunction(() => document.body.dataset.ready, null, { timeout: 60000 });
   await p.evaluate(
     ({ hud, env }) => {

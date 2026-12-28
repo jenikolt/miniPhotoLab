@@ -12,7 +12,7 @@ try {
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   p.setDefaultTimeout(20000);
-  await p.goto(`http://127.0.0.1:${s.address().port}/`);
+  await p.goto(`http://127.0.0.1:${s.address().port}/?city=paris`);
   await p.waitForFunction(() => document.body.dataset.ready, null, { timeout: 45000 });
   await p.screenshot({ path: 'qa/shots/live-title.png' });
   const next = () => p.locator('#panel [data-next]:enabled').first().tap(),

@@ -4,20 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Скрытое изображение</title>
-    <meta name="description" content="Париж, 1896 год, ателье под стеклянной крышей. Снимите портрет, проявите пластину при рубиновом свете и напечатайте снимок на солнце." />
-    <meta name="theme-color" content="#432818" />
+    <meta name="description" content="Две старые фотомастерские: парижское ателье 1896 года и общая лаборатория в Нью-Йорке 1948 года. Снимите, проявите и напечатайте фотографию своими руками." />
+    <meta name="theme-color" content="#2a1b12" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Фотоателье" />
     <meta name="format-detection" content="telephone=no" />
     <meta property="og:title" content="Скрытое изображение" />
-    <meta property="og:description" content="Фотоателье в Париже 1896 года. Белый лист, на котором проступает ваш снимок." />
+    <meta property="og:description" content="Париж 1896 года и Нью-Йорк 1948-го. Белый лист, на котором проступает ваш снимок." />
     <meta property="og:image" content="https://jenikolt.github.io/miniPhotoLab/icons/icon-512.png" />
     <!--HEAD-->
   </head>
   <body>
-    <canvas id="scene" aria-label="Трёхмерный макет парижского фотоателье"></canvas>
+    <canvas id="scene" aria-label="Трёхмерный макет фотомастерской"></canvas>
     <div id="spots"></div>
     <header id="top"><nav id="nav"></nav></header>
     <div id="bubble" role="status"></div>
@@ -29,18 +29,23 @@
       <div id="foot"></div>
     </section>
     <div id="fade"></div>
+    <main id="start">
+      <h1>Скрытое изображение</h1>
+      <p>Фотография рождается дважды. Куда зайдём?</p>
+      <div id="letters"></div>
+      <div id="load" hidden role="status"><div id="loadbar"><i></i></div><span id="loadtext"></span></div>
+    </main>
     <div id="intro">
       <div id="card">
-        <p id="over">Париж, 1896</p>
-        <h1 id="logo">Скрытое изображение</h1>
+        <p id="over"></p>
+        <h2 id="logo">Скрытое изображение</h2>
         <p id="lead"></p>
-        <div id="load"><div id="loadbar"><i></i></div><span id="loadtext">Раздвигаем шторы</span></div>
         <div id="starts" hidden></div>
       </div>
     </div>
     <div id="modals"></div>
     <div id="toast" role="alert"></div>
-    <noscript><p style="padding: 2rem">Чтобы войти в ателье, включите JavaScript.</p></noscript>
+    <noscript><p style="padding: 2rem">Чтобы войти в мастерскую, включите JavaScript.</p></noscript>
     <!--SCRIPT-->
   </body>
 </html>

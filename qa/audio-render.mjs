@@ -13,7 +13,7 @@ const OUT = path.join(ROOT, 'qa/tmp/sound'),
     ?.slice(7)
     .split(',');
 mkdirSync(OUT, { recursive: true });
-const types = readFileSync(path.join(ROOT, 'src/core/types.ts'), 'utf8'),
+const types = readFileSync(path.join(ROOT, 'src/paris/types.ts'), 'utf8'),
   names = m => [...m[1].matchAll(/'(\w+)'/g)].map(m => m[1]),
   SOUNDS = names(types.match(/SOUNDS = \[([\s\S]*?)\] as/)),
   LOOPS = names(types.match(/type LoopName =([\s\S]*?);/));
@@ -21,10 +21,10 @@ const js = (
   await build({
     stdin: {
       contents: `import { PerspectiveCamera, Vector3 } from 'three';
-import { Sound } from './audio/sound';
-import { PACKS } from './audio/bank';
+import { Sound } from './paris/audio/sound';
+import { PACKS } from './paris/audio/bank';
 import { Emitter } from './core/events';
-import { POSES } from './core/layout';
+import { POSES } from './paris/layout';
 import { rng } from './core/anim';
 Object.assign(window, { PerspectiveCamera, Vector3, Sound, PACKS, Emitter, POSES, rng });`,
       resolveDir: path.join(ROOT, 'src'),
@@ -36,7 +36,7 @@ Object.assign(window, { PerspectiveCamera, Vector3, Sound, PACKS, Emitter, POSES
   })
 ).outputFiles[0].text;
 // ——— сцены: что звучит. s — звук, t — время, i — номер кадра, env — окружение
-const VOICES = Object.keys(JSON.parse(readFileSync(path.join(ROOT, 'src/audio/takes.json'), 'utf8')).people.takes),
+const VOICES = Object.keys(JSON.parse(readFileSync(path.join(ROOT, 'src/paris/audio/takes.json'), 'utf8')).people.takes),
   // рука качает: скорость, сглаженная как в игре
   ROCK = (a, w) => `Math.min(1,Math.abs(Math.cos(t*${w}))*${a})`,
   jobs = [

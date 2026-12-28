@@ -1,7 +1,13 @@
-// Тракт: шины, отзвук ателье, накидка, предел громкости, голоса с лимитом, место звука относительно камеры.
+// Общий тракт городов: шины, отзвук комнаты, накидка, предел громкости, голоса с лимитом, место звука относительно камеры.
 import type * as THREE from 'three';
-import type { V3 } from '../layout';
-import { rng } from '../../core/anim';
+import type { V3 } from '../core/types';
+import { rng } from '../core/anim';
+/** Точка мира. */
+export interface P3 {
+  x: number;
+  y: number;
+  z: number;
+}
 /** Децибелы → множитель. */
 export const db = (x: number) => 10 ** (x / 20);
 export const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -65,6 +71,33 @@ export class Spot {
     for (const n of this.nodes) n.disconnect();
   }
 }
+/** Маленький динамик в деревянном ящике: узкая полоса, горб в середине, чуть перегружен. Стоит в точке комнаты. */
+export class Speakerbox {
+  readonly in: GainNode;
+  readonly spot: Spot;
+  constructor(ac: BaseAudioContext, out: AudioNode) {
+    const f = (type: BiquadFilterType, hz: number, q: number, gain = 0) => {
+        const b = ac.createBiquadFilter();
+        b.type = type;
+        b.frequency.value = hz;
+        b.Q.value = q;
+        b.gain.value = gain;
+        return b;
+      },
+      drive = ac.createWaveShaper(),
+      curve = new Float32Array(513);
+    for (let i = 0; i < 513; i++) curve[i] = Math.tanh(((i / 256 - 1) * 1.6 + 0.04) * 1.2) / 1.6;
+    drive.curve = curve;
+    this.in = ac.createGain();
+    this.spot = new Spot(ac, out);
+    this.in
+      .connect(f('highpass', 230, 0.8))
+      .connect(drive)
+      .connect(f('peaking', 1100, 0.9, 5))
+      .connect(f('lowpass', 3400, 0.8))
+      .connect(this.spot.in);
+  }
+}
 /** Импульс ателье: дерево, ткани и стеклянная крыша — ранние отражения и короткий тёплый хвост. */
 function roomImpulse(ac: BaseAudioContext, sec: number) {
   const sr = ac.sampleRate,
@@ -106,6 +139,7 @@ export class Engine {
   readonly bus: Record<Bus, GainNode>;
   /** Сюда играет музыка. */
   readonly music: GainNode;
+  private dyn: Speakerbox | null = null;
   /** Сколько источников держат петли (для лимита). */
   held = 0;
   private voices = new Set<Voice>();
@@ -204,6 +238,10 @@ export class Engine {
     this.cover.to(17000 * 0.045 ** cloth, now, 0.12);
     this.send.to(echo, now, 0.4);
   }
+  /** Динамик приёмника: строится при первом включении. Это музыка: слушается её громкости и затихает, когда говорят. */
+  get radio() {
+    return (this.dyn ??= new Speakerbox(this.ac, this.music));
+  }
   get count() {
     return this.voices.size;
   }
@@ -221,7 +259,7 @@ export class Engine {
       level *= w.gain;
     }
     if (level < 0.004) return null;
-    if (this.voices.size + this.held >= this.max) this.steal();
+    while (this.voices.size && this.voices.size + this.held >= this.max) this.steal();
     const src = ac.createBufferSource(),
       g = ac.createGain(),
       nodes: AudioNode[] = [src, g];
@@ -233,7 +271,7 @@ export class Engine {
       if (!o.pos) {
         w.pan = o.pan ?? 0;
         w.lp = o.lp!;
-      }
+      } else if (o.lp) w.lp = Math.min(w.lp, o.lp);
       const f = ac.createBiquadFilter(),
         p = ac.createStereoPanner();
       f.type = 'lowpass';

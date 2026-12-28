@@ -348,7 +348,7 @@ export function createEnlarger(ctx: Ctx, spec: EnlargerSpec) {
     },
     update(_dt: number) {
       const lit = glow > 0.004 && (sheet.visible || stripO.visible);
-      sheetM.emissiveIntensity = stripM.emissiveIntensity = glow * 1.1;
+      sheetM.emissiveIntensity = stripM.emissiveIntensity = glow * 1.7;
       if (dirty.contact) {
         dirty.contact = false;
         contactPass(contact, 0.5, 0.5, 1, 1);

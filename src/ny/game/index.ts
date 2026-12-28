@@ -19,7 +19,7 @@ export function createGame(ctx: Ctx): Part {
   const put = ui.panel;
   ui.panel = p => put((last = p));
   const k = createKit(ctx, ui, store);
-  let away: { live: Live; pose: typeof ctx.rig.pose; panel: PanelSpec } | null = null,
+  let away: { beam: number; live: Live; pose: typeof ctx.rig.pose; panel: PanelSpec } | null = null,
     busy = false,
     job: Job | null = null,
     round = 0;
@@ -60,14 +60,16 @@ export function createGame(ctx: Ctx): Part {
     if (away) {
       const a = away;
       away = null;
+      ctx.env.beamTo = a.beam;
       await Promise.race([ctx.rig.go(a.pose), wait(2.2)]);
       ui.panel(a.panel);
       k.use(a.live);
     } else if (last && !(k.live.holdsCamera?.() ?? false)) {
-      away = { live: k.live, pose: ctx.rig.pose, panel: last };
+      away = { beam: ctx.env.beamTo, live: k.live, pose: ctx.rig.pose, panel: last };
       k.use({});
       ctx.audio.loop('liquid', 0);
       ui.panel({ title: 'Лаборатория', line: 'Осмотритесь. Предметов можно касаться.', foot: [nextBtn('Вернуться к делу', () => void look())] });
+      ctx.env.beamTo = 1;
       void ctx.rig.go('home');
     }
     busy = false;
@@ -123,6 +125,8 @@ export function createGame(ctx: Ctx): Part {
     };
     k.hide('sheet', 'strip', 'contact');
     k.place('loft');
+    // луч увеличителя виден и на общем виде: это подпись игры
+    ctx.env.beam = ctx.env.beamTo = 1;
     void ui.fade(false, 0);
     void ctx.rig.go('title', { instant: true });
     ctx.audio.music('title');

@@ -1,12 +1,12 @@
 // Открытие выставки и подписи: всё из решений игрока. Гости приходят с улицы, у каждого свой повод посмотреть.
 import type { Frame, Line, Work } from '../schema';
 import { facts, hash, type Deed, type Facts } from '../rules/facts';
-type Key = Deed | 'weight' | 'fogged' | 'streaks' | 'soft' | 'weak' | 'dark' | 'pale' | 'halo' | 'blank' | 'hidden' | 'cropped' | 'heir' | 'again';
+type Key = Deed | 'weight' | 'stray' | 'fogged' | 'streaks' | 'soft' | 'weak' | 'dark' | 'pale' | 'halo' | 'blank' | 'hidden' | 'cropped' | 'heir' | 'again';
 /** Что сказать об этом снимке в первую очередь: сначала случай, который видно от двери, потом решения. */
 const ORDER: Deed[] = ['lit', 'opened', 'burned', 'left', 'tight', 'turned', 'hard', 'gentle', 'deep', 'bright', 'whole', 'bare'];
-const SPOILT = ['cropped', 'fogged', 'streaks', 'weak', 'soft', 'halo', 'dark', 'pale', 'hidden', 'blank'] as const;
+const SPOILT = ['halo', 'cropped', 'fogged', 'streaks', 'weak', 'soft', 'dark', 'pale', 'hidden', 'blank'] as const;
 export function keysOf(w: Work, x: Facts): Key[] {
-  return [...(w.order === 'plate96' ? (['heir'] as const) : []), ...SPOILT.filter(k => x.flaws.includes(k)).map(k => (k === 'hidden' && w.order !== 'club' ? 'left' : k)), ...ORDER.filter(k => x.deeds.includes(k)).map(k => (k === 'burned' && x.light !== 'наверху' ? 'weight' : k)), ...(w.version > 1 ? (['again'] as const) : [])];
+  return [...(w.order === 'plate96' ? (['heir'] as const) : []), ...SPOILT.filter(k => x.flaws.includes(k)).map(k => (k === 'halo' && x.stray ? 'stray' : k === 'hidden' && !(w.order === 'club' && x.self) ? 'left' : k)), ...ORDER.filter(k => x.deeds.includes(k)).map(k => (k === 'burned' && x.light !== 'наверху' ? 'weight' : k)), ...(w.version > 1 ? (['again'] as const) : [])];
 }
 const QUOTES: Record<Key, string[]> = {
   lit: [
@@ -79,6 +79,7 @@ const QUOTES: Record<Key, string[]> = {
   dark: ['Я понял: надо подойти совсем близко. О. Там кто-то есть.', 'Очень тёмный. Но я нашла, на что смотреть. Почти нашла.'],
   pale: ['Уже почти исчез. Хорошо, что я успела.', 'Как письмо, которое много раз читали.'],
   halo: ['Тут будто свечу поднесли. Не знаю, откуда, но поднесли.', 'Вот это пятно зачем? Я от него глаз не могу отвести.'],
+  stray: ['Вот тут, где пятно, у вас что было? Мы с женой поспорили на обед.', 'Пятно как след от чашки. У меня такое на всех важных бумагах.'],
   hidden: ['Лица не видно, а слышно. У вас радио играет?', 'Кто это в темноте? Мой брат тоже всегда так садится.'],
   blank: ['Белое, и всё. У меня в окне так же: небо есть, а рассказать нечего.', 'Тут пусто, а рядом толкотня. Ну да, это наш город.'],
   cropped: ['Самое главное, по-моему, вышло за дверь. Подожду, вдруг вернётся.', 'Интересно, что было дальше, за краем. Это уже вторая серия?'],
@@ -107,6 +108,7 @@ const DEED: Record<Key, [string, string]> = {
   dark: ['почти ночь', 'темно'],
   pale: ['почти растаял', 'бледно'],
   halo: ['след руки виден', 'след руки'],
+  stray: ['пятно от руки', 'с пятном'],
   hidden: ['главное в темноте', 'в темноте'],
   blank: ['светлое осталось белым', 'есть белое'],
   cropped: ['главное за краем', 'за краем'],

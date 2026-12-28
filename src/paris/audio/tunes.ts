@@ -1,38 +1,7 @@
 // Партитуры. Тема одна на всю игру: в работе её обрывки за стеной, в проявке она проступает нота за нотой, в конце это вальс.
+import { line, midi, type Hit, type Q, type Song } from '../../audio/score';
 import type { InstName } from './instruments';
-type Rnd = () => number;
-const NOTE: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-/** «Eb5» → 75. */
-export const midi = (s: string) => {
-  const m = /^([A-G])([b#]?)(\d)$/.exec(s)!;
-  return NOTE[m[1]] + (m[2] === 'b' ? -1 : m[2] === '#' ? 1 : 0) + 12 * (+m[3] + 1);
-};
-/** Нота: доля внутри такта, длина в долях, сила. */
-export interface Hit {
-  i: InstName;
-  at: number;
-  n: number;
-  len: number;
-  g: number;
-  /** Порог проявления, с которого нота слышна. Сверяется в миг, когда нота ставится: музыка отвечает сразу. */
-  from?: number;
-}
-export interface Q {
-  at: number;
-  len: number;
-  n: number;
-}
-/** «A4:2 r C5» → ноты такта. */
-export const line = (b: string): Q[] => {
-  let at = 0;
-  return b.split(' ').flatMap(x => {
-    const [n, l] = x.split(':'),
-      len = l ? +l : 1,
-      from = at;
-    at += len;
-    return n === 'r' ? [] : [{ at: from, len, n: midi(n) }];
-  });
-};
+export { layer, line, midi, type Hit, type Q, type Song } from '../../audio/score';
 /** Бас и три голоса середины. */
 export const CH = Object.fromEntries(
   Object.entries({
@@ -68,26 +37,6 @@ export const THEME: Record<'A' | 'B', Section> = {
 export const reveal = (bar: number, q: number) =>
   q === 0 ? [0, 0.16, 0.05, 0.24][bar % 4] : q === 1 ? [0.3, 0.42, 0.36, 0.48][bar % 4] : 0.55;
 export type TrackName = 'title' | 'work' | 'develop' | 'finale';
-export interface Song {
-  bpm: number;
-  beats: number;
-  /** Громкость дорожки. */
-  g: number;
-  /** Срез, Гц: музыка за стеной; для develop — от хода проявления. */
-  lp: (k: number) => number;
-  /** Инструменты, без которых не начинаем. */
-  need: InstName[];
-  /** Угасание при смене дорожки, постоянная времени, с. */
-  out: number;
-  /** Сочинить такт номер n. */
-  bar(n: number, r: Rnd): Hit[];
-}
-/** Плавное вступление слоя: 0 до порога, 1 через .14. */
-export const layer = (k: number, from = 0) => {
-  if (from <= 0) return 1;
-  const q = Math.min(1, Math.max(0, (k - from) / 0.14));
-  return q * q * (3 - 2 * q);
-};
 export const SONGS: Record<TrackName, () => Song> = {
   /** Заставка: тему наигрывают не торопясь, струнные едва слышны. */
   title: () => ({

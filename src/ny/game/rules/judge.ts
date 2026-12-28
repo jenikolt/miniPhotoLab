@@ -14,9 +14,9 @@ const secs = (x: number) => {
   return `${n} ${!teen && d === 1 ? 'секунда' : !teen && d > 1 && d < 5 ? 'секунды' : 'секунд'}`;
 };
 export function fill(t: string, w: Work, f: Frame, x: Facts, club: boolean) {
-  const main = club ? 'лицо' : 'главное',
+  const main = club && x.self ? 'лицо' : 'главное',
     up = (s: string) => s[0].toUpperCase() + s.slice(1),
-    v: Record<string, string> = { main, Main: up(main), dark: x.dark, Dark: up(x.dark), light: x.light, Light: up(x.light), dodge: secs(x.dodge), burn: secs(x.burn), filter: String(w.filter), n: String(w.version), title: f.title };
+    v: Record<string, string> = { main, Main: up(main), dark: x.dark, Dark: up(x.dark), light: x.light, Light: up(x.light), dodge: secs(x.dodge), burn: secs(x.burn), filter: String(w.filter), n: String(w.version), title: f.title, spot: x.stray?.where ?? 'там', Spot: up(x.stray?.where ?? 'там') };
   return t.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? '');
 }
 export function judge(o: Order, w: Work, f: Frame): Opinion {
@@ -24,21 +24,22 @@ export function judge(o: Order, w: Work, f: Frame): Opinion {
     club = o.id === 'club',
     seed = (hash(f.id) % 97) + w.version,
     of = <T>(list: readonly T[], k = 0): T => list[(seed + k) % list.length],
-    can = (list: readonly Pair[]) => list.filter(p => !p.only || p.only === o.id),
+    can = (list: readonly Pair[]) => list.filter(p => (!p.only || p.only === o.id) && (!p.sky || x.light === 'наверху')),
     say = (t: string) => fill(t, w, f, x, club),
     main = x.flaws[0],
+    key = main === 'halo' ? (x.stray ? (x.stray.kind === 'dark' ? 'strayDark' : 'stray') : x.halo === 'dark' ? 'haloDark' : 'halo') : main,
     // спорят о самом заметном решении, но не каждый раз об одном и том же
     top = FIRST.filter(d => x.deeds.includes(d)),
     // работу рукой обсуждают всегда первой
     deed = top[top.length > 1 && seed % 3 === 0 && !HANDS.includes(top[0]) ? 1 : 0] ?? 'whole',
-    pair = of(can(main ? (main === 'halo' && x.halo === 'dark' ? FLAW.haloDark : FLAW[main]) : DUEL[deed])),
+    pair = of(can(key ? FLAW[key] : DUEL[deed])),
     next = top.find(d => d !== deed);
   let mae: string, retry: Opinion['retry'];
-  if (main) {
-    const c = RETRY[main === 'halo' && x.halo === 'dark' ? 'haloDark' : main](w, x);
+  if (main && key) {
+    const c = RETRY[key](w, x);
     mae = c.mae;
     // учебный заказ: первый лист почти всегда зовёт ко второму
-    retry = { step: c.step, text: say(c.text), main: w.version < 3 && (HEAVY.includes(main) || (w.version === 1 && ((club && main === 'hidden') || (o.id === 'street' && main === 'blank')))) };
+    retry = { step: c.step, text: say(c.text), main: w.version < 3 && (HEAVY.includes(main) || !!x.stray || (w.version === 1 && ((club && main === 'hidden') || (o.id === 'street' && main === 'blank')))) };
   } else {
     mae = w.version > 1 ? of(MAE.again) : next ? of(MAE[next]) : of(MAE[deed]);
     const c = RETRY.taste[deed];

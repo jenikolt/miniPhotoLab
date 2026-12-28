@@ -248,7 +248,12 @@ export class Life {
       const abs = wrap(ty + this.turn),
         lim = SECTOR[act] ?? 0.7,
         home = this.gaze || VOICE.has(act) || act === 'look' ? this.turn : 0,
-        want = Math.abs(abs - home) <= lim ? home : clamp(abs - Math.sign(abs - home) * lim, -1.5, 1.5);
+        near = Math.abs(abs - home) <= lim;
+      let want = near ? home : clamp(abs - Math.sign(abs - home) * lim, -1.7, 1.7);
+      // спиной к зрителю не встаёт: лица спорящих должны быть видны
+      const back = Math.max(1.75, Math.abs(wrap(this.yaw0))),
+        face = wrap(this.yaw0 + want);
+      if (Math.abs(face) > back) want += Math.sign(face) * back - face;
       const to = fresh ? want : damp(this.turn, want, 2.6, dt);
       this.turn += clamp(to - this.turn, fresh ? -9 : -1.9 * dt, fresh ? 9 : 1.9 * dt);
       root.rotation.y = this.yaw0 + this.turn;
@@ -294,6 +299,7 @@ export class Life {
     sc.age += dt;
     sc.sit = sit;
     if (act === 'point' || act === 'argue') sc.toChest(this.toRoot(sc.aim.copy(this.aimAt)));
+    if (b.tool) b.tool.o.scale.setScalar(act === 'work' ? 1 : 0.0001);
     if (fresh) this.hands.snap(sc);
     this.hands.update(dt, sc);
     this.poseHead();

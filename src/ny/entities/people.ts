@@ -70,6 +70,7 @@ export function createPeople(ctx: Ctx): { api: People; update(dt: number, t: num
     body: id => map[id].body,
     here: id => !!SPOTS[scene][id],
   };
+  if (ctx.qa) Object.assign(api, { spots: SPOTS });
   api.scene('work');
   const frustum = new THREE.Frustum(),
     pm = new THREE.Matrix4(),

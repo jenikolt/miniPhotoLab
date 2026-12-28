@@ -28,7 +28,8 @@ export interface Look {
   patT?: number;
   patN?: number;
   patWorld?: boolean;
-  /** светится: 1 — всегда, 2 — рубиновый фонарь, 3 — жёлтое окно тёмной комнаты */ glow?: 1 | 2 | 3;
+  /** светится: 1 — всегда, 2 — рубиновый фонарь, 3 — жёлтое окно тёмной комнаты; в Нью-Йорке 2 — янтарный фонарь, 3 — вывеска, 4 — лампочка */ glow?: 1 | 2 | 3 | 4;
+  /** лист под увеличителем: луч на нём уже нарисован картинкой */ leaf?: boolean;
   /** прозрачное: блики плотнее самого стекла */ glass?: boolean;
 }
 export const swap = (src: string, a: string, b: string) => {
@@ -66,6 +67,7 @@ varying vec3 vArtP, vArtN;
 #define kSURF uLook[ 5 ].x
 #define kGLASS uLook[ 5 ].y
 #define kSKIN uLook[ 5 ].z
+#define kLEAF uLook[ 5 ].w
 #define kPAT uLook[ 6 ]
 vec2 artUV( vec3 p, vec3 n ) { vec3 q = abs( n ); return q.y > max( q.x, q.z ) ? p.xz : q.x > q.z ? p.zy + 0.31 : p.xy + 0.63; }
 float artHash( vec3 p ) { p = fract( p * 0.3183 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
@@ -123,7 +125,7 @@ export function patchStandard(tex: (n: string) => THREE.Texture | null, level: 0
   const P = THREE.ShaderLib.physical;
   P.uniforms.uArt = artUniform;
   // у чужих материалов без dress() все особенности нулевые
-  P.uniforms.uLook = { value: Array.from({ length: 7 }, () => new THREE.Vector4()) };
+  P.uniforms.uLook = { value: Array.from({ length: 7 }, (_, i) => new THREE.Vector4(0, 0, 0, i === 5 ? 0 : 1)) };
   for (const [u, n] of [
     ['tDetail', 'detail'],
     ['tRelief', 'relief'],
@@ -174,6 +176,8 @@ export function patchStandard(tex: (n: string) => THREE.Texture | null, level: 0
 	}`,
     ),
   );
+  // прожекторы three дают городу только карты теней: свет от них считает LightKit
+  s = swap(s, '#if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct )', '#if 0');
   s = swap(s, '#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n' + kit.light);
   s = swap(
     s,
@@ -209,7 +213,7 @@ export function dress<M extends THREE.MeshStandardMaterial>(m: M, k: Look, surf 
     v(k.brush, surf && k.brush ? 1 / (k.brushT ?? 0.5) : 0),
     v(k.fiber === 1 ? fk : 0, k.fiber === 2 ? fk : 0, k.fiber === 3 ? fk : 0, surf && k.fiber ? 1 / (k.fiberT ?? 0.4) : 0),
     v(under.r, under.g, under.b, k.glow),
-    v(surf && !k.glow && !k.glass ? 1 : 0, k.glass ? 1 : 0, k.skin),
+    v(surf && !k.glow && !k.glass ? 1 : 0, k.glass ? 1 : 0, k.skin, k.leaf ? 1 : 0),
     v(k.pat ? 1 / (k.patT ?? 1) : 0, k.patN ? 2 : 1, k.patN, k.patWorld ? 1 : 0),
   ];
   if (k.pat) q.artPat = MAPS[k.pat];

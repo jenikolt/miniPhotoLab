@@ -1,7 +1,6 @@
 // Короткие сигналы игры: сыграны теми же инструментами, что и музыка, в той же тональности соль мажор.
 import type { InstName } from './instruments';
-/** Инструмент, нота, когда, сила. */
-export type Chime = [i: InstName, n: number, at: number, g: number];
+type Chime = [i: InstName, n: number, at: number, g: number];
 export const CHIMES: Record<string, Chime[]> = {
   open: [
     ['felt', 67, 0, 0.42],

@@ -1,9 +1,9 @@
 // Музыкант: играет партитуру по часам AudioContext с запасом вперёд, поэтому редкие кадры ритму не мешают.
-import { rng } from '../../core/anim';
+import { rng } from '../core/anim';
 import type { Bank } from './bank';
 import { Glide, type Engine } from './engine';
-import { DRUMS, INST, keyOf, nearest, type InstName } from './instruments';
-import { layer, SONGS, type Hit, type Song, type TrackName } from './tunes';
+import { keyOf, type Players } from './instruments';
+import { layer, type Hit, type Song } from './score';
 /** На сколько вперёд расставлены ноты, с. Больше самого редкого кадра (12 к/с) с большим запасом. */
 const AHEAD = 0.5;
 interface Playing {
@@ -25,6 +25,7 @@ class Track {
   constructor(
     private e: Engine,
     private song: Song,
+    private players: Players,
   ) {
     const { ac } = e;
     this.out = ac.createGain();
@@ -34,7 +35,7 @@ class Track {
     this.lp.type = 'lowpass';
     this.lp.Q.value = 0.5;
     this.cut = new Glide(this.lp.frequency);
-    this.out.connect(this.lp).connect(e.music);
+    this.out.connect(this.lp).connect(song.to === 'radio' ? e.radio.in : e.music);
     this.t0 = ac.currentTime + 0.12;
   }
   update(bank: Bank, k: number) {
@@ -68,13 +69,13 @@ class Track {
     // непроявленная нота не занимает ничего
     if (level < 0.008) return;
     const { ac } = this.e,
-      base = nearest(h.i, h.n),
+      base = this.players.nearest(h.i, h.n),
       buf = bank.bed(ac, keyOf(h.i, base));
     if (!buf) return;
     const s = ac.createBufferSource(),
       g = ac.createGain(),
       p: Playing = { s, g },
-      drum = DRUMS.has(h.i),
+      drum = this.players.drums.has(h.i),
       rate = drum ? 0.98 + 0.04 * this.r() : 2 ** ((h.n - base) / 12);
     s.buffer = buf;
     s.playbackRate.value = rate;
@@ -109,12 +110,16 @@ class Track {
   }
 }
 export class Music {
-  name: TrackName | null = null;
+  name: string | null = null;
   private song: Song | null = null;
   private track: Track | null = null;
   private tails: Track[] = [];
   private need: string[] = [];
-  set(n: TrackName | null) {
+  constructor(
+    private songs: Record<string, () => Song>,
+    private players: Players,
+  ) {}
+  set(n: string | null) {
     if (n === this.name) return;
     this.name = n;
     if (this.track) {
@@ -122,8 +127,8 @@ export class Music {
       this.tails.push(this.track);
       this.track = null;
     }
-    this.song = n ? (SONGS[n]?.() ?? null) : null;
-    this.need = this.song ? this.song.need.flatMap((i: InstName) => INST[i].map(q => keyOf(i, q))) : [];
+    this.song = n ? (this.songs[n]?.() ?? null) : null;
+    this.need = this.song ? this.song.need.flatMap(i => (this.players.inst[i] ?? []).map(q => keyOf(i, q))) : [];
   }
   get playing() {
     return (this.track?.live.size ?? 0) + this.tails.reduce((n, t) => n + t.live.size, 0);
@@ -138,7 +143,7 @@ export class Music {
     if (!this.song) return;
     if (!this.track) {
       if (!bank.ready(this.need)) return;
-      this.track = new Track(e, this.song);
+      this.track = new Track(e, this.song, this.players);
     }
     this.track.update(bank, k);
   }

@@ -92,6 +92,7 @@ export function peopleMat(ctx: Ctx, g: Group) {
   // готовую «щётку» волос заменяют свои волоски
   const l = (m as unknown as { artLook?: THREE.Vector4[] }).artLook;
   if (l) {
+    l[5].z *= 0.55;
     if (g === 'hair') l[2].set(0, 0, 0, 0);
   }
   const look = m.onBeforeCompile;

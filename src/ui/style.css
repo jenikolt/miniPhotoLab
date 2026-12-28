@@ -120,6 +120,8 @@ body:not(.started) :is(#top, #spots, #panel, #bubble, #hint), .bare :is(#top, #s
 .spot.mark i { background: var(--wine); animation: beat 1.8s ease-in-out infinite; }
 @keyframes beat { 50% { box-shadow: 0 0 0 2px var(--gilt), 0 0 0 12px rgba(255, 236, 200, 0.4); } }
 #hint { position: fixed; z-index: 2; left: 0; top: 0; pointer-events: none; color: #fff; }
+#hint i { display: none; position: absolute; left: -17px; top: calc(var(--ring) - 17px); width: 34px; height: 34px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px rgba(60, 34, 20, 0.75), inset 0 0 0 2px rgba(60, 34, 20, 0.75); }
+#hint.ring i { display: block; }
 #hint svg { width: 46px; margin: -4px 0 0 -14px; filter: drop-shadow(0 1px 1px #000) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.7)); fill: rgba(60, 34, 20, 0.75); animation: tap 1.5s ease-in-out infinite; }
 #hint[data-kind='swing'] svg { animation: swing 2.2s ease-in-out infinite; }
 #hint[data-kind='pull'] svg { animation: pull 1.9s ease-in-out infinite; }

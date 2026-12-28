@@ -10,6 +10,7 @@ import type { Kit, Result } from '../kit';
 import type { Job } from '../store';
 /** Негатив в серый позитив: как кадр выйдет без хитростей. */
 const LUT = Array.from({ length: 256 }, (_, v) => Math.round(255 * Math.pow(Math.min(1, shine(density(MID - (v / 255) * NEG, GRADE[5], 1)) * 1.08), 1 / 2.2)));
+const FIRST: Record<string, string> = { club: 'club-08', street: 'street-05', city: 'city-03' };
 /** Красный карандаш: обвести кадр от руки. */
 export function circle(k: Kit, i: number, part = 1) {
   k.photo.mark((g, w, h) => {
@@ -114,7 +115,8 @@ export async function pick(k: Kit, job: Job, o: Order): Promise<Result> {
       key: (c, down) => void (down && c === 'Space' && !go.disabled && go.click()),
       update: () => k.ui.hint(any ? null : { at: k.onSheet('contact', 0.62, 0.45), kind: 'swing' }),
     });
-    const start = frameBox(job.frame ? Math.max(0, (frames.find(f => f.id === job.frame)?.n ?? 1) - 1) : 0);
+    // лупа лежит на кадре, про который просили
+    const start = frameBox(Math.max(0, (frames.find(f => f.id === (job.frame ?? FIRST[roll]))?.n ?? 1) - 1));
     k.panel('pick', { body: [pic, name], foot: [arrow('‹', 'Предыдущий кадр', -1), arrow('›', 'Следующий кадр', 1), go] }, job);
     move(start.x, start.y);
     k.why('pick');

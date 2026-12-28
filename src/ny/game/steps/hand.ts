@@ -7,8 +7,6 @@ import { scale } from '../../../ui/widgets';
 import { spots, TINT, type Kit, type Result } from '../kit';
 import type { Stroke, ToolId } from '../schema';
 import type { Job } from '../store';
-/** Рука держится выше пальца, чтобы палец не закрывал лист. */
-const LIFT = 74;
 /** Маленькая схема листа: синее — придержано, рыжее — добавлено. */
 function lightmap() {
   const c = document.createElement('canvas'),
@@ -66,6 +64,8 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
     now = photo.stats(at)!,
     slow = 0,
     any = false,
+    /** Палец или мышь: у пальца предмет выше и метка с кольцом. */
+    finger = matchMedia('(pointer: coarse)').matches,
     tick = 0,
     stroke: Stroke | null = null;
   const strokes: Stroke[] = [],
@@ -158,7 +158,7 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
       slow = 0;
     };
     const move = (p: { x: number; y: number; touch: boolean }) => {
-      const q = k.touch('sheet', p.x, p.y, p.touch ? LIFT : 0);
+      const q = k.touch('sheet', p.x, p.y, (finger = p.touch) ? k.ui.lift(p.y) : 0);
       u = clamp(q[0], -0.2, 1.2);
       v = clamp(q[1], -0.2, 1.2);
       aim();
@@ -213,7 +213,7 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
         }
         const goal = phase === 'burn' ? at.burn[0] : at.dodge[0];
         // пока света нет, рука показывает нужное место; за краем листа показывать нечего
-        k.ui.hint(lit || (any && phase === 'burn' && strokes.some(s => s.kind === 'burn')) ? null : { at: goal && kind ? k.onSheet('sheet', ...toSheet(photo.crop, photo.ratio, goal.x, goal.y)) : k.onSheet('sheet', 0.5, 0.55), kind: 'tap' });
+        k.ui.hint(lit || (any && phase === 'burn' && strokes.some(s => s.kind === 'burn')) ? null : { at: goal && kind ? k.onSheet('sheet', ...toSheet(photo.crop, photo.ratio, goal.x, goal.y)) : k.onSheet('sheet', 0.5, 0.55), kind: 'tap', lift: finger && !!goal && !!kind });
         if (phase === 'base' && left <= 0) burn();
       },
     });

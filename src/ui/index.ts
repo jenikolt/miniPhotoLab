@@ -22,7 +22,9 @@ export interface ModalSpec {
   onClose?(): void;
 }
 /** Рука-подсказка в сцене: tap — коснуться, swing — водить влево и вправо, pull — вести вверх, down — вниз. */
-export interface Hint { at: THREE.Vector3 | (() => THREE.Vector3); kind: 'tap' | 'swing' | 'pull' | 'down' }
+/** Рука держится выше пальца, чтобы палец не закрывал лист. */
+const LIFT = 74;
+export interface Hint { at: THREE.Vector3 | (() => THREE.Vector3); kind: 'tap' | 'swing' | 'pull' | 'down'; /** Предмет держится выше пальца: кольцо на месте, рука ниже. */ lift?: boolean }
 export interface UIRoot extends UI {
   started: boolean;
   /** Что умеет игра: заполняет src/game. */
@@ -39,6 +41,8 @@ export interface UIRoot extends UI {
   trail(n: number, of: number, name?: string): void;
   busy(on: boolean): void;
   hint(h: Hint | null): void;
+  /** На сколько точек предмет выше пальца, стоящего на высоте y. У нижнего края меньше, чтобы доставать до низа листа. */
+  lift(y: number): number;
   hush(): void;
   openModal(m: ModalSpec): HTMLElement;
   closeModal(): void;
@@ -77,7 +81,7 @@ export function createUI(ctx: Ctx, stage: Stage, words: { home: string }): UIRoo
     navBtn[id] = b;
     nav.append(b);
   }
-  hintEl.innerHTML = ICON.hand;
+  hintEl.innerHTML = '<i></i>' + ICON.hand;
   let bubT = 0,
     bubWho = '',
     toastT = 0,
@@ -148,7 +152,12 @@ export function createUI(ctx: Ctx, stage: Stage, words: { home: string }): UIRoo
       if (show) {
         v.copy(typeof hint!.at === 'function' ? hint!.at() : hint!.at).project(ctx.camera);
         const x = Math.max(f.x + 24, Math.min(f.x + f.w - 40, (v.x * 0.5 + 0.5) * innerWidth)),
-          y = Math.max(f.y + 24, Math.min(f.y + f.h - 60, (0.5 - v.y * 0.5) * innerHeight));
+          at = (0.5 - v.y * 0.5) * innerHeight,
+          end = f.y + f.h,
+          // обратный ход к lift(): куда поставить палец, чтобы предмет встал на место
+          y = hint!.lift ? Math.min(end - 12, at < end - 127 ? at + LIFT : (at + 10 + 1.2 * end) / 2.2) : Math.max(f.y + 24, Math.min(end - 60, at));
+        hintEl.classList.toggle('ring', !!hint!.lift);
+        hintEl.style.setProperty('--ring', `${(at - y).toFixed(1)}px`);
         hintEl.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
       }
       if (bubT <= 0) return;
@@ -196,6 +205,7 @@ export function createUI(ctx: Ctx, stage: Stage, words: { home: string }): UIRoo
       document.body.classList.toggle('busy', on);
       panel.toggleAttribute('inert', on);
     },
+    lift: y => Math.max(0, Math.min(LIFT, (stage.free.y + stage.free.h - y) * 1.2 + 10)),
     hint(h) {
       hint = h;
       if (h) hintEl.dataset.kind = h.kind;

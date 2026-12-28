@@ -145,9 +145,11 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
     const burn = () => {
       lamp(false);
       phase = 'burn';
-      kind = 'hole';
+      // небо во всю ширину дыркой не закрыть: сразу край картона
+      kind = f.burn[0]?.[2] > 0.35 ? 'edge' : 'hole';
       // картон ложится дыркой туда, где не хватает света
       over(at.burn[0]);
+      if (kind === 'edge') v = clamp(toSheet(photo.crop, photo.ratio, f.burn[0][0], f.burn[0][1] + f.burn[0][3])[1], 0.1, 0.9);
       audio.play('timerBell');
       now = photo.stats(at)!;
       aim();
@@ -206,7 +208,7 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
             now = photo.stats(at)!;
             paint();
           }
-          k.ui.line(k.rules.coach({ step: 'hand', phase, tool: kind, left, lit, now, strokes: strokes.length, held: Math.max(0, 1 - share(at.dodge[0])), added: Math.max(0, share(at.burn[0]) - 1) }));
+          k.ui.line(k.rules.coach({ step: 'hand', phase, tool: kind, left, lit, now, strokes: strokes.length, held: Math.max(0, 1 - left / job.sec - share(at.dodge[0])), added: Math.max(0, share(at.burn[0]) - 1) }));
         }
         const goal = phase === 'burn' ? at.burn[0] : at.dodge[0];
         k.ui.hint(any && (phase === 'base' || strokes.some(s => s.kind === 'burn')) ? null : { at: goal && kind ? k.onSheet('sheet', ...toSheet(photo.crop, photo.ratio, goal.x, goal.y)) : k.onSheet('sheet', 0.5, 0.55), kind: 'tap' });

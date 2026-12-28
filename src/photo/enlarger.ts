@@ -106,7 +106,7 @@ export function createEnlarger(ctx: Ctx, spec: EnlargerSpec) {
       return root;
     };
   const sheetM = std('sheetPrint', { map: print.texture, emissive: 0xffffff, emissiveMap: beam.texture, emissiveIntensity: 0 }),
-    stripM = std('stripPrint', { map: strip.texture }),
+    stripM = std('stripPrint', { map: strip.texture, emissive: 0xffffff, emissiveMap: beam.texture, emissiveIntensity: 0 }),
     sheet = group('sheet', spec.sheet.w, spec.sheet.h, sheetM),
     stripO = group('strip', spec.strip.w, spec.strip.h, stripM),
     contactO = group('contact', spec.sheet.w, spec.sheet.h, std('contactPrint', { map: contact.texture, roughness: 0.4 })),
@@ -120,6 +120,14 @@ export function createEnlarger(ctx: Ctx, spec: EnlargerSpec) {
     },
     lensO = disc('lens', spec.lens, lens.texture),
     grainO = disc('grain', spec.grain, eye.texture);
+  // луч падает и на полоску: она вырезает из картины листа свою середину (второй набор координат)
+  beam.texture.channel = 1;
+  for (const [o, w, h] of [[sheet, 1, 1], [stripO, spec.strip.w / spec.sheet.w, spec.strip.h / spec.sheet.h]] as const) {
+    const g = (o.children[0] as THREE.Mesh).geometry,
+      a = g.attributes.uv.clone();
+    for (let i = 0; i < a.count; i++) a.setXY(i, 0.5 + (a.getX(i) - 0.5) * w, 0.5 + (a.getY(i) - 0.5) * h);
+    g.setAttribute('uv1', a);
+  }
   // ——— состояние
   let neg: Neg | null = null,
     tex: THREE.Texture | null = null,
@@ -339,8 +347,8 @@ export function createEnlarger(ctx: Ctx, spec: EnlargerSpec) {
       return c;
     },
     update(_dt: number) {
-      const lit = glow > 0.004 && sheet.visible;
-      sheetM.emissiveIntensity = glow * 1.1;
+      const lit = glow > 0.004 && (sheet.visible || stripO.visible);
+      sheetM.emissiveIntensity = stripM.emissiveIntensity = glow * 1.1;
       if (dirty.contact) {
         dirty.contact = false;
         contactPass(contact, 0.5, 0.5, 1, 1);

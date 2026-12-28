@@ -41,7 +41,7 @@ export async function desk(k: Kit): Promise<Choice | null> {
       .map(id => row(ORDERS[id].title, ORDERS[id].sub, done.has(id) ? 'на стене' : id === next ? 'ждут' : '', () => ok({ order: id }), id === next, id !== 'club' && !done.has('club')));
     list.push(row(UI.show.title, ready ? UI.show.line : UI.show.wait, ready ? (k.store.shown() ? 'ещё раз' : '') : `${n} из ${NEED}`, () => ok({ show: true }), next === 'show', !ready));
     k.ui.trail(0, 0);
-    k.ui.panel({ title: UI.desk.title, line: UI.desk.line, body: list });
+    k.ui.panel({ title: UI.desk.title, line: n >= 6 ? 'Стена полна: новый снимок займёт место самого старого.' : UI.desk.line, body: list });
   });
 }
 /** Открытие: гости идут вдоль стены и говорят о том, что игрок сделал с каждым снимком. */

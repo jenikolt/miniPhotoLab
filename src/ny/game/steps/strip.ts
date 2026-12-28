@@ -42,6 +42,7 @@ export async function strip(k: Kit, job: Job): Promise<Result> {
       set = (on: boolean) => {
         held = on;
         k.beam(on);
+        photo.glow(on ? 1 : 0, 0xffecd0);
         if (!on) dev.tool('strip', (n + 0.02) / 5, 0.5, 0.2);
       };
     k.use({
@@ -74,6 +75,7 @@ export async function strip(k: Kit, job: Job): Promise<Result> {
     k.why('strip');
   });
   k.beam(false);
+  photo.glow(0);
   dev.tool(null);
   if (!k.alive(t)) return 'left';
   k.use({});

@@ -4,7 +4,7 @@ import { BLANK, TONE } from './facts';
 import type { Live } from '../schema';
 type Of<S extends Live['step']> = Extract<Live, { step: S }>;
 /** Общие границы: ими же пользуется тест новичка. */
-export const READY = { focus: 0.1, on: 0.85, empty: 0.03, held: 0.33, deep: 0.42, heldMax: 0.6, added: 0.3, addedMax: 3, dev: 0.95, devMax: 1.6 };
+export const READY = { focus: 0.1, on: 0.85, empty: 0.03, held: 0.12, deep: 0.36, over: 0.14, added: 0.3, addedMax: 3, dev: 0.95, devMax: 1.6 };
 function pick(s: Of<'pick'>) {
   if (s.marked) return `Кадр ${s.marked.n} отмечен. Идём к увеличителю`;
   const f = s.over;
@@ -53,7 +53,7 @@ function hand(s: Of<'hand'>) {
       if (lost && under > 0.35) return dodge ? 'Здесь останется белое пятно! Ведите тень на отмеченное место' : 'Здесь останется белое пятно! Уведите тень за край листа';
       if (lost && dodge && under > 0.15 && s.held < want) return 'Тень не там. Ведите её на отмеченное место';
       if (!dodge) return shade ? 'Под тенью выйдет светлее. Водите рукой, не застывайте' : 'Свет идёт на весь лист. Держите до звонка';
-      if (shade && s.held >= READY.heldMax) return 'Хватит! Уведите тень за край листа, иначе будет светлое пятно';
+      if (shade && s.held >= want + READY.over) return 'Хватит! Уведите тень за край листа, иначе будет светлое пятно';
       if (s.held >= want) return shade ? 'Довольно беречь. Уведите тень за край листа или нажмите «Без рук»' : 'Хорошо. Держите свет до звонка';
       return shade ? 'Держите тень над отмеченным местом и чуть водите' : 'Ведите тень на отмеченное место: там выйдет светлее';
     }
@@ -69,7 +69,9 @@ function hand(s: Of<'hand'>) {
   const b = s.now.burn[0].mean;
   if (b < 0.3) return 'Хватит, иначе будет гроза. Несите лист в проявитель';
   if (s.added >= READY.addedMax) return 'Света ушло много, этого довольно. Несите лист в проявитель';
-  if (b < BLANK - 0.02 && s.added >= READY.added) return 'Светлое место набрало вес. Можно в проявитель';
+  if (b < BLANK - 0.03 && s.added >= READY.added) return 'Светлое место набрало вес. Можно в проявитель';
+  // место и без того серое: добавлять можно, но не обязательно
+  if (b < BLANK - 0.1) return 'Тут уже есть вес. Добавьте ещё чуть-чуть или несите лист в проявитель';
   if (s.lit) return s.tool === 'hole' || s.tool === 'edge' ? 'Держите свет на светлом месте и водите. Оно наберёт вес' : 'Так свет падает на весь лист. Возьмите картон';
   if (s.tool !== 'hole' && s.tool !== 'edge') return 'Возьмите картон: он пустит свет только на светлое место';
   return s.added > 0.05 ? 'Мало. Светите ещё: светлое место упрямое' : 'Прижмите палец к светлому месту: свет пойдёт только туда';

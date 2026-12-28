@@ -147,7 +147,7 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
       lamp(false);
       phase = 'burn';
       // небо во всю ширину дыркой не закрыть: сразу край картона
-      kind = f.burn[0]?.[2] > 0.35 ? 'edge' : 'hole';
+      kind = f.burn[0]?.[2] > 0.35 && f.burn[0][1] < 0.35 ? 'edge' : 'hole';
       // картон ложится дыркой туда, где не хватает света
       over(at.burn[0]);
       if (kind === 'edge') v = clamp(toSheet(photo.crop, photo.ratio, f.burn[0][0], f.burn[0][1] + f.burn[0][3])[1], 0.1, 0.9);

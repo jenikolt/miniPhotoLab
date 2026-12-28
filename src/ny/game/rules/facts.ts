@@ -3,6 +3,8 @@ import { sheetRatio, span, toSheet } from '../../../photo/paper';
 import type { Flaw, Frame, OrderId, Stroke, Work } from '../schema';
 /** Главное место на хорошем отпечатке, отражение. */
 export const TONE = 0.34;
+/** На сколько ступеней глаза светлее: tone .34 и .13 дают .54, tone .04 и .13 дают .10. Для тёмного лица и малая добавка заметна. */
+export const lighter = (tone: number, step: number) => Math.pow(Math.pow(tone, 1 / 2.2) + step, 2.2);
 /** Светлее этого место на листе уже голая бумага. */
 export const BLANK = 0.84;
 /** Решение, о котором можно спорить. Это не ошибки. */
@@ -66,8 +68,8 @@ export function facts(w: Work, f: Frame, order: OrderId = w.order): Facts {
   const { stats: s, plain: p } = w,
     self = !!f.dodge[0] && inside(f.main, f.dodge[0]),
     odd = stray(w, f),
-    // лицо, которое просит кружка, на полоске темнее, чем должно стать на листе
-    tone = self ? Math.max(TONE, f.tone ?? TONE) : f.tone ?? TONE,
+    // у каждого кадра своя правда: тёмное лицо должно остаться тёмным
+    tone = f.tone ?? TONE,
     m = s.main.mean,
     d = s.dodge[0]?.on > 0.5 ? s.dodge[0] : undefined,
     b = s.burn[0]?.on > 0.35 ? s.burn[0] : undefined,
@@ -76,14 +78,14 @@ export function facts(w: Work, f: Frame, order: OrderId = w.order): Facts {
     // тёмное место открыли рукой
     risen = !!d && d.mean > d0 * 1.18 && d.mean > d0 + 0.02,
     sunk = !!b && b.mean < b0 - 0.025,
-    halo: Facts['halo'] = risen && ((self && m > Math.max(0.68, tone * 1.95)) || (!self && d.mean > Math.max(0.5, m * 1.5))) ? 'light' : sunk && b.mean < Math.min(0.3, m * 0.85) ? 'dark' : null;
+    halo: Facts['halo'] = risen && ((self && m > lighter(tone, 0.19)) || (!self && d.mean > Math.max(0.5, m * 1.5))) ? 'light' : sunk && b.mean < Math.min(0.3, m * 0.85) ? 'dark' : null;
   const flaws: Flaw[] = [],
     add = (c: boolean, x: Flaw) => void (c && flaws.push(x)),
     weak = w.dev < 0.72,
     fog = w.flash > 0.05,
     on = s.main.on >= 0.6,
-    dark = on && m < (self ? Math.min(tone * 0.4, (f.tone ?? TONE) * 0.7) : tone * 0.4),
-    pale = on && !halo && !(self && risen) && m > Math.max(0.5, tone * 1.8);
+    dark = on && m < tone * 0.4,
+    pale = on && !halo && !(self && risen) && m > lighter(tone, 0.2);
   // чёрный или пустой лист видно раньше любого пятна, пятно — раньше остального
   add(!!odd && s.mean < 0.07 && dark, 'dark');
   add(!!odd && s.mean > 0.8 && pale, 'pale');
@@ -98,7 +100,7 @@ export function facts(w: Work, f: Frame, order: OrderId = w.order): Facts {
   add(pale && !weak && !flaws.includes('pale'), 'pale');
   add(!!halo && !odd, 'halo');
   if (!fog && !weak && !dark && !pale && on) {
-    add(!!d && (self ? m < Math.min(tone * 0.62, (f.tone ?? TONE) * 1.5) : order !== 'plate96' && !risen && d.mean < 0.05), 'hidden');
+    add(!!d && (self ? m < tone * 0.62 : order !== 'plate96' && !risen && d.mean < 0.05), 'hidden');
     add(!!b && order !== 'plate96' && (b.mean > BLANK || (b.hi > 0.895 && !w.strokes.some(q => q.kind === 'burn'))), 'blank');
     // ночной кадр почти весь чёрный, вялым его не назвать
     add(s.mean > 0.17 && s.range < (w.filter <= 3 ? 0.55 : 0.45), 'flat');
@@ -113,7 +115,7 @@ export function facts(w: Work, f: Frame, order: OrderId = w.order): Facts {
   did(!!d && !risen && !self && d.mean < 0.12, 'left');
   did(sunk && !halo, 'burned');
   did(on && !dark && m < tone * 0.72, 'deep');
-  did(on && m > tone * 1.4 + 0.05 && !pale, 'bright');
+  did(on && m > lighter(tone, 0.12) && !pale && !(self && risen), 'bright');
   did(w.crop.zoom > 1.4, 'tight');
   did(w.crop.turned === flat, 'turned');
   did(w.filter >= 7, 'hard');

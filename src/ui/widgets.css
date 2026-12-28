@@ -75,3 +75,14 @@ dialog.late .inner > h2 { color: #d9b45a; }
 .versions canvas { display: block; width: 100%; height: auto; }
 .versions b, .versions small { display: block; padding: 2px 8px; }
 .ghost.turn { flex: 0 0 52px; padding: 4px 0 8px; font-size: 30px; line-height: 1; }
+.row.two { grid-template-columns: 1fr auto; padding-inline: 10px; }
+.row.two em { white-space: nowrap; }
+@media (max-height: 520px) and (orientation: landscape) {
+  #foot > .ghost.turn { flex: 0 0 48px; }
+  #foot > .turn ~ .main { flex: 1 1 0; }
+  .lightmap canvas { width: 44px; }
+  .lightmap div { display: flex; align-items: baseline; gap: 8px; }
+  .lightmap b { font-size: 22px; }
+  .tools { margin-top: 0; }
+  .tools button { min-height: 44px; }
+}

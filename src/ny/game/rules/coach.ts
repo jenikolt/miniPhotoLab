@@ -1,10 +1,10 @@
 // Голос игры: одна строка о том, что сейчас делать руками. До 80 знаков, термин только вместе с предметом.
 // Зовётся каждый кадр: сравнения и готовые строки.
-import { TONE } from './facts';
+import { BLANK, TONE } from './facts';
 import type { Live } from '../schema';
 type Of<S extends Live['step']> = Extract<Live, { step: S }>;
 /** Общие границы: ими же пользуется тест новичка. */
-export const READY = { focus: 0.1, on: 0.85, empty: 0.03, held: 0.12, heldMax: 0.45, added: 1, addedMax: 4, dev: 0.95, devMax: 1.6 };
+export const READY = { focus: 0.1, on: 0.85, empty: 0.03, held: 0.12, deep: 0.36, heldMax: 0.5, added: 0.3, addedMax: 3, dev: 0.95, devMax: 1.6 };
 function pick(s: Of<'pick'>) {
   if (s.marked) return `Кадр ${s.marked.n} отмечен. Идём к увеличителю`;
   const f = s.over;
@@ -41,26 +41,29 @@ export function band(i: number, right: number) {
 function hand(s: Of<'hand'>) {
   const dodge = s.now.dodge.length > 0 && s.now.dodge[0].on > 0.5,
     burn = s.now.burn.length > 0 && s.now.burn[0].on > 0.35,
-    shade = s.tool === 'wand' || s.tool === 'hand';
+    shade = s.tool === 'wand' || s.tool === 'hand',
+    // место намного темнее главного просит тени подольше
+    want = dodge && s.now.dodge[0].mean < s.now.main.mean * 0.42 ? READY.deep : READY.held;
   if (s.phase === 'base') {
     if (s.left <= 0) return burn ? 'Весь лист освещён. Теперь добавим света светлому месту' : 'Весь лист освещён. Можно в проявитель';
     if (s.lit) {
       if (!dodge) return shade ? 'Под тенью выйдет светлее. Водите рукой, не застывайте' : 'Свет идёт на весь лист. Держите до звонка';
       if (s.held >= READY.heldMax) return 'Уберите тень, хватит: иначе останется светлое пятно';
-      if (s.held >= READY.held) return shade ? 'Довольно беречь. Отведите тень и дайте свету дойти' : 'Хорошо. Держите свет до звонка';
+      if (s.held >= want) return shade ? 'Довольно беречь. Отведите тень и дайте свету дойти' : 'Хорошо. Держите свет до звонка';
       return shade ? 'Держите тень над отмеченным местом и чуть водите' : 'Ведите тень на отмеченное место: там выйдет светлее';
     }
-    if (dodge && !shade && s.held < READY.held) return 'Возьмите кружок на проволоке: он прикроет отмеченное место от света';
-    if (dodge && s.held < READY.held) return 'Прижмите палец к отмеченному месту: загорится свет, тень его прикроет';
+    if (dodge && !shade && s.held < want) return 'Возьмите кружок на проволоке: он прикроет отмеченное место от света';
+    if (dodge && s.held < want) return 'Прижмите палец к отмеченному месту: загорится свет, тень его прикроет';
     return s.held > 0 || s.strokes ? 'Прижмите палец снова: свет ещё не дошёл до конца' : 'Прижмите палец к листу и держите: свет горит, пока держите';
   }
   if (!burn) return s.lit ? 'Куда падает свет, там потемнеет. Чуть водите рукой' : 'Можно добавить света, где бледно. Или сразу в проявитель';
   const b = s.now.burn[0].mean;
-  if (b < 0.3 || s.added >= READY.addedMax) return 'Хватит, сейчас станет темнее земли. Несите лист в проявитель';
-  if (b < 0.84 && s.added > 0.2) return 'Светлое место набрало вес. Можно в проявитель';
+  if (b < 0.3) return 'Хватит, иначе будет гроза. Несите лист в проявитель';
+  if (s.added >= READY.addedMax) return 'Света ушло много, этого довольно. Несите лист в проявитель';
+  if (b < BLANK - 0.02 && s.added >= READY.added) return 'Светлое место набрало вес. Можно в проявитель';
   if (s.lit) return s.tool === 'hole' || s.tool === 'edge' ? 'Держите свет на светлом месте и водите. Оно наберёт вес' : 'Так свет падает на весь лист. Возьмите картон';
   if (s.tool !== 'hole' && s.tool !== 'edge') return 'Возьмите картон: он пустит свет только на светлое место';
-  return s.added > 0.2 ? 'Мало. Светите ещё: светлое место упрямое' : 'Прижмите палец к светлому месту: свет пойдёт только туда';
+  return s.added > 0.05 ? 'Мало. Светите ещё: светлое место упрямое' : 'Прижмите палец к светлому месту: свет пойдёт только туда';
 }
 function develop(s: Of<'develop'>) {
   if (s.phase === 'stop') return s.t < 1 ? 'Кислая вода остановила проявитель. Ещё миг' : 'Готово. Переложите лист в закрепитель';

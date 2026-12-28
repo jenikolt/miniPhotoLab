@@ -2,6 +2,7 @@
 import type { FilterId, Frame, Rules, Stats } from '../schema';
 import { caption, show } from '../content/show';
 import { band, coach } from './coach';
+import { BLANK } from './facts';
 import { judge } from './judge';
 export const STEP = 1.45;
 const FILTERS: FilterId[] = [1, 3, 5, 7, 10];
@@ -10,7 +11,7 @@ function strip(need: number, seed: number) {
   return { steps: [0, 1, 2, 3, 4].map(i => need * STEP ** (i - right)), right };
 }
 function filter(n: FilterId, s: Stats, f: Frame): string {
-  const sky = f.burn.length > 0 && (s.burn[0]?.mean ?? 0) > 0.855;
+  const sky = f.burn.length > 0 && (s.burn[0]?.mean ?? 0) > BLANK;
   if (n < 5) {
     if (s.range < 0.62) return 'Мягко, даже вяло: рисунок есть везде, а чёрного нет';
     if (f.burn.length && !sky) return 'Мягко: в светлом появился рисунок, и земля не провалилась';
@@ -27,9 +28,9 @@ function grade(f: Frame, plain: Record<FilterId, Stats>): FilterId {
   const cost = (n: FilterId) => {
     const s = plain[n];
     if (!s) return 9;
-    const sky = f.burn.length ? Math.max(0, (s.burn[0]?.mean ?? 0) - 0.8) * 3 : 0;
-    return Math.abs(s.range - 0.76) + Math.max(0, s.white - 0.25) * 0.5 + s.black * 2 + sky + Math.abs(n - 5) * 0.012;
+    return Math.abs(s.range - 0.76) + Math.max(0, s.white - 0.25) * 0.5 + s.black * 2 + Math.abs(n - 5) * 0.012;
   };
-  return FILTERS.reduce((a, n) => (cost(n) < cost(a) - 1e-6 ? n : a), 5 as FilterId);
+  // под небо берут мягкое, но не самое: остальное доделает рука
+  return FILTERS.filter(n => n > 1 || !f.burn.length).reduce((a, n) => (cost(n) < cost(a) - 1e-6 ? n : a), 5 as FilterId);
 }
 export const rules: Rules = { strip, band, filter, grade, coach, judge, caption, show };

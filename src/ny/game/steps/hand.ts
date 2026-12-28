@@ -20,7 +20,8 @@ function lightmap() {
     draw(s: ArrayLike<number>, sec: number, turned: boolean) {
       c.style.aspectRatio = turned ? '4/5' : '5/4';
       for (let i = 0; i < s.length; i++) {
-        const k = Math.log2(Math.max(0.05, s[i] / sec)),
+        // пока света не было, придерживать нечего
+        const k = sec < 0.05 ? 0 : Math.log2(Math.max(0.05, s[i] / sec)),
           a = clamp(-k, 0, 1.6) / 1.6,
           b = clamp(k, 0, 2) / 2,
           o = i * 4;
@@ -92,7 +93,7 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
     dev.tool(kind, u, v, size);
   };
   const paint = () => {
-    map.draw(photo.seconds, phase === 'base' ? Math.max(0.3, job.sec - left) : job.sec, photo.crop.turned);
+    map.draw(photo.seconds, phase === 'base' ? job.sec - left : job.sec, photo.crop.turned);
     count.textContent = phase === 'base' ? `${fmt(Math.ceil(left * mult * 10) / 10, 1)} с` : `+${fmt(strokes.filter(s => s.kind === 'burn').reduce((a, s) => a + s.sec, 0) * mult, 1)} с`;
     note.textContent = phase === 'base' ? 'осталось света' : 'добавлено света';
   };
@@ -138,7 +139,7 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
           burn();
         }, 'ghost') : null,
         go = phase === 'burn' ? nextBtn(acts[1], () => ok('next')) : null;
-      k.panel('hand', { title: phase === 'base' ? k.content.STEP.hand.title : acts[0], body: [el('div', 'lightmap', map, el('div', '', count, note)), row, wide], foot: [same ?? again, go] }, job);
+      k.panel('hand', { title: phase === 'base' ? k.content.STEP.hand.title : acts[0], body: [row, el('div', 'lightmap', map, el('div', '', count, note)), wide], foot: [same ?? again, go] }, job);
       paint();
     };
     const burn = () => {

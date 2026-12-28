@@ -3,6 +3,8 @@ import { toSheet } from '../../../photo/paper';
 import type { Flaw, Frame, OrderId, Stroke, Work } from '../schema';
 /** Главное место на хорошем отпечатке, отражение. */
 export const TONE = 0.34;
+/** Светлее этого место на листе уже голая бумага. */
+export const BLANK = 0.84;
 /** Решение, о котором можно спорить. Это не ошибки. */
 export type Deed = 'lit' | 'opened' | 'left' | 'burned' | 'deep' | 'bright' | 'tight' | 'whole' | 'turned' | 'hard' | 'gentle' | 'bare';
 export interface Facts {
@@ -59,7 +61,7 @@ export function facts(w: Work, f: Frame, order: OrderId = w.order): Facts {
   add(!!halo, 'halo');
   if (!fog && !weak && !dark && !pale && on) {
     add(!!d && (self ? m < tone * 0.62 : order !== 'plate96' && d.mean < 0.05), 'hidden');
-    add(!!b && order !== 'plate96' && b.mean > 0.855, 'blank');
+    add(!!b && order !== 'plate96' && b.mean > BLANK, 'blank');
     add(s.range < (w.filter <= 3 ? 0.62 : 0.5), 'flat');
     add(w.filter >= 7 && (s.black > 0.1 || (w.filter === 10 && s.range > 0.84) || (!b && s.white > 0.5)), 'harsh');
   }

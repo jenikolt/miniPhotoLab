@@ -10,7 +10,7 @@ export type Choice = { order: OrderId } | { show: true };
 /** Сколько разных снимков нужно, чтобы позвать гостей. */
 export const NEED = 3;
 function row(title: string, sub: string, mark: string, on: () => void, next: boolean, off = false) {
-  const b = el('button', 'row' + (next ? ' next' : ''), el('span', '', el('b', '', title), el('small', '', sub)), el('em', '', mark)) as HTMLButtonElement;
+  const b = el('button', 'row two' + (next ? ' next' : ''), el('span', '', el('b', '', title), el('small', '', sub)), el('em', '', mark)) as HTMLButtonElement;
   b.type = 'button';
   b.onclick = on;
   b.disabled = off;

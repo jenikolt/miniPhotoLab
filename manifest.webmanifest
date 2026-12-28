@@ -2,14 +2,14 @@
   "id": "./",
   "name": "Скрытое изображение",
   "short_name": "Фотоателье",
-  "description": "Фотоателье в Париже 1896 года: снять, проявить и напечатать портрет своими руками",
+  "description": "Старые фотомастерские: Париж 1896 года и Нью-Йорк 1948-го. Снять, проявить и напечатать снимок своими руками",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#2b1d14",
-  "theme_color": "#432818",
+  "background_color": "#2a1b12",
+  "theme_color": "#2a1b12",
   "categories": [
     "games",
     "entertainment"

@@ -1,0 +1,1 @@
+var a=e=>{let t=new URLSearchParams(location.search);e?t.set("city",e):t.delete("city");let n=t.toString().replace(/=(?=&|$)/g,"");location.replace(location.pathname+(n?"?"+n:""))},l={enter:e=>a(e),leave:()=>a(null)};export{l as a};

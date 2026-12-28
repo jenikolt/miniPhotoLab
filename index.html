@@ -4,20 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Скрытое изображение</title>
-    <meta name="description" content="Париж, 1896 год, ателье под стеклянной крышей. Снимите портрет, проявите пластину при рубиновом свете и напечатайте снимок на солнце." />
-    <meta name="theme-color" content="#432818" />
+    <meta name="description" content="Две старые фотомастерские: парижское ателье 1896 года и общая лаборатория в Нью-Йорке 1948 года. Снимите, проявите и напечатайте фотографию своими руками." />
+    <meta name="theme-color" content="#2a1b12" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Фотоателье" />
     <meta name="format-detection" content="telephone=no" />
     <meta property="og:title" content="Скрытое изображение" />
-    <meta property="og:description" content="Фотоателье в Париже 1896 года. Белый лист, на котором проступает ваш снимок." />
+    <meta property="og:description" content="Париж 1896 года и Нью-Йорк 1948-го. Белый лист, на котором проступает ваш снимок." />
     <meta property="og:image" content="https://jenikolt.github.io/miniPhotoLab/icons/icon-512.png" />
-    <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="stylesheet" href="app.css?505f63b3">
+    <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="stylesheet" href="app-YZDDIQAE.css">
   </head>
   <body>
-    <canvas id="scene" aria-label="Трёхмерный макет парижского фотоателье"></canvas>
+    <canvas id="scene" aria-label="Трёхмерный макет фотомастерской"></canvas>
     <div id="spots"></div>
     <header id="top"><nav id="nav"></nav></header>
     <div id="bubble" role="status"></div>
@@ -29,18 +29,23 @@
       <div id="foot"></div>
     </section>
     <div id="fade"></div>
+    <main id="start">
+      <h1>Скрытое изображение</h1>
+      <p>Фотография рождается дважды. Куда зайдём?</p>
+      <div id="letters"></div>
+      <div id="load" hidden role="status"><div id="loadbar"><i></i></div><span id="loadtext"></span></div>
+    </main>
     <div id="intro">
       <div id="card">
-        <p id="over">Париж, 1896</p>
-        <h1 id="logo">Скрытое изображение</h1>
+        <p id="over"></p>
+        <h2 id="logo">Скрытое изображение</h2>
         <p id="lead"></p>
-        <div id="load"><div id="loadbar"><i></i></div><span id="loadtext">Раздвигаем шторы</span></div>
         <div id="starts" hidden></div>
       </div>
     </div>
     <div id="modals"></div>
     <div id="toast" role="alert"></div>
-    <noscript><p style="padding: 2rem">Чтобы войти в ателье, включите JavaScript.</p></noscript>
-    <script src="app.js?505f63b3"></script>
+    <noscript><p style="padding: 2rem">Чтобы войти в мастерскую, включите JavaScript.</p></noscript>
+    <script>window.__FILES__={"textures/common/brush.webp":"657244f9","textures/common/detail.webp":"90bcb323","textures/common/fiber.webp":"a9794596","textures/common/relief.webp":"45099c41","textures/common/wood.webp":"cdf566e7","models/paris/decora.glb":"c4451b7e","models/paris/decorb.glb":"4795417a","models/paris/lab.glb":"55de1c06","models/paris/people.glb":"52ef5db3","models/paris/studio.glb":"9b7c9842","textures/paris/backdrop.webp":"b229b59d","textures/paris/lace.webp":"5d6cbb66","textures/paris/painting.webp":"8b6c12b1","textures/paris/paris.webp":"5371e377","textures/paris/parquet.webp":"80adfda9","textures/paris/poster.webp":"9406fce7","textures/paris/rug.webp":"b1db944d","textures/paris/studio-prints.webp":"838767c3","textures/paris/tile.webp":"b9f96908","textures/paris/wallpaper.webp":"1c84f0ac","photos/paris/arcs-boutants.webp":"53b81771","photos/paris/ecole-de-medecine.webp":"bcd1d35e","photos/paris/hotel-de-cluny.webp":"cd685461","photos/paris/impasse-briare.webp":"a7912519","photos/paris/nuages-invalides.webp":"91c1fe1e","photos/paris/port-saint-nicolas.webp":"c5ee833d","photos/paris/seine-pont-des-arts.webp":"b4bf42b2","photos/paris/statue-industrie.webp":"59601aff","audio/paris/beds.mp3":"74a1eb0e","audio/paris/first.mp3":"ca7fb54f","audio/paris/hands.mp3":"ab5827c7","audio/paris/life.mp3":"688c078b","audio/paris/music.mp3":"e39c7357","audio/paris/people.mp3":"6a65b176","models/ny/decora.glb":"ae261f4c","models/ny/decorb.glb":"ef3a7bf9","models/ny/lab.glb":"4717c31c","models/ny/people.glb":"4a0ec7c2","models/ny/room.glb":"26036dd0","textures/ny/brickwork.webp":"90ed3fdd","textures/ny/lino.webp":"39c2e0c7","textures/ny/ny-rooms.webp":"f7568d66","textures/ny/ny-sky.webp":"0ca37544","textures/ny/planks.webp":"5b8533a9","textures/ny/tin.webp":"32184ac1","photos/ny/city-01.webp":"75c7d4b1","photos/ny/city-02.webp":"86c26647","photos/ny/city-03.webp":"58a60795","photos/ny/city-04.webp":"0747a1e3","photos/ny/city-05.webp":"8a2387f7","photos/ny/city-06.webp":"691cd13d","photos/ny/city-07.webp":"e5e3dfa1","photos/ny/city-08.webp":"7d8e2293","photos/ny/city-09.webp":"3430df30","photos/ny/city-10.webp":"5451eb15","photos/ny/city-11.webp":"0bd3f4bd","photos/ny/city-12.webp":"66d0309d","photos/ny/club-01.webp":"c8e36c60","photos/ny/club-02.webp":"94b084df","photos/ny/club-03.webp":"01b071f4","photos/ny/club-04.webp":"b8a93c1b","photos/ny/club-05.webp":"88ea7ac4","photos/ny/club-06.webp":"852ae98c","photos/ny/club-07.webp":"7521742b","photos/ny/club-08.webp":"ffec20ee","photos/ny/club-09.webp":"3d1b0035","photos/ny/club-10.webp":"20f9fba4","photos/ny/club-11.webp":"34f1f4a3","photos/ny/club-12.webp":"53271d47","photos/ny/contact-city.webp":"03cea1c5","photos/ny/contact-club.webp":"5cf416c6","photos/ny/contact-street.webp":"9283bc2f","photos/ny/street-01.webp":"efc6bf33","photos/ny/street-02.webp":"8c6b6305","photos/ny/street-03.webp":"8da62279","photos/ny/street-04.webp":"99160001","photos/ny/street-05.webp":"f657ae54","photos/ny/street-06.webp":"4faeb37a","photos/ny/street-07.webp":"756f8f50","photos/ny/street-08.webp":"5c435a9a","photos/ny/street-09.webp":"bba6a4c0","photos/ny/street-10.webp":"d25717dc","photos/ny/street-11.webp":"70138128","photos/ny/street-12.webp":"4875c8a2","audio/ny/beds.mp3":"af70204e","audio/ny/first.mp3":"a3c5d9ba","audio/ny/hands.mp3":"2b628e2e","audio/ny/life.mp3":"9ce61b67","audio/ny/music.mp3":"c2ef5d8f","audio/ny/people.mp3":"50cb3778"}</script><script type="module" src="app-FQ7XOBEM.js"></script>
   </body>
 </html>

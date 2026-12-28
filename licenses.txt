@@ -314,15 +314,357 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
+Oswald
+
+Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Neucha
+
+Copyright (c) 2008-2010 by Jovanny Lemonad (http://www.jovanny.ru)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
 Sound recordings (public domain, CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/)
 
+Glass, Placed on Table — Joseph SARDIN — https://bigsoundbank.com/glass-placed-on-table-s1204.html
+Mechanical doorbell, short — Joseph SARDIN — https://bigsoundbank.com/mechanical-doorbell-short-s1206.html
+Match #2 — Joseph SARDIN — https://bigsoundbank.com/match-2-s1271.html
+Drops of water #1 — Joseph SARDIN — https://bigsoundbank.com/drops-of-water-1-s1384.html
+Drops of Water #3 — Joseph SARDIN — https://bigsoundbank.com/drops-of-water-3-s1386.html
+Steps on a Wooden Floor #1 — Joseph SARDIN — https://bigsoundbank.com/steps-on-a-wooden-floor-1-s1515.html
+Steps on a wooden floor #3 — Joseph SARDIN — https://bigsoundbank.com/steps-on-a-wooden-floor-3-s1517.html
+Stapler on wood — Joseph SARDIN — https://bigsoundbank.com/stapler-on-wood-s1580.html
+Neon or transformer #1 — Joseph SARDIN — https://bigsoundbank.com/neon-or-transformer-1-s2118.html
+Neon or transformer #2 — Joseph SARDIN — https://bigsoundbank.com/neon-or-transformer-2-s2119.html
+Typewriter #3 — Joseph SARDIN — https://bigsoundbank.com/typewriter-3-s2836.html
+Old camera trigger — Joseph SARDIN — https://bigsoundbank.com/old-camera-trigger-s3022.html
+Squeaking parquet #1 — Joseph SARDIN — https://bigsoundbank.com/squeaking-parquet-1-s3051.html
+Squeaking parquet #3 — Joseph SARDIN — https://bigsoundbank.com/squeaking-parquet-3-s3053.html
+Squeaking parquet #8 — Joseph SARDIN — https://bigsoundbank.com/squeaking-parquet-8-s3058.html
+Industrial switch #1 — Joseph SARDIN — https://bigsoundbank.com/industrial-switch-1-s3061.html
+Industrial switch #2 — Joseph SARDIN — https://bigsoundbank.com/industrial-switch-2-s3062.html
+Industrial Switch #3 — Joseph SARDIN — https://bigsoundbank.com/industrial-switch-3-s3063.html
+Pencil, signature #1 — Joseph SARDIN — https://bigsoundbank.com/pencil-signature-1-s3236.html
+Freight train crossing — Joseph SARDIN — https://bigsoundbank.com/freight-train-crossing-s3341.html
+8.wav — adcbicycle — https://freesound.org/people/adcbicycle/sounds/13849/
+egg_timer.wav — xyzr_kx — https://freesound.org/people/xyzr_kx/sounds/14263/
+telephone ring.wav — xyzr_kx — https://freesound.org/people/xyzr_kx/sounds/79440/
+5_gustav_becker_westminster_ticking.wav — claudius9uk — https://freesound.org/people/claudius9uk/sounds/96718/
+foghorn.wav — tec studios — https://freesound.org/people/tec studios/sounds/99630/
+Girl Laugh.wav — lmbubec — https://freesound.org/people/lmbubec/sounds/119450/
+Chuckle 2.wav — ecfike — https://freesound.org/people/ecfike/sounds/154529/
+Water_Schwapp_Bucket_Metal.wav — Rincewind87 — https://freesound.org/people/Rincewind87/sounds/165197/
+Laugh_male_quiet.wav — Adam_N — https://freesound.org/people/Adam_N/sounds/166141/
+MatchStrike02.wav — kingsrow — https://freesound.org/people/kingsrow/sounds/181566/
+AMBIANCE_NYC_Subway train, in transit, screeching.aif — carroll27 — https://freesound.org/people/carroll27/sounds/187304/
+Slosh of Liquid in Pitcher x1 FF352.aif — martinimeniscus — https://freesound.org/people/martinimeniscus/sounds/199441/
+Sloshes In Big Bottle FF267.aif — martinimeniscus — https://freesound.org/people/martinimeniscus/sounds/199450/
+typewriter at work.wav — NHumphrey — https://freesound.org/people/NHumphrey/sounds/204465/
+Analog Timer — EagleStealthTeam — https://freesound.org/people/EagleStealthTeam/sounds/209698/
+120307_ManhattanWide01.wav — blaukreuz — https://freesound.org/people/blaukreuz/sounds/212146/
+ShortSoftChuckle2.wav — ehohnke — https://freesound.org/people/ehohnke/sounds/242240/
+ShortSoftChuckle1.wav — ehohnke — https://freesound.org/people/ehohnke/sounds/242241/
+rotary phone ring.wav — lwdickens — https://freesound.org/people/lwdickens/sounds/269380/
+Hmmmm! (Male) — GotSka81 — https://freesound.org/people/GotSka81/sounds/275808/
+Sigh_1_Female — Drkvixn91 — https://freesound.org/people/Drkvixn91/sounds/318084/
+clearing throat — yugi16dm — https://freesound.org/people/yugi16dm/sounds/323510/
+Crowd Oooh.wav — Adam_N — https://freesound.org/people/Adam_N/sounds/324890/
+Domain Tunnel Reverb  — Travesia_Sonora — https://freesound.org/people/Travesia_Sonora/sounds/332184/
+big thud.wav — Reitanna — https://freesound.org/people/Reitanna/sounds/332661/
+Gasp 1 with surprise.wav — jayfrosting — https://freesound.org/people/jayfrosting/sounds/333412/
+satisfiedSigh.wav — garynoden — https://freesound.org/people/garynoden/sounds/334061/
+throat_clear_female.wav — merrygreen — https://freesound.org/people/merrygreen/sounds/336672/
+SHOWER CURTAIN SLIDING.wav — metrostock99 — https://freesound.org/people/metrostock99/sounds/345102/
+Clatter wood_03.wav — Adam_N — https://freesound.org/people/Adam_N/sounds/349264/
+Clatter wood_01.wav — Adam_N — https://freesound.org/people/Adam_N/sounds/349266/
+Clatter wood_05.wav — Adam_N — https://freesound.org/people/Adam_N/sounds/349270/
+Cute scared little girl gasp — SkyRaeVoicing — https://freesound.org/people/SkyRaeVoicing/sounds/363586/
+VSH-10-fist-thump-metal pipe-short.wav — newagesoup — https://freesound.org/people/newagesoup/sounds/369081/
+VSH-12-fist-thump-metal pipe-short.wav — newagesoup — https://freesound.org/people/newagesoup/sounds/369111/
+Girl Chuckle.wav — BlueSiren — https://freesound.org/people/BlueSiren/sounds/377742/
+S-Bahn Train 1 — simgo — https://freesound.org/people/simgo/sounds/380679/
+Pencil Drawing on Paper - Closer Aspect — rylandbrooks — https://freesound.org/people/rylandbrooks/sounds/387927/
+Light Applause — ojosdedurazno — https://freesound.org/people/ojosdedurazno/sounds/391326/
+Turn crank_Old_Metal_Machine_Loop.wav — AslakHostaker — https://freesound.org/people/AslakHostaker/sounds/395042/
+short - female - laugh - chuckle - giggle -  AIFF 24 bits — amoyssiadis — https://freesound.org/people/amoyssiadis/sounds/397673/
+Clock Tick — FlashTrauma — https://freesound.org/people/FlashTrauma/sounds/398275/
+Tram going over a bridge (recorded from below) — Dominik_W — https://freesound.org/people/Dominik_W/sounds/398683/
+Clearing throat #2.MP3 — SoundsForHim — https://freesound.org/people/SoundsForHim/sounds/399618/
+Clearing throat #1.MP3 — SoundsForHim — https://freesound.org/people/SoundsForHim/sounds/399619/
+Sigh #2.MP3 — SoundsForHim — https://freesound.org/people/SoundsForHim/sounds/399641/
+Sigh #1.MP3 — SoundsForHim — https://freesound.org/people/SoundsForHim/sounds/399642/
+applause.wav — modestos1994 — https://freesound.org/people/modestos1994/sounds/403061/
+windingOldAlarmClock.wav — tenkism — https://freesound.org/people/tenkism/sounds/414260/
+Silver Quarter 3 — greenvwbeetle — https://freesound.org/people/greenvwbeetle/sounds/423339/
+Silver Quarter 4 — greenvwbeetle — https://freesound.org/people/greenvwbeetle/sounds/423342/
+Silver Quarter 7 — greenvwbeetle — https://freesound.org/people/greenvwbeetle/sounds/423344/
+Ironer Steam — BEDEEN — https://freesound.org/people/BEDEEN/sounds/425046/
+05. Suspiro madre.wav — lemigoga — https://freesound.org/people/lemigoga/sounds/427722/
+Underlining Stroke on Paper — zembacraftworks — https://freesound.org/people/zembacraftworks/sounds/428338/
+49-suspiro mujer.wav — Tomycatts — https://freesound.org/people/Tomycatts/sounds/429321/
+Office stapler — Joseph SARDIN — https://bigsoundbank.com/stapler-s0009.html
+Switch desk lamp — Joseph SARDIN — https://bigsoundbank.com/switch-desk-lamp-s0036.html
+Faucet / hands — Joseph SARDIN — https://bigsoundbank.com/faucet-hands-s0041.html
+Electric switch #2 — Joseph SARDIN — https://bigsoundbank.com/electric-switch-2-s0052.html
+Electric transformer #1 — Joseph SARDIN — https://bigsoundbank.com/electric-transformer-1-s0064.html
+Ventilation #2 — Joseph SARDIN — https://bigsoundbank.com/ventilation-2-s0174.html
+Swirl in the water — Joseph SARDIN — https://bigsoundbank.com/swirl-in-the-water-s0192.html
+Light door — Joseph SARDIN — https://bigsoundbank.com/light-door-s0224.html
+Water: swirls and flow — Joseph SARDIN — https://bigsoundbank.com/water-swirls-and-flow-s0245.html
+Old car horn #1 — Joseph SARDIN — https://bigsoundbank.com/old-car-horn-1-s0254.html
+Old car horn #2 — Joseph SARDIN — https://bigsoundbank.com/old-car-horn-2-s0255.html
+Old car horn #3 — Joseph SARDIN — https://bigsoundbank.com/old-car-horn-3-s0256.html
+Ocean Liner Horn #2 — Joseph SARDIN — https://bigsoundbank.com/horn-of-a-ship-2-s0262.html
+Coin in cup #2 — Joseph SARDIN — https://bigsoundbank.com/coin-in-cup-2-s0340.html
+Spoon into a Mug of Coffee — Joseph SARDIN — https://bigsoundbank.com/spoon-into-a-mug-of-coffee-s0410.html
+Old switch — Joseph SARDIN — https://bigsoundbank.com/old-switch-s0540.html
+Vinyl Disc: End — Joseph SARDIN — https://bigsoundbank.com/vinyl-disc-end-s0588.html
+Cup on a table — Joseph SARDIN — https://bigsoundbank.com/cup-on-a-table-s0627.html
+Stir in water #2 — Joseph SARDIN — https://bigsoundbank.com/stir-in-water-2-s0651.html
+Faucet #3 — Joseph SARDIN — https://bigsoundbank.com/faucet-3-s0652.html
+Chair — Joseph SARDIN — https://bigsoundbank.com/chair-s0666.html
+Paper — Joseph SARDIN — https://bigsoundbank.com/paper-s0785.html
+Workbook — Joseph SARDIN — https://bigsoundbank.com/workbook-s0786.html
+Briefcase — Joseph SARDIN — https://bigsoundbank.com/briefcase-s0803.html
+Meatbass / pizz / a1_vl2_rr1 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.meatbass
+Meatbass / pizz / a2_vl2_rr1 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.meatbass
+Meatbass / pizz / c2_vl2_rr1 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.meatbass
+Meatbass / pizz / c3_vl2_rr1 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.meatbass
+Meatbass / pizz / eb1_vl2_rr1 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.meatbass
+Meatbass / pizz / eb2_vl2_rr1 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.meatbass
+Meatbass / pizz / gb1_vl2_rr1 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.meatbass
+Meatbass / pizz / gb2_vl2_rr1 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.meatbass
+Upright Piano, Knight / Sustains / Player_vl1_rr1_Cs2 — Versilian Studios — https://github.com/sgossner/VCSL
+Upright Piano, Knight / Sustains / Player_vl1_rr1_C#3 — Versilian Studios — https://github.com/sgossner/VCSL
+Upright Piano, Knight / Sustains / Player_vl1_rr1_C#4 — Versilian Studios — https://github.com/sgossner/VCSL
+Upright Piano, Knight / Sustains / Player_vl1_rr1_C#5 — Versilian Studios — https://github.com/sgossner/VCSL
+Upright Piano, Knight / Sustains / Player_vl1_rr1_G1 — Versilian Studios — https://github.com/sgossner/VCSL
+Upright Piano, Knight / Sustains / Player_vl1_rr1_G2 — Versilian Studios — https://github.com/sgossner/VCSL
+Upright Piano, Knight / Sustains / Player_vl1_rr1_G3 — Versilian Studios — https://github.com/sgossner/VCSL
+Upright Piano, Knight / Sustains / Player_vl1_rr1_G4 — Versilian Studios — https://github.com/sgossner/VCSL
+Upright Piano, Knight / Sustains / Player_vl2_rr1_Cs2 — Versilian Studios — https://github.com/sgossner/VCSL
+Upright Piano, Knight / Sustains / Player_vl2_rr1_C#3 — Versilian Studios — https://github.com/sgossner/VCSL
+Upright Piano, Knight / Sustains / Player_vl2_rr1_C#4 — Versilian Studios — https://github.com/sgossner/VCSL
+Upright Piano, Knight / Sustains / Player_vl2_rr1_C#5 — Versilian Studios — https://github.com/sgossner/VCSL
+Upright Piano, Knight / Sustains / Player_vl2_rr1_G1 — Versilian Studios — https://github.com/sgossner/VCSL
+Upright Piano, Knight / Sustains / Player_vl2_rr1_G2 — Versilian Studios — https://github.com/sgossner/VCSL
+Upright Piano, Knight / Sustains / Player_vl2_rr1_G3 — Versilian Studios — https://github.com/sgossner/VCSL
+Upright Piano, Knight / Sustains / Player_vl2_rr1_G4 — Versilian Studios — https://github.com/sgossner/VCSL
+Swirly Drums / kick_buzz / buzz_kick_with_snare_buzz_vl2_rr1 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.swirly-drums
+Swirly Drums / kick_buzz / buzz_kick_with_snare_buzz_vl2_rr2 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.swirly-drums
+Swirly Drums / hat_foot / hh_foot_vl2_rr1 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.swirly-drums
+Swirly Drums / hat_foot / hh_foot_vl2_rr2 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.swirly-drums
+Swirly Drums / ride / ride_vl2_rr1 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.swirly-drums
+Swirly Drums / ride / ride_vl2_rr2 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.swirly-drums
+Swirly Drums / ride / ride_vl4_rr1 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.swirly-drums
+Swirly Drums / snare_main / snare_hit_vl2_rr1_top — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.swirly-drums
+Swirly Drums / snare_main / snare_hit_vl2_rr2_top — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.swirly-drums
+Swirly Drums / snare_main / snare_hit_vl4_rr1_top — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.swirly-drums
+Swirly Drums / snare_stir / stir_dl2_rr1 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.swirly-drums
+Swirly Drums / snare_stir / stir_dl2_rr2 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.swirly-drums
+Swirly Drums / snare_stir / stir_dl3_rr1 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.swirly-drums
+Swirly Drums / snare_stir / stir_dl3_rr2 — Karoryfer Samples — https://github.com/sfzinstruments/karoryfer.swirly-drums
+Trumpet / harmonM-sus / As2_v1 — Versilian Studios — https://github.com/sgossner/VSCO-2-CE
+Trumpet / harmonM-sus / D4_v1 — Versilian Studios — https://github.com/sgossner/VSCO-2-CE
+Trumpet / harmonM-sus / Ds3_v1 — Versilian Studios — https://github.com/sgossner/VSCO-2-CE
+Trumpet / harmonM-sus / F4_v1 — Versilian Studios — https://github.com/sgossner/VSCO-2-CE
+Trumpet / harmonM-sus / Gs3_v1 — Versilian Studios — https://github.com/sgossner/VSCO-2-CE
+Vibraphone / Soft Mallets / A4_v1 — Versilian Studios — https://github.com/sgossner/VCSL
+Vibraphone / Soft Mallets / B3_v1 — Versilian Studios — https://github.com/sgossner/VCSL
+Vibraphone / Soft Mallets / C5_v1 — Versilian Studios — https://github.com/sgossner/VCSL
+Vibraphone / Soft Mallets / D4_v1 — Versilian Studios — https://github.com/sgossner/VCSL
+Vibraphone / Soft Mallets / E3_v1 — Versilian Studios — https://github.com/sgossner/VCSL
+Vibraphone / Soft Mallets / E5_v1 — Versilian Studios — https://github.com/sgossner/VCSL
+Vibraphone / Soft Mallets / F4_v1 — Versilian Studios — https://github.com/sgossner/VCSL
+Vibraphone / Soft Mallets / G3_v1 — Versilian Studios — https://github.com/sgossner/VCSL
 Glass of water, filling #1 — Joseph SARDIN — https://bigsoundbank.com/glass-of-water-filling-1-s1242.html
 Glass of water, filling #2 — Joseph SARDIN — https://bigsoundbank.com/glass-of-water-filling-2-s1243.html
 Wooden drawer #2 — Joseph SARDIN — https://bigsoundbank.com/wooden-drawer-2-s1268.html
 Old glass door — Joseph SARDIN — https://bigsoundbank.com/old-glass-door-s1270.html
-Match #2 — Joseph SARDIN — https://bigsoundbank.com/match-2-s1271.html
-Drops of water #1 — Joseph SARDIN — https://bigsoundbank.com/drops-of-water-1-s1384.html
-Drops of Water #3 — Joseph SARDIN — https://bigsoundbank.com/drops-of-water-3-s1386.html
 Closed book #1 — Joseph SARDIN — https://bigsoundbank.com/closed-book-1-s1410.html
 Closed book #2 — Joseph SARDIN — https://bigsoundbank.com/closed-book-2-s1411.html
 Closed book #3 — Joseph SARDIN — https://bigsoundbank.com/closed-book-3-s1412.html
@@ -338,33 +680,23 @@ Pages that Turn #9 — Joseph SARDIN — https://bigsoundbank.com/pages-that-tur
 Fireplace #3 — Joseph SARDIN — https://bigsoundbank.com/fireplace-3-s2855.html
 Flight bird #2 — Joseph SARDIN — https://bigsoundbank.com/flight-bird-2-s2892.html
 Flight bird #3 — Joseph SARDIN — https://bigsoundbank.com/flight-bird-3-s2893.html
-Squeaking parquet #1 — Joseph SARDIN — https://bigsoundbank.com/squeaking-parquet-1-s3051.html
-Squeaking parquet #3 — Joseph SARDIN — https://bigsoundbank.com/squeaking-parquet-3-s3053.html
 Squeaking parquet #6 — Joseph SARDIN — https://bigsoundbank.com/squeaking-parquet-6-s3056.html
-Squeaking parquet #8 — Joseph SARDIN — https://bigsoundbank.com/squeaking-parquet-8-s3058.html
 Birds in the City #1 — Joseph SARDIN — https://bigsoundbank.com/birds-in-the-city-1-s3575.html
-8.wav — adcbicycle — https://freesound.org/people/adcbicycle/sounds/13849/
 38.wav — adcbicycle — https://freesound.org/people/adcbicycle/sounds/14186/
 Glass Tapped By Fingernail.wav — RutgerMuller — https://freesound.org/people/RutgerMuller/sounds/51038/
 Female Laugh.wav — rdneubauer — https://freesound.org/people/rdneubauer/sounds/93775/
-5_gustav_becker_westminster_ticking.wav — claudius9uk — https://freesound.org/people/claudius9uk/sounds/96718/
 Man clearing throat, coughing.aif — jasonLON — https://freesound.org/people/jasonLON/sounds/125403/
 Sigh 2.wav — ecfike — https://freesound.org/people/ecfike/sounds/154453/
-Chuckle 2.wav — ecfike — https://freesound.org/people/ecfike/sounds/154529/
 3 Glass Hits FF321.aif — martinimeniscus — https://freesound.org/people/martinimeniscus/sounds/162865/
-Water_Schwapp_Bucket_Metal.wav — Rincewind87 — https://freesound.org/people/Rincewind87/sounds/165197/
 clock / music-box spring mechanism wind-up — OrbitalChiller — https://freesound.org/people/OrbitalChiller/sounds/171233/
 cursive-writing.wav — deameon1427 — https://freesound.org/people/deameon1427/sounds/173080/
 pen-signature.wav — deameon1427 — https://freesound.org/people/deameon1427/sounds/173081/
-MatchStrike02.wav — kingsrow — https://freesound.org/people/kingsrow/sounds/181566/
 Birds Chirping 01 - Down small park lane — swiftoid — https://freesound.org/people/swiftoid/sounds/182503/
 Horse Clip Clopping Downhill (stereo) — swiftoid — https://freesound.org/people/swiftoid/sounds/182504/
 woman humming  — PSsoundproject — https://freesound.org/people/PSsoundproject/sounds/183565/
 Young Female Child Laughing — kim.headlee — https://freesound.org/people/kim.headlee/sounds/184616/
 LKF10.wav — kim.headlee — https://freesound.org/people/kim.headlee/sounds/184618/
 Individual child gasps.wav — SpliceSound — https://freesound.org/people/SpliceSound/sounds/188209/
-Slosh of Liquid in Pitcher x1 FF352.aif — martinimeniscus — https://freesound.org/people/martinimeniscus/sounds/199441/
-Sloshes In Big Bottle FF267.aif — martinimeniscus — https://freesound.org/people/martinimeniscus/sounds/199450/
 Female Ehem — MadamVicious — https://freesound.org/people/MadamVicious/sounds/219768/
 small chuckle.wav — Reitanna — https://freesound.org/people/Reitanna/sounds/234950/
 giggle2.wav — Reitanna — https://freesound.org/people/Reitanna/sounds/235167/
@@ -374,14 +706,8 @@ mnyes.wav — Reitanna — https://freesound.org/people/Reitanna/sounds/241517/
 small laugh.wav — Reitanna — https://freesound.org/people/Reitanna/sounds/241539/
 pleased oh!.wav — Reitanna — https://freesound.org/people/Reitanna/sounds/242663/
 relieved sigh.wav — Reitanna — https://freesound.org/people/Reitanna/sounds/242909/
-Hmmmm! (Male) — GotSka81 — https://freesound.org/people/GotSka81/sounds/275808/
 pigeon.wav — squashy555 — https://freesound.org/people/squashy555/sounds/319512/
-big thud.wav — Reitanna — https://freesound.org/people/Reitanna/sounds/332661/
-SHOWER CURTAIN SLIDING.wav — metrostock99 — https://freesound.org/people/metrostock99/sounds/345102/
-Clatter wood_03.wav — Adam_N — https://freesound.org/people/Adam_N/sounds/349264/
-Clatter wood_01.wav — Adam_N — https://freesound.org/people/Adam_N/sounds/349266/
 Clatter wood_06.wav — Adam_N — https://freesound.org/people/Adam_N/sounds/349269/
-Clatter wood_05.wav — Adam_N — https://freesound.org/people/Adam_N/sounds/349270/
 Calm Wind — Equality_X12 — https://freesound.org/people/Equality_X12/sounds/350578/
 Birds chirping — cafity — https://freesound.org/people/cafity/sounds/369546/
 Horse and Carriage.mp3 — maadmacs — https://freesound.org/people/maadmacs/sounds/388391/
@@ -390,20 +716,15 @@ Clock — Joseph SARDIN — https://bigsoundbank.com/clock-s0007.html
 Fireplace #1 — Joseph SARDIN — https://bigsoundbank.com/fireplace-1-s0030.html
 Metal box lid — Joseph SARDIN — https://bigsoundbank.com/metal-box-lid-s0053.html
 Whistling of the Wind #2 — Joseph SARDIN — https://bigsoundbank.com/whistling-of-the-wind-2-s0155.html
-Swirl in the water — Joseph SARDIN — https://bigsoundbank.com/swirl-in-the-water-s0192.html
 Wood stove "devil" — gamin — https://bigsoundbank.com/wood-stove-devil-s0217.html
 Water: swirls and flow — DenisChardonnet — https://bigsoundbank.com/water-swirls-and-flow-s0245.html
 Small Bell #1 — GlaneurDeSons — https://bigsoundbank.com/small-bell-1-s0292.html
 Small bell #4 — GlaneurDeSons — https://bigsoundbank.com/small-bell-4-s0295.html
 Footsteps, Shoe on Parquet — Joseph SARDIN — https://bigsoundbank.com/footsteps-shoe-on-parquet-s0376.html
 Cat Purr — Joseph SARDIN — https://bigsoundbank.com/cat-purr-s0436.html
-Stir in water #2 — Joseph SARDIN — https://bigsoundbank.com/stir-in-water-2-s0651.html
-Chair — Joseph SARDIN — https://bigsoundbank.com/chair-s0666.html
 Drawers of a dresser — Joseph SARDIN — https://bigsoundbank.com/drawers-of-a-dresser-s0772.html
-Paper — Joseph SARDIN — https://bigsoundbank.com/paper-s0785.html
 Closet door — Joseph SARDIN — https://bigsoundbank.com/closet-door-s0787.html
 Small ratchet — Joseph SARDIN — https://bigsoundbank.com/small-ratchet-s0794.html
-Briefcase — Joseph SARDIN — https://bigsoundbank.com/briefcase-s0803.html
 Solo Contrabass / Pizz / BKCtbss_Pizz_A#0_v1_rr1 — Versilian Studios — https://github.com/sgossner/VSCO-2-CE
 Solo Contrabass / Pizz / BKCtbss_Pizz_D1_v1_rr1 — Versilian Studios — https://github.com/sgossner/VSCO-2-CE
 Solo Contrabass / Pizz / BKCtbss_Pizz_F#1_v1_rr1 — Versilian Studios — https://github.com/sgossner/VSCO-2-CE
@@ -413,22 +734,8 @@ Struck Idiophones / Glockenspiel / glock_soft_G4_01 — Versilian Studios — ht
 Struck Idiophones / Glockenspiel / glock_soft_G5_01 — Versilian Studios — https://github.com/sgossner/VCSL
 Upright Piano, Knight / Sustains / Player_vl1_rr1_C#1 — Versilian Studios — https://github.com/sgossner/VCSL
 Upright Piano, Knight / Sustains / Player_vl1_rr1_C#2 — Versilian Studios — https://github.com/sgossner/VCSL
-Upright Piano, Knight / Sustains / Player_vl1_rr1_C#3 — Versilian Studios — https://github.com/sgossner/VCSL
-Upright Piano, Knight / Sustains / Player_vl1_rr1_C#4 — Versilian Studios — https://github.com/sgossner/VCSL
-Upright Piano, Knight / Sustains / Player_vl1_rr1_C#5 — Versilian Studios — https://github.com/sgossner/VCSL
-Upright Piano, Knight / Sustains / Player_vl1_rr1_G1 — Versilian Studios — https://github.com/sgossner/VCSL
-Upright Piano, Knight / Sustains / Player_vl1_rr1_G2 — Versilian Studios — https://github.com/sgossner/VCSL
-Upright Piano, Knight / Sustains / Player_vl1_rr1_G3 — Versilian Studios — https://github.com/sgossner/VCSL
-Upright Piano, Knight / Sustains / Player_vl1_rr1_G4 — Versilian Studios — https://github.com/sgossner/VCSL
 Upright Piano, Knight / Sustains / Player_vl2_rr1_C#1 — Versilian Studios — https://github.com/sgossner/VCSL
 Upright Piano, Knight / Sustains / Player_vl2_rr1_C#2 — Versilian Studios — https://github.com/sgossner/VCSL
-Upright Piano, Knight / Sustains / Player_vl2_rr1_C#3 — Versilian Studios — https://github.com/sgossner/VCSL
-Upright Piano, Knight / Sustains / Player_vl2_rr1_C#4 — Versilian Studios — https://github.com/sgossner/VCSL
-Upright Piano, Knight / Sustains / Player_vl2_rr1_C#5 — Versilian Studios — https://github.com/sgossner/VCSL
-Upright Piano, Knight / Sustains / Player_vl2_rr1_G1 — Versilian Studios — https://github.com/sgossner/VCSL
-Upright Piano, Knight / Sustains / Player_vl2_rr1_G2 — Versilian Studios — https://github.com/sgossner/VCSL
-Upright Piano, Knight / Sustains / Player_vl2_rr1_G3 — Versilian Studios — https://github.com/sgossner/VCSL
-Upright Piano, Knight / Sustains / Player_vl2_rr1_G4 — Versilian Studios — https://github.com/sgossner/VCSL
 Cello Section / susvib / susvib_D2_v1_1 — Versilian Studios — https://github.com/sgossner/VSCO-2-CE
 Cello Section / susvib / susvib_G1_v1_1 — Versilian Studios — https://github.com/sgossner/VSCO-2-CE
 Viola Section / susvib / ViolaEns_susvib_G2_v1_1 — Versilian Studios — https://github.com/sgossner/VSCO-2-CE

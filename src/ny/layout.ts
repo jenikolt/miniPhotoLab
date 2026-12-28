@@ -68,7 +68,7 @@ export type SceneId = (typeof SCENES)[number];
 export interface Spot { at: [number, number]; ry: number; sit?: number }
 export const SPOTS: Record<SceneId, Record<PersonId, Spot | null>> = {
   work: { mae: { at: [-4.55, 1.15], ry: 90, sit: 0.66 }, sol: { at: [2.4, -1.12], ry: 180 }, nell: { at: [-1.35, 0.25], ry: 25, sit: 0.46 }, guest: null },
-  crit: { mae: { at: [-2.45, -0.85], ry: 65 }, sol: { at: [0.15, -1.25], ry: -55 }, nell: { at: [-0.35, -0.75], ry: -110 }, guest: null },
+  crit: { mae: { at: [-2.85, -0.5], ry: 60 }, sol: { at: [0.15, -1.25], ry: -55 }, nell: { at: [-2.05, -0.95], ry: 55 }, guest: null },
   show: { mae: { at: [-3.0, -0.6], ry: 40 }, sol: { at: [0.2, -1.2], ry: -40 }, nell: { at: [-2.35, -0.75], ry: 60 }, guest: null },
   guest: { mae: { at: [-3.0, -0.6], ry: 60 }, sol: { at: [2.4, -1.12], ry: 180 }, nell: null, guest: { at: [-1.0, 0.2], ry: -20, sit: 0.46 } },
 };

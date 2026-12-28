@@ -64,6 +64,8 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
     now = photo.stats(at)!,
     slow = 0,
     any = false,
+    enough = false,
+    bare: HTMLElement | null = null,
     /** Палец или мышь: у пальца предмет выше и метка с кольцом. */
     finger = matchMedia('(pointer: coarse)').matches,
     tick = 0,
@@ -128,6 +130,7 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
         }, 'ghost');
         b.classList.toggle('on', id === kind);
         if (id) b.dataset.tool = id;
+        else bare = b;
         return b;
       }));
       if (phase === 'burn') row.style.gridTemplateColumns = '1fr 1fr';
@@ -147,6 +150,8 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
       lamp(false);
       phase = 'burn';
       // небо во всю ширину дыркой не закрыть: сразу край картона
+      bare = null;
+      enough = false;
       kind = f.burn[0]?.[2] > 0.35 && f.burn[0][1] < 0.35 ? 'edge' : 'hole';
       // картон ложится дыркой туда, где не хватает света
       over(at.burn[0]);
@@ -209,11 +214,15 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
             now = photo.stats(at)!;
             paint();
           }
-          k.ui.line(k.rules.coach({ step: 'hand', phase, tool: kind, left, lit, now, strokes: strokes.length, held: Math.max(0, 1 - left / job.sec - share(at.dodge[0])), added: Math.max(0, share(at.burn[0]) - 1), under: phase === 'base' && kind ? Math.max(0, 1 - left / job.sec - shareAt(u, v)) : 0 }));
+          const say = k.rules.coach({ step: 'hand', phase, tool: kind, left, lit, now, strokes: strokes.length, held: Math.max(0, 1 - left / job.sec - share(at.dodge[0])), added: Math.max(0, share(at.burn[0]) - 1), under: phase === 'base' && kind ? Math.max(0, 1 - left / job.sec - shareAt(u, v)) : 0 });
+          k.ui.line(say);
+          // места хватило: метка больше не зовёт туда, зовёт кнопка
+          enough = /«Без рук»/.test(say);
+          bare?.classList.toggle('call', enough);
         }
         const goal = phase === 'burn' ? at.burn[0] : at.dodge[0];
         // пока света нет, рука показывает нужное место; за краем листа показывать нечего
-        k.ui.hint(lit || (any && phase === 'burn' && strokes.some(s => s.kind === 'burn')) ? null : { at: goal && kind ? k.onSheet('sheet', ...toSheet(photo.crop, photo.ratio, goal.x, goal.y)) : k.onSheet('sheet', 0.5, 0.55), kind: 'tap', lift: finger && !!goal && !!kind });
+        k.ui.hint(lit || enough || (any && phase === 'burn' && strokes.some(s => s.kind === 'burn')) ? null : { at: goal && kind ? k.onSheet('sheet', ...toSheet(photo.crop, photo.ratio, goal.x, goal.y)) : k.onSheet('sheet', 0.5, 0.55), kind: 'tap', lift: finger && !!goal && !!kind });
         if (phase === 'base' && left <= 0) burn();
       },
     });

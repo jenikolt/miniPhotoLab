@@ -91,7 +91,8 @@ try {
     else await p.mouse.up();
   };
   let was = '', stay = 0, idle = 0, ended = '', dir = 1, tries = 0, orders = 0, burnt = 0, same = '';
-  const lines = new Set();
+  const lines = new Set(),
+    longs = new Set();
   await shot('title');
   for (let n = 0; n < 700 && !ended; n++) {
     const o = await look();
@@ -113,6 +114,7 @@ try {
     if (o.line + id === same) stay++;
     else stay = 0;
     same = o.line + id;
+    if (o.line.length > 95) longs.add(o.line);
     lines.add(`${o.trail} · ${o.title}: ${o.line}`);
     if (a.log) console.log(n, clock.toFixed(0), id, '|', o.line, '|', o.next?.text ?? '-', o.next?.main ?? '', o.hint?.k ?? '');
     if (stay > 45) {
@@ -151,7 +153,7 @@ try {
       await press(o.hint ?? mid, 1.6, Math.min(80, w * 0.18));
       continue;
     }
-    if (o.bare && /уберите|уведите|отведите|довольно|хватит/i.test(o.line)) {
+    if (o.bare && /без рук|уберите|уведите|отведите|довольно|хватит/i.test(o.line)) {
       // просят убрать тень: дальше светим на весь лист
       await tap(o.bare);
       await live(0.3);
@@ -176,7 +178,7 @@ try {
     await live(2.5);
     check('после выставки снова доска заказов', !(await look()).hidden && !(await look()).dlg);
   }
-  const long = [...lines].filter(l => l.split(': ').slice(1).join(': ').length > 95);
+  const long = [...longs];
   check('строки короткие', !long.length, long.slice(0, 3).join(' / '));
   check('без ошибок в консоли', !errs.length, [...new Set(errs)].join('\n').slice(0, 900));
   if (a.lines) console.log([...lines].join('\n'));

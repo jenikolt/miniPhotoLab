@@ -91,6 +91,8 @@ export interface Gesture {
   move?(p: Pointer): void;
   /** cancel — касание прервано системой или вторым пальцем: процесс ставится на паузу, а не завершается. */
   up?(p: Pointer, cancel: boolean): void;
+  /** Стрелки на клавиатуре вместо поворота камеры: -1..1 по каждой оси, каждый кадр, пока нажаты. */
+  arrows?(dx: number, dy: number, dt: number): void;
   /** true — палец по сцене занят делом, камеру не крутит. */
   grab?(p: Pointer): boolean;
 }

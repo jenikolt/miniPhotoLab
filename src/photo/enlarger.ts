@@ -44,6 +44,8 @@ export function frameBox(i: number) {
     h = FILM.dy * FILM.fh;
   return { x: FILM.x + FILM.dx * (c + FILM.fx) + w / 2, y: FILM.y + FILM.dy * (r + FILM.fy) + h / 2, w, h };
 }
+/** Пробная полоска: пять клеток одного места, у каждой своя выдержка и свой фильтр. */
+export interface Band { spot: Spot; steps: number[]; filters: number[]; dev: number }
 export interface EnlargerSpec {
   /** Лист лёжа и полоска, метры. */
   sheet: { w: number; h: number };
@@ -81,7 +83,7 @@ export function createEnlarger(ctx: Ctx, spec: EnlargerSpec) {
     tNeg: { value: none }, tMap: { value: mapT }, tMarks: { value: marksT }, uMode: { value: 0 }, uHas: { value: 0 }, uLight: { value: 1 }, uS: { value: GRADE[5] },
     uDev: { value: 0 }, uUneven: { value: 0 }, uFlash: { value: 0 }, uSoft: { value: 0 }, uWet: { value: 0 }, uPunch: { value: 0 }, uNegRatio: { value: 1.5 }, uGlow: { value: 1 }, uFrames: { value: 12 }, uSeed: { value: 0 },
     uCrop: { value: new THREE.Vector4(0.5, 0.5, 1, 1) }, uView: { value: new THREE.Vector4(0.5, 0.5, 1, 1) }, uBand: { value: new THREE.Vector4(0.5, 0.5, 0.2, 0.2) }, uTint: { value: new THREE.Color(1, 0.93, 0.8) },
-    uSteps: { value: [0, 0, 0, 0, 0] }, uTool: { value: new THREE.Vector3() }, uAt: { value: new THREE.Vector3(0.5, 0.5, SOFT) }, uRatio: { value: 1.25 },
+    uSteps: { value: [0, 0, 0, 0, 0] }, uGrades: { value: [1, 1, 1, 1, 1] }, uTool: { value: new THREE.Vector3() }, uAt: { value: new THREE.Vector3(0.5, 0.5, SOFT) }, uRatio: { value: 1.25 },
   },
     mat = gpu.pass(PRINT, U);
   // ——— предметы
@@ -126,7 +128,7 @@ export function createEnlarger(ctx: Ctx, spec: EnlargerSpec) {
     light = 1,
     base = 1,
     tool: Shadow = { kind: 'none', u: 0.5, v: 0.5, size: 0.12 },
-    band: { spot: Spot; steps: number[]; dev: number; filter: number } | null = null,
+    band: Band | null = null,
     glow = 0;
   const crop: Crop = { x: 0.5, y: 0.5, zoom: 1, turned: false },
     paper: Paper = { ...BLANK },
@@ -263,8 +265,8 @@ export function createEnlarger(ctx: Ctx, spec: EnlargerSpec) {
       }
       glow = k;
     },
-    /** Пробная полоска: пять выдержек одного места. null — убрать. */
-    test(b: { spot: Spot; steps: number[]; dev: number; filter: number } | null) {
+    /** Пробная полоска. null — убрать. */
+    test(b: Band | null) {
       band = b;
       dirty.strip = !!b;
     },
@@ -288,6 +290,20 @@ export function createEnlarger(ctx: Ctx, spec: EnlargerSpec) {
     },
     stats(at: { main: Spot; dodge: Spot[]; burn: Spot[] }): Stats | null {
       return neg && measure(neg, crop, seconds, light, paper, at);
+    },
+    /** Каким выйдет отпечаток без ручной работы: числа и картинка. Нынешний лист не трогает. */
+    trial(sec: number, filter: number, at: { main: Spot; dodge: Spot[]; burn: Spot[] }, w = 0): { stats: Stats | null; pic: HTMLCanvasElement | null } {
+      const keep = seconds.slice(),
+        was = { ...paper };
+      seconds.fill(sec);
+      Object.assign(paper, { filter, dev: 1, uneven: 0, flash: 0, fix: 1 });
+      upload();
+      const stats = lab.stats(at),
+        pic = w ? lab.thumb('print', w) : null;
+      seconds.set(keep);
+      Object.assign(paper, was);
+      upload();
+      return { stats, pic };
     },
     /** Секунды, за которые место s отразит r. */
     need: (s: Spot, r: number, filter = paper.filter) => (neg ? secondsFor(neg, crop, light, filter, s, r) : 10),
@@ -346,13 +362,13 @@ export function createEnlarger(ctx: Ctx, spec: EnlargerSpec) {
       }
       if (dirty.strip && band) {
         dirty.strip = false;
-        const { spot, steps, dev, filter } = band,
+        const { spot, steps, dev, filters } = band,
           w = spec.strip.w / 5 / spec.strip.h,
           // место целиком входит в клетку полоски
           hh = Math.max(spot.ry * 2.5, (spot.rx * 2.5 * ratio) / w);
         (U.uBand.value as THREE.Vector4).set(spot.x, spot.y, (hh * w) / ratio, hh);
         U.uSteps.value = steps;
-        U.uS.value = GRADE[filter];
+        U.uGrades.value = filters.map(n => GRADE[n]);
         U.uDev.value = dev;
         U.uFlash.value = 0;
         U.uPunch.value = 0.35 * (1 - ctx.env.white);

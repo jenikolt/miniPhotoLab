@@ -16,7 +16,7 @@ float shadow( vec2 p ) {
 export const PRINT = /* glsl */ `
 precision highp float; varying vec2 vUv;
 uniform sampler2D tNeg, tMap, tMarks; uniform int uMode;
-uniform float uHas, uLight, uS, uDev, uUneven, uFlash, uSoft, uWet, uPunch, uNegRatio, uGlow, uFrames, uSeed; uniform vec4 uCrop, uView, uBand; uniform vec3 uTint; uniform float uSteps[ 5 ];
+uniform float uHas, uLight, uS, uDev, uUneven, uFlash, uSoft, uWet, uPunch, uNegRatio, uGlow, uFrames, uSeed; uniform vec4 uCrop, uView, uBand; uniform vec3 uTint; uniform float uSteps[ 5 ], uGrades[ 5 ];
 ${NOISE}
 ${SHADOW}
 float grow( float t ) { return min( 1.04, ( 1.0 - exp( -2.6 * t ) ) / 0.92572642 ); }
@@ -70,7 +70,7 @@ void main() {
   if ( uMode == 4 ) {
     float b = floor( uv.x * 5.0 ), f = fract( uv.x * 5.0 ); vec2 q = uBand.xy + ( vec2( f, uv.y ) - 0.5 ) * uBand.zw;
     bool on = uHas > 0.5 && q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0; float D = film( q, 0.0 ), T = uSteps[ int( b ) ];
-    float P = on && T > 0.0 ? density( log( T * uLight ) * 0.4342945 + 0.85 - D - grain( q, D, 0.0 ), uS, uDev, uFlash ) : density( -9.0, uS, uDev, uFlash );
+    float P = on && T > 0.0 ? density( log( T * uLight ) * 0.4342945 + 0.85 - D - grain( q, D, 0.0 ), uGrades[ int( b ) ], uDev, uFlash ) : density( -9.0, uS, uDev, uFlash );
     vec3 c = paper( P, uv ); c = mix( c, vec3( 0.9 ), step( abs( f - 0.5 ), 0.5 ) * step( 0.494, abs( f - 0.5 ) ) * step( 0.02, uDev ) ); gl_FragColor = vec4( pow( c, vec3( 1.0 / 2.2 ) ), 1.0 ); return;
   }
   vec2 q = uCrop.xy + ( uv - 0.5 ) * uCrop.zw; bool on = uHas > 0.5 && q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0;

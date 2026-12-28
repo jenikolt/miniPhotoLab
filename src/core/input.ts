@@ -146,7 +146,8 @@ export function bindInput(ctx: Ctx, rig: Rig, taps: Taps, ui: UIRoot, wide: Read
     update(dt: number) {
       if (held.size && free()) {
         const k = (a: string, b: string) => (held.has(a) ? 1 : 0) - (held.has(b) ? 1 : 0);
-        rig.orbit(k('ArrowRight', 'ArrowLeft') * dt * -220, k('ArrowUp', 'ArrowDown') * dt * 200);
+        if (ctx.gesture?.arrows) ctx.gesture.arrows(k('ArrowRight', 'ArrowLeft'), k('ArrowDown', 'ArrowUp'), dt);
+        else rig.orbit(k('ArrowRight', 'ArrowLeft') * dt * -220, k('ArrowUp', 'ArrowDown') * dt * 200);
       }
       if (hover && free()) {
         const e = hover;

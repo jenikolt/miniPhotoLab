@@ -1,0 +1,223 @@
+// Шаг 5: руки в луче. Свет горит, только пока держат палец; тень ложится туда, где рука.
+import { clamp } from '../../../core/anim';
+import { MAP, FILTER_TIME, sheetRatio, toSheet } from '../../../photo/paper';
+import type { Shadow } from '../../../photo/enlarger';
+import { btn, el, fmt, nextBtn } from '../../../ui/dom';
+import { scale } from '../../../ui/widgets';
+import { spots, TINT, type Kit, type Result } from '../kit';
+import type { Stroke, ToolId } from '../schema';
+import type { Job } from '../store';
+/** Рука держится выше пальца, чтобы палец не закрывал лист. */
+const LIFT = 74;
+/** Маленькая схема листа: синее — придержано, рыжее — добавлено. */
+function lightmap() {
+  const c = document.createElement('canvas'),
+    g = c.getContext('2d')!;
+  c.width = MAP.w;
+  c.height = MAP.h;
+  const d = g.createImageData(MAP.w, MAP.h);
+  return Object.assign(c, {
+    draw(s: ArrayLike<number>, sec: number, turned: boolean) {
+      c.style.aspectRatio = turned ? '4/5' : '5/4';
+      for (let i = 0; i < s.length; i++) {
+        const k = Math.log2(Math.max(0.05, s[i] / sec)),
+          a = clamp(-k, 0, 1.6) / 1.6,
+          b = clamp(k, 0, 2) / 2,
+          o = i * 4;
+        d.data[o] = 214 - a * 170 + b * 20;
+        d.data[o + 1] = 208 - a * 110 - b * 110;
+        d.data[o + 2] = 196 + a * 10 - b * 160;
+        d.data[o + 3] = 255;
+      }
+      g.putImageData(d, 0, 0);
+    },
+  });
+}
+export async function hand(k: Kit, job: Job): Promise<Result> {
+  const t = k.token,
+    { audio } = k.ctx,
+    { photo, dev } = k,
+    f = k.frame(job),
+    at = spots(f),
+    acts = k.content.STEP.hand.act,
+    mult = FILTER_TIME[job.filter];
+  const setup = async () => {
+    k.place('lab');
+    k.hide('contact', 'strip');
+    await k.load(job);
+    photo.fresh();
+    photo.wet.sheet = 0;
+    photo.set({ filter: job.filter });
+    await k.put('sheet', 'easel', { instant: true });
+  };
+  await k.room('easel', setup);
+  if (!k.alive(t)) return 'left';
+  void dev.enlarger.filter(job.filter);
+  photo.glow(0, TINT[job.filter].beam);
+  let phase: 'base' | 'burn' = 'base',
+    left = job.sec,
+    kind: ToolId | null = null,
+    lit = false,
+    /** Лампа разгорается не сразу: первые мгновения свет не считается. */
+    size = 0.13,
+    u = 0.5,
+    v = 0.5,
+    now = photo.stats(at)!,
+    slow = 0,
+    any = false,
+    tick = 0,
+    stroke: Stroke | null = null;
+  const strokes: Stroke[] = [],
+    map = lightmap(),
+    count = el('b'),
+    note = el('span', '', ''),
+    ratio = () => sheetRatio(photo.crop);
+  const shade = (): Shadow | null => (kind && kind !== 'strip' ? { kind, u, v, size } : null);
+  /** Доля основной выдержки в месте кадра. */
+  const share = (m?: { x: number; y: number }) => {
+    if (!m) return 1;
+    const [a, b] = toSheet(photo.crop, photo.ratio, m.x, m.y);
+    if (a < 0 || b < 0 || a >= 1 || b >= 1) return 1;
+    return photo.seconds[Math.floor(b * MAP.h) * MAP.w + Math.floor(a * MAP.w)] / job.sec;
+  };
+  const aim = () => {
+    photo.hold(shade());
+    dev.tool(kind, u, v, size);
+  };
+  const paint = () => {
+    map.draw(photo.seconds, phase === 'base' ? Math.max(0.3, job.sec - left) : job.sec, photo.crop.turned);
+    count.textContent = phase === 'base' ? `${fmt(Math.ceil(left * mult * 10) / 10, 1)} с` : `+${fmt(strokes.filter(s => s.kind === 'burn').reduce((a, s) => a + s.sec, 0) * mult, 1)} с`;
+    note.textContent = phase === 'base' ? 'осталось света' : 'добавлено света';
+  };
+  const lamp = (on: boolean) => {
+    if (on === lit) return;
+    // после основной выдержки без картона светить нельзя: потемнеет весь лист
+    if (on && ((phase === 'base' && left <= 0) || (phase === 'burn' && !kind))) return;
+    lit = on;
+    k.beam(on);
+    photo.glow(on ? 1 : 0);
+    if (on && kind) stroke = { kind: phase === 'base' ? 'dodge' : 'burn', tool: kind, u: 0, v: 0, size, sec: 0 };
+    else if (!on && stroke) {
+      if (stroke.sec > 0.15) strokes.push({ ...stroke, u: stroke.u / stroke.sec, v: stroke.v / stroke.sec });
+      stroke = null;
+      now = photo.stats(at)!;
+      paint();
+    }
+  };
+  const r = await new Promise<Result>(ok => {
+    const names = k.content.TOOLS;
+    const build = () => {
+      const list: (ToolId | null)[] = phase === 'base' ? [null, 'wand', 'hand'] : ['hole', 'edge'];
+      const row = el('div', 'tools', ...list.map(id => {
+        const b = btn(id ? names[id].name : 'Без рук', () => {
+          kind = id;
+          aim();
+          [...row.children].forEach(c => c.classList.toggle('on', c === b));
+          audio.play('card');
+          if (id) k.ui.line(names[id].hint);
+          slow = -1.6;
+        }, 'ghost');
+        b.classList.toggle('on', id === kind);
+        if (id) b.dataset.tool = id;
+        return b;
+      }));
+      if (phase === 'burn') row.style.gridTemplateColumns = '1fr 1fr';
+      const wide = scale({ label: 'Размер тени', ends: ['меньше', 'больше'], value: (size - 0.05) / 0.25, on: n => ((size = 0.05 + n * 0.25), aim()) });
+      const again = btn('Новый лист', () => ok('hand'), 'ghost'),
+        same = job.map && phase === 'base' && left === job.sec ? btn('Как в прошлый раз', () => {
+          photo.import(job.map!);
+          strokes.push(...job.strokes);
+          left = 0;
+          burn();
+        }, 'ghost') : null,
+        go = phase === 'burn' ? nextBtn(acts[1], () => ok('next')) : null;
+      k.panel('hand', { title: phase === 'base' ? k.content.STEP.hand.title : acts[0], body: [el('div', 'lightmap', map, el('div', '', count, note)), row, wide], foot: [same ?? again, go] }, job);
+      paint();
+    };
+    const burn = () => {
+      lamp(false);
+      phase = 'burn';
+      kind = 'hole';
+      audio.play('timerBell');
+      now = photo.stats(at)!;
+      aim();
+      build();
+      slow = 0;
+    };
+    const move = (p: { x: number; y: number; touch: boolean }) => {
+      const q = k.touch('sheet', p.x, p.y, p.touch ? LIFT : 0);
+      u = clamp(q[0], -0.2, 1.2);
+      v = clamp(q[1], -0.2, 1.2);
+      aim();
+    };
+    k.use({
+      gesture: {
+        grab: () => true,
+        down(p) {
+          any = true;
+          move(p);
+          lamp(true);
+        },
+        move,
+        up: () => lamp(false),
+        arrows: (x, y, dt) => {
+          u = clamp(u + (x * dt * 0.45) / ratio(), 0, 1);
+          v = clamp(v + y * dt * 0.45, 0, 1);
+          aim();
+        },
+      },
+      key(c, down) {
+        if (c === 'Space') {
+          any ||= down;
+          lamp(down);
+        }
+      },
+      holdsCamera: () => lit,
+      update(dt) {
+        if (lit) {
+          // свет считается по часам, а не по яркости лампы: игрок видит честные секунды
+          const d = phase === 'base' ? Math.min(dt, left) : dt;
+          photo.expose(d);
+          if (stroke) {
+            stroke.sec += d;
+            stroke.u += u * d;
+            stroke.v += v * d;
+          }
+          if (phase === 'base') left -= d;
+          if ((tick += d) >= 1) {
+            tick -= 1;
+            audio.play('timerTick', { gain: 0.6 });
+          }
+          dev.timer(Math.max(0, left) * mult);
+        }
+        if ((slow += dt) > 0.12) {
+          slow = 0;
+          if (lit) {
+            now = photo.stats(at)!;
+            paint();
+          }
+          k.ui.line(k.rules.coach({ step: 'hand', phase, tool: kind, left, lit, now, strokes: strokes.length, held: Math.max(0, 1 - share(at.dodge[0])), added: Math.max(0, share(at.burn[0]) - 1) }));
+        }
+        const goal = phase === 'burn' ? at.burn[0] : at.dodge[0];
+        k.ui.hint(any && (phase === 'base' || strokes.some(s => s.kind === 'burn')) ? null : { at: goal && kind ? k.onSheet('sheet', ...toSheet(photo.crop, photo.ratio, goal.x, goal.y)) : k.onSheet('sheet', 0.5, 0.55), kind: 'tap' });
+        if (phase === 'base' && left <= 0) burn();
+      },
+    });
+    // первый раз рука уже держит кружок: шаг сразу про главное
+    if (at.dodge.length) kind = 'wand';
+    aim();
+    build();
+    dev.timer(job.sec * mult);
+    k.why('hand');
+  });
+  lamp(false);
+  k.beam(false);
+  dev.tool(null);
+  photo.hold(null);
+  if (!k.alive(t) || r === 'left') return 'left';
+  if (r === 'next') {
+    job.map = photo.export();
+    job.strokes = strokes;
+  }
+  return r;
+}

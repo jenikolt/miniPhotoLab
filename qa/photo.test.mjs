@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { density, printed, through, shine, measure, enc, dec, FRESH, HARD, PLATE_RGB, sunFor } from '../src/paris/photo/model.ts';
+import { density, printed, through, shine, measure, enc, dec, FRESH, HARD, PLATE_RGB, sunFor } from '../src/photo/plate.ts';
 const good = { ...FRESH, dev: 1, fix: 1, sun: 1, tone: 0.8, pfix: 1 },
   r = (L, p = {}) => shine(through(L, { ...good, ...p }));
 test('скрытое изображение переживает 8 бит', () => {
@@ -49,6 +49,6 @@ test('числа снимка в пределах', () => {
 });
 test('шейдер считает по тем же числам', () => {
   const g = readFileSync(new URL('../src/paris/photo/glsl.ts', import.meta.url), 'utf8'),
-    m = readFileSync(new URL('../src/paris/photo/model.ts', import.meta.url), 'utf8');
+    m = readFileSync(new URL('../src/photo/plate.ts', import.meta.url), 'utf8');
   for (const [a, b] of [['1.9 * ( 1.0 - exp( -1.1 * t )', '1.9 * (1 - Math.exp(-1.1 * t)'], ['3.2 * ( 1.0 - exp( -1.6 * t )', '3.2 * (1 - Math.exp(-1.6 * t)'], ['toe = -0.9 + 0.35', 'toe = -0.9 + 0.35'], ['1.05 * log( 1.0 + 7.8 * uSun', '1.05 * Math.log(1 + 7.8 * p.sun'], ['1.0 + ( D - 1.0 ) * uHard', 'PIVOT = 1;'], ['1.0 - 0.2 * uPfix ) - 0.09 * uPfix', '1 - 0.2 * p.pfix) - 0.09 * p.pfix']]) assert.ok(g.includes(a) && m.includes(b), a);
 });

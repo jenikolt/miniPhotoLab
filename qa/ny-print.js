@@ -8,7 +8,7 @@ const spot = { x: 0.5, y: 0.45, rx: 0.12, ry: 0.15 }, need = L.need(spot, 0.32, 
 L.expose(need);
 L.set({ dev: 1, filter: 5 });
 P.set({ beam: 0 });
-L.test({ spot, steps: [0.48, 0.69, 1, 1.45, 2.1].map(k => k * need), dev: 1, filter: 5 });
+L.test({ spot, steps: [0.48, 0.69, 1, 1.45, 2.1].map(k => k * need), dev: 1, filters: [5, 5, 5, 5, 5] });
 D.slot('fix').add(L.strip); L.strip.visible = true;
 L.sheet.visible = true;
 window.__put = id => { D.slot(id).add(L.sheet); L.sheet.position.set(0, 0, 0); L.sheet.rotation.set(0, 0, 0); };

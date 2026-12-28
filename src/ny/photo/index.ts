@@ -10,5 +10,7 @@ export const frameOf = (id: string): Frame | undefined => Object.values(ROLLS).f
 export function createPhoto(ctx: Ctx): Enlarger {
   const lab = createEnlarger(ctx, { sheet: SHEET, strip: STRIP, lens: LENS, grain: GRAIN });
   lab.grain.position.set(...AT.grain);
+  // глазок смотрит вверх и вперёд, прямо в камеру позы grain
+  lab.grain.rotation.x = Math.PI / 2 - 1;
   return lab;
 }

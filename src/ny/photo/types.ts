@@ -1,6 +1,6 @@
 // Снимок в Нью-Йорке: увеличитель из общего ядра с размерами этой лаборатории. Владелец — ведущий.
 import type * as THREE from 'three';
-import type { Enlarger, Spot } from '../../photo/enlarger';
+import type { Crop, Enlarger, Spot } from '../../photo/enlarger';
 export type { Enlarger, Spot };
 /** Что модуль снимка даёт остальным: предметы, которые вешают в слоты устройств. Двигает их ведущий. */
 export interface Lab {
@@ -14,6 +14,8 @@ export interface Lab {
   lens: THREE.Mesh;
   grain: THREE.Mesh;
   wet: { sheet: number };
+  /** Кадрировка сейчас: turned — лист стоймя. */
+  readonly crop: Readonly<Crop>;
 }
 /** Кадр плёнки: src/ny/photo/frames.json. Координаты 0..1 кадра, y вниз. */
 export interface Frame {
@@ -32,6 +34,8 @@ export interface Frame {
   burn: [number, number, number, number][];
   /** Хорошая кадрировка: x, y, w, h. */
   crop: [number, number, number, number];
+  /** Каким серым должно выйти главное место на хорошем отпечатке: отражение 0..1, без записи .34. */
+  tone?: number;
   weak?: string;
 }
 export type RollId = 'club' | 'street' | 'city';

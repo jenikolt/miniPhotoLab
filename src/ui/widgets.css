@@ -47,3 +47,30 @@ dialog.late .inner > h2 { color: #d9b45a; }
 @media (min-width: 900px) and (orientation: landscape) { .pair { grid-template-columns: 1fr; } }
 .pick b { display: block; font: 700 15px/1.15 var(--serif); margin: 6px 4px 0; text-align: left; }
 .pick small { display: block; font-size: 13px; line-height: 1.2; margin: 2px 4px 6px; text-align: left; color: var(--dim); }
+/* пробная полоска, стёкла светофильтров, кадр под лупой, карта света */
+.bands, .glasses { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 6px 0 10px; }
+.bands button { min-width: 0; padding: 10px 2px; font-size: 16px; white-space: nowrap; }
+.bands .on { background: var(--ink); color: var(--card); }
+.glasses button { min-height: 52px; display: grid; justify-items: center; gap: 4px; padding: 6px 0; border-radius: 4px; color: inherit; background: none; font: 600 17px/1 var(--serif); }
+.glasses i { width: 34px; height: 26px; box-shadow: 0 0 0 5px var(--card2), 0 1px 4px rgba(0, 0, 0, 0.4); margin: 6px; }
+.glasses .on i { box-shadow: 0 0 0 5px var(--card2), 0 0 0 8px var(--ink); }
+.proof canvas, canvas.frame { display: block; max-width: 100%; max-height: min(34vh, 260px); margin: 0 auto 8px; background: #111; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); }
+.name { font: 600 18px/1.2 var(--serif); margin: 0 0 8px; }
+.tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 8px; }
+.tools button { min-height: 48px; padding: 6px 4px; font-size: 16px; line-height: 1.1; }
+.tools .on { background: var(--ink); color: var(--card); }
+.lightmap { display: flex; gap: 12px; align-items: center; margin: 4px 0 8px; }
+.lightmap canvas { width: 88px; height: auto; flex: none; box-shadow: 0 0 0 1px var(--card2); }
+.lightmap b { font: 600 30px/1 var(--serif); display: block; font-variant-numeric: tabular-nums; }
+.versions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.versions .pick { min-width: 0; }
+@media (max-height: 760px) and (orientation: portrait), (max-height: 520px) {
+  .proof canvas, canvas.frame { max-height: 22vh; }
+}
+.say { font-size: 18px; margin: 2px 0 10px; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; align-items: end; margin: 8px 0 16px; }
+.gallery figure { margin: 0; }
+.gallery .pic { display: block; width: 100%; height: auto; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.gallery figcaption { font: 400 17px/1.2 var(--hand); margin-top: 6px; }
+.versions canvas { display: block; width: 100%; height: auto; }
+.versions b, .versions small { display: block; padding: 2px 8px; }

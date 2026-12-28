@@ -19,13 +19,13 @@ vec2 ray( vec3 p, float soft ) {
   return vec2( e.x * e.y * s * 0.1 / ( t * t + 0.10 ), t );
 }`,
   /** Без постобработки слои складываются прямо на экране: линейная сумма без кривой ближе к картине настольной версии. */
-  out = (level: number) => (level ? '\n}' : '\n  gl_FragColor.rgb *= 1.3;\n}');
+  out = (level: number) => (level ? '\n}' : '\n  gl_FragColor.rgb *= 2.0 / sqrt( nTINT.rgb );\n}');
 export function createBeam(ctx: Ctx, lights: Lights) {
   const { env, quality: q } = ctx,
     slices = [9, 14, 24][q.level],
     motes = [26, 50, 90][q.level],
     U = {
-      uArt: artUniform, tShadow: { value: null as THREE.Texture | null }, tNeg: { value: blank() as THREE.Texture }, uMat: { value: new THREE.Matrix4() },
+      uArt: artUniform, tShadow: { value: null as THREE.Texture | null }, tNeg: { value: blank() as THREE.Texture }, uMat: { value: lights.lab.shadow.matrix }, // сама матрица, не копия: карта теней рисуется уже после update
       uShadow: { value: 0 }, uK: { value: 0 }, uSide: { value: new THREE.Vector2(1, 0) }, uPx: { value: 1 },
     },
     air = (name: string, vertexShader: string, fragmentShader: string) =>
@@ -113,11 +113,10 @@ void main() { gl_FragColor = vec4( nTINT.rgb * nBEAM.w * min( a * 2.4, 1.1 ) * s
       const e = ctx.camera.matrixWorld.elements,
         s = lights.lab.shadow;
       // издали глаз не привык к темноте: воздух светится сильнее, иначе луч теряется
-      U.uK.value = THREE.MathUtils.lerp(7, 0.4, near) * THREE.MathUtils.lerp(2.4, 1, env.eye);
+      U.uK.value = THREE.MathUtils.lerp(3, 0.35, near) * THREE.MathUtils.lerp(q.level ? 5 : 1.8, 1, env.eye);
       U.uSide.value.set(e[0], e[2]).normalize();
       U.tShadow.value = s.map?.depthTexture ?? s.map?.texture ?? null;
       U.uShadow.value = s.map && lights.beaming() ? 1 : 0;
-      U.uMat.value.copy(s.matrix);
       U.tNeg.value = ctx.photo?.negative ?? blank();
       U.uPx.value = ctx.renderer.getDrawingBufferSize(px).y / 2;
     },

@@ -110,6 +110,8 @@ const LIGHT = /* glsl */ `
     }
     radiance += irradiance * metalnessFactor * 0.10;
     E += ( irradiance + E ) * ( kFUZZ * ( 1.0 - NV ) * ( 1.0 - NV ) + kTHIN * 0.22 );
+    /* глаз делает поправку на тёплую лампу: отпечаток в лофте и под белым светом серый, а не коричневый */
+    if ( kLEAF > 0.5 ) { float w = 0.85 * max( zone.x, zone.y * white ); E = mix( E, vec3( dot( E, vec3( 0.32, 0.56, 0.12 ) ) ) * vec3( 1.02, 1.0, 0.98 ), w ); irradiance = mix( irradiance, vec3( dot( irradiance, vec3( 0.32, 0.56, 0.12 ) ) ), w ); }
     irradiance += E; radiance += S;
     #ifdef USE_CLEARCOAT
       clearcoatRadiance = clearcoatRadiance * amb + S;

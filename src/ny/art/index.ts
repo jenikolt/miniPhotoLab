@@ -11,8 +11,8 @@ export function createArt(ctx: Ctx): Part {
   // правка шейдера — до первой компиляции
   patchStandard(n => ctx.assets.texture(n), ctx.quality.level, kit);
   ctx.mats = createMats(ctx);
-  // лист и полоска: луч на них рисует ведущий, свет луча их не трогает
-  for (const o of [ctx.photo.sheet, ctx.photo.strip])
+  // отпечатки: луч на них рисует ведущий, свет луча их не трогает, а тёплый свет ламп не желтит
+  for (const o of [ctx.photo.sheet, ctx.photo.strip, ctx.photo.contact])
     o.traverse(q => {
       const m = (q as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
       if (m) dress(m, { leaf: true });

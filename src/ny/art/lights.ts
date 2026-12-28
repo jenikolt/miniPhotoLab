@@ -10,7 +10,7 @@ import { PENDANTS } from './lamps';
 /** Настройка света; на съёмке правится через scene.userData.light. */
 export const LOOK = {
   env: 0.55, ambLoft: 0.4, ambLab: 0.3, ambOut: 0.55, refl: 0.8,
-  warm: 0xffdcae, warmK: 21, show: 0xfff5e6, showK: 8, bulb: 0xfffcfa, bulbK: 17,
+  warm: 0xffdcae, warmK: 17, show: 0xfff5e6, showK: 8, bulb: 0xfffcfa, bulbK: 17,
   amber: 0xff7f1e, amberK: 85, win: 0x5a86d8, winK: 0.9, red: 0xff3a22, redK: 0.6,
   beamK: 1, bounce: 0.34, pool: 1.05,
   /** Глаз в темноте: общая яркость без луча и под лучом (зрачок сужается, негатив на листе не выгорает). */ dark: 1.9, lit: 1.15, litFar: 1.6,
@@ -147,7 +147,7 @@ export function createLights(ctx: Ctx) {
       if (expo) expo.dark = THREE.MathUtils.lerp(LOOK.dark, pose === 'easel' || pose === 'grain' ? LOOK.lit : LOOK.litFar, pupil);
       scene.environmentIntensity = LOOK.env;
       ART[N.ENV].set(env.amber, env.white, env.beam, env.eye);
-      ART[N.HALL].set(env.hall, 0.25 * Math.min(1, env.show * 4) + 0.75 * env.show, env.sign, env.train);
+      ART[N.HALL].set(env.hall, 0.45 * Math.min(1, env.show * 4) + 0.55 * env.show, env.sign, env.train);
       ART[N.AMB].set(LOOK.ambLoft, LOOK.ambLab, LOOK.ambOut, LOOK.refl);
       // в общем виде глаз не привык к темноте: янтарь ярче, чтобы рядом с лофтом читались оба света
       put(N.AMBER, LOOK.amber, LOOK.amberK * THREE.MathUtils.lerp(1.7, 1, env.eye));

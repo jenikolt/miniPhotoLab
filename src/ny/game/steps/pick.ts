@@ -94,6 +94,11 @@ export async function pick(k: Kit, job: Job, o: Order): Promise<Result> {
     const b = frameBox((Math.max(0, over) + d + 12) % 12);
     move(b.x, b.y);
   };
+  const arrow = (sign: string, name: string, d: number) => {
+    const b = btn(sign, () => step(d), 'ghost turn');
+    b.setAttribute('aria-label', name);
+    return b;
+  };
   let resolve: (r: Result) => void;
   const go = nextBtn(k.content.STEP.pick.act[0], () => resolve('next'));
   go.disabled = true;
@@ -110,7 +115,7 @@ export async function pick(k: Kit, job: Job, o: Order): Promise<Result> {
       update: () => k.ui.hint(any ? null : { at: k.onSheet('contact', 0.62, 0.45), kind: 'swing' }),
     });
     const start = frameBox(job.frame ? Math.max(0, (frames.find(f => f.id === job.frame)?.n ?? 1) - 1) : 0);
-    k.panel('pick', { body: [pic, name], foot: [btn('Предыдущий', () => step(-1), 'ghost'), btn('Следующий', () => step(1), 'ghost'), go] }, job);
+    k.panel('pick', { body: [pic, name], foot: [arrow('‹', 'Предыдущий кадр', -1), arrow('›', 'Следующий кадр', 1), go] }, job);
     move(start.x, start.y);
     k.why('pick');
   });

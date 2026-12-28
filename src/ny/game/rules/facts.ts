@@ -29,13 +29,14 @@ function side(w: Work, f: Frame, p: readonly number[] | undefined) {
 const sum = (s: Stroke[], k: Stroke['kind']) => s.reduce((a, q) => a + (q.kind === k ? q.sec : 0), 0);
 export function facts(w: Work, f: Frame, order: OrderId = w.order): Facts {
   const { stats: s, plain: p } = w,
-    tone = f.tone ?? TONE,
+    self = !!f.dodge[0] && near(f.main, f.dodge[0]),
+    // лицо, которое просит кружка, на полоске темнее, чем должно стать на листе
+    tone = self ? Math.max(TONE, f.tone ?? TONE) : f.tone ?? TONE,
     m = s.main.mean,
     d = s.dodge[0]?.on > 0.5 ? s.dodge[0] : undefined,
     b = s.burn[0]?.on > 0.35 ? s.burn[0] : undefined,
     d0 = p.dodge[0]?.mean ?? 0,
     b0 = p.burn[0]?.mean ?? 0,
-    self = !!f.dodge[0] && near(f.main, f.dodge[0]),
     // тёмное место открыли рукой
     risen = !!d && d.mean > d0 * 1.18 && d.mean > d0 + 0.02,
     sunk = !!b && b.mean < b0 - 0.025,

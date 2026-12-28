@@ -58,7 +58,7 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
     left = job.sec,
     kind: ToolId | null = null,
     lit = false,
-    /** Лампа разгорается не сразу: первые мгновения свет не считается. */
+
     size = 0.13,
     u = 0.5,
     v = 0.5,
@@ -79,6 +79,13 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
     const [a, b] = toSheet(photo.crop, photo.ratio, m.x, m.y);
     if (a < 0 || b < 0 || a >= 1 || b >= 1) return 1;
     return photo.seconds[Math.floor(b * MAP.h) * MAP.w + Math.floor(a * MAP.w)] / job.sec;
+  };
+  /** Поставить тень над местом кадра, чуть в стороне: довести её должна рука игрока. */
+  const over = (m?: { x: number; y: number }) => {
+    if (!m) return;
+    const [a, b] = toSheet(photo.crop, photo.ratio, m.x, m.y);
+    u = clamp(a + 0.05, 0.1, 0.9);
+    v = clamp(b + 0.06, 0.1, 0.9);
   };
   const aim = () => {
     photo.hold(shade());
@@ -138,6 +145,8 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
       lamp(false);
       phase = 'burn';
       kind = 'hole';
+      // картон ложится дыркой туда, где не хватает света
+      over(at.burn[0]);
       audio.play('timerBell');
       now = photo.stats(at)!;
       aim();
@@ -204,7 +213,10 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
       },
     });
     // первый раз рука уже держит кружок: шаг сразу про главное
-    if (at.dodge.length) kind = 'wand';
+    if (at.dodge.length) {
+      kind = 'wand';
+      over(at.dodge[0]);
+    }
     aim();
     build();
     dev.timer(job.sec * mult);

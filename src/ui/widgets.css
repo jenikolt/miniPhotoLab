@@ -74,3 +74,4 @@ dialog.late .inner > h2 { color: #d9b45a; }
 .gallery figcaption { font: 400 17px/1.2 var(--hand); margin-top: 6px; }
 .versions canvas { display: block; width: 100%; height: auto; }
 .versions b, .versions small { display: block; padding: 2px 8px; }
+.ghost.turn { flex: 0 0 52px; padding: 4px 0 8px; font-size: 30px; line-height: 1; }

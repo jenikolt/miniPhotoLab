@@ -84,6 +84,9 @@ export function facts(w: Work, f: Frame, order: OrderId = w.order): Facts {
     weak = w.dev < 0.72,
     fog = w.flash > 0.05,
     on = s.main.on >= 0.6,
+    tried = w.strokes.some(q => q.kind === 'burn'),
+    // почти чёрный ночной лист: о жёлтом стекле по нему не судят
+    night = s.mean < 0.17,
     dark = on && m < tone * 0.4,
     pale = on && !halo && !(self && risen) && m > lighter(tone, 0.2);
   // чёрный или пустой лист видно раньше любого пятна, пятно — раньше остального
@@ -101,9 +104,10 @@ export function facts(w: Work, f: Frame, order: OrderId = w.order): Facts {
   add(!!halo && !odd, 'halo');
   if (!fog && !weak && !dark && !pale && on) {
     add(!!d && (self ? m < tone * 0.62 : order !== 'plate96' && !risen && d.mean < 0.05), 'hidden');
-    add(!!b && order !== 'plate96' && (b.mean > BLANK || (b.hi > 0.895 && !w.strokes.some(q => q.kind === 'burn'))), 'blank');
+    // на уличной плёнке ради этого места и пришли; картон, от которого ничего не изменилось, тоже не в счёт
+    add(!!b && order !== 'plate96' && (b.mean > BLANK || (b.hi > 0.895 && !tried) || (b.mean > BLANK - 0.06 && !sunk && (tried || order === 'street'))), 'blank');
     // ночной кадр почти весь чёрный, вялым его не назвать
-    add(s.mean > 0.17 && s.range < (w.filter <= 3 ? 0.55 : 0.45), 'flat');
+    add(!night && s.range < (w.filter <= 3 ? 0.55 : 0.45), 'flat');
     add(w.filter >= 7 && (s.black > 0.1 || (w.filter === 10 && s.range > 0.84) || (!b && s.white > 0.5)), 'harsh');
   }
   add(s.empty > 0.03, 'edge');
@@ -112,14 +116,15 @@ export function facts(w: Work, f: Frame, order: OrderId = w.order): Facts {
     flat = f.w > f.h;
   did(risen && self && !halo, 'lit');
   did(risen && !self && !halo, 'opened');
-  did(!!d && !risen && !self && d.mean < 0.12, 'left');
+  // на светлом снимке тёмный угол никто не заметит
+  did(!!d && !risen && !self && d.mean < 0.12 && s.mean < 0.34, 'left');
   did(sunk && !halo, 'burned');
   did(on && !dark && m < tone * 0.72, 'deep');
   did(on && m > lighter(tone, 0.12) && !pale && !(self && risen), 'bright');
   did(w.crop.zoom > 1.4, 'tight');
   did(w.crop.turned === flat, 'turned');
   did(w.filter >= 7, 'hard');
-  did(w.filter <= 3, 'gentle');
+  did(w.filter <= 3 && !night && s.range < 0.86, 'gentle');
   did(!w.strokes.length, 'bare');
   did(w.crop.zoom <= 1.06 && w.crop.turned !== flat, 'whole');
   return { deeds, flaws, dark: side(w, f, f.dodge[0]), light: side(w, f, f.burn[0]), self, stray: odd, halo, dodge: sum(w.strokes, 'dodge'), burn: sum(w.strokes, 'burn') };

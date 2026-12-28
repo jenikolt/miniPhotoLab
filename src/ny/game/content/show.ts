@@ -88,11 +88,11 @@ const QUOTES: Record<Key, string[]> = {
 };
 /** Коротко о том же для подписи: длинно и, если не влезло, короче. */
 const DEED: Record<Key, [string, string]> = {
-  lit: ['кружок прошёл легко', 'работа кружком'],
+  lit: ['свет придержан', 'придержано'],
   opened: ['тёмное приоткрыто', 'тёмное открыто'],
   left: ['темноту оставили', 'есть темнота'],
-  burned: ['небу дали вес', 'небо весомее'],
-  weight: ['светлому дали вес', 'светлое весомее'],
+  burned: ['небо допечатано', 'небо темнее'],
+  weight: ['светлое допечатано', 'допечатано'],
   tight: ['подошли вплотную', 'ближе'],
   turned: ['лист повернули', 'повёрнуто'],
   hard: ['синее стекло, жёстко', 'жёстко'],
@@ -125,7 +125,7 @@ export function caption(w: Work, f: Frame): string {
     leaf = w.version > 1 ? `, лист ${w.version}` : '';
   for (const n of names)
     for (const d of [b ? `${a[0]}, ${DEED[b][0]}` : a[0], a[0], a[1]]) {
-      const t = `${n}: ${d}${leaf}`;
+      const t = `${n}. ${d[0].toUpperCase()}${d.slice(1)}${leaf}`;
       if (t.length <= MAX) return t;
     }
   return `${a[0][0].toUpperCase()}${a[0].slice(1)}${leaf}`;
@@ -142,7 +142,7 @@ function rest(i: Item): string {
   if (d.includes('left') || i.x.flaws.includes('hidden')) return `Негатив ${quoted(i)} вернулся в конверт. То, что вы оставили в темноте, на нём есть.`;
   if (d.includes('tight') || d.includes('turned')) return `Негатив ${quoted(i)} вернулся в конверт. Всё, что вы отрезали, по-прежнему там.`;
   if (d.includes('lit') || d.includes('opened')) return `Негатив ${quoted(i)} вернулся в конверт. Свет, который вы придержали, остался только на листе.`;
-  if (i.keys.includes('weight')) return `Негатив ${quoted(i)} вернулся в конверт. Светлое на нём прежнее. Весомым его сделали вы.`;
+  if (i.keys.includes('weight')) return `Негатив ${quoted(i)} вернулся в конверт. Светлое на нём прежнее. Плотнее его сделали вы.`;
   if (i.keys.includes('burned')) return `Негатив ${quoted(i)} вернулся в конверт. Небо на нём прежнее. Тяжёлым его сделали вы.`;
   return `Негатив ${quoted(i)} вернулся в конверт. Завтра из него можно напечатать совсем другой вечер.`;
 }
@@ -173,13 +173,13 @@ export function show(list: { w: Work; f: Frame }[]): { title: string; lines: str
       [has('bare').length * 0.9, 'Как было'],
     ],
     best = score.sort((a, b) => b[0] - a[0])[0],
-    title = n > 1 && best[0] >= n / 2 ? best[1] : n === 1 ? 'Выставка одного снимка' : 'Негатив один';
+    title = n > 1 && best[0] >= n / 2 ? best[1] : n === 1 ? 'Выставка одного снимка' : 'Напечатано рукой';
   lines.push(n === 1 ? 'На проволоке один снимок. Зато к нему не протолкнуться.' : `На проволоке ${n === 2 ? 'два снимка' : n < 5 ? `${NUM[n]} снимка` : `${NUM[n]} снимков`}. ${ROOM[seed % ROOM.length]}`);
   const two = kept[0] && shown.find(i => i !== kept[0]);
   if (two) lines.push(`У снимка ${quoted(kept[0])} молчат, у ${quoted(two)} разговаривают. Темнота и свет, оба ваши.`);
   else if (kept[0]) lines.push(`К снимку ${quoted(kept[0])} подходят вплотную: вы оставили там темноту, и в неё заглядывают.`);
   else if (shown[0]) lines.push(`У снимка ${quoted(shown[0])} никто не щурится. Вы придержали там свет, и всё видно.`);
-  if (sky[0]) lines.push(`Перед снимком ${quoted(sky[0])} кто-то поднимает воротник. Небо там теперь с весом.`);
+  if (sky[0]) lines.push(`Перед снимком ${quoted(sky[0])} кто-то поднимает воротник. Там теперь есть погода.`);
   if (cut[0] && entire[0]) lines.push(`${quoted(cut[0])} вы обрезали, ${quoted(entire[0])} оставили целиком. Сол и Нелл меняются местами и опять спорят.`);
   else if (cut[0]) lines.push(`Нелл рассказывает всем, что осталось за краем снимка ${quoted(cut[0])}. Сол просит её не рассказывать.`);
   else if (entire[0] && n > 1) lines.push('Сол ходит вдоль стены с ладонью у глаз и мысленно всё обрезает.');

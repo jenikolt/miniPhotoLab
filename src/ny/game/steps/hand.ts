@@ -7,6 +7,7 @@ import { scale } from '../../../ui/widgets';
 import { spots, TINT, type Kit, type Result } from '../kit';
 import type { Stroke, ToolId } from '../schema';
 import type { Job } from '../store';
+import { READY } from '../rules/coach';
 /** Маленькая схема листа: синее — придержано, рыжее — добавлено. */
 function lightmap() {
   const c = document.createElement('canvas'),
@@ -66,6 +67,8 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
     any = false,
     enough = false,
     bare: HTMLElement | null = null,
+    wide: HTMLElement | null = null,
+    go: HTMLButtonElement | null = null,
     /** Палец или мышь: у пальца предмет выше и метка с кольцом. */
     finger = matchMedia('(pointer: coarse)').matches,
     tick = 0,
@@ -90,6 +93,20 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
     const [a, b] = toSheet(photo.crop, photo.ratio, m.x, m.y);
     u = clamp(a + 0.05, 0.1, 0.9);
     v = clamp(b + 0.06, 0.1, 0.9);
+  };
+  /** Куда вести предмет. Свет идёт выше картона, поэтому его край ставят под светлое место. */
+  const target = () => {
+    const m = phase === 'burn' ? at.burn[0] : at.dodge[0];
+    if (!m) return null;
+    const low = phase === 'burn' && kind === 'edge' ? f.burn[0][3] : 0,
+      [a, b] = toSheet(photo.crop, photo.ratio, m.x, m.y + low);
+    return [clamp(a, 0.05, 0.95), clamp(b, 0.05, 0.95)] as const;
+  };
+  const added = () => Math.max(0, share(at.burn[0]) - 1);
+  /** Размер нужен только круглым предметам. */
+  const sized = () => {
+    if (!wide) return;
+    wide.hidden = !kind || kind === 'edge';
   };
   const aim = () => {
     photo.hold(shade());
@@ -123,6 +140,7 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
         const b = btn(id ? names[id].name : 'Без рук', () => {
           kind = id;
           aim();
+          sized();
           [...row.children].forEach(c => c.classList.toggle('on', c === b));
           audio.play('card');
           if (id) k.ui.line(names[id].hint);
@@ -134,7 +152,7 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
         return b;
       }));
       if (phase === 'burn') row.style.gridTemplateColumns = '1fr 1fr';
-      const wide = scale({ label: 'Размер тени', ends: ['меньше', 'больше'], value: (size - 0.05) / 0.25, on: n => ((size = 0.05 + n * 0.25), aim()) });
+      wide = scale({ label: phase === 'burn' ? 'Размер дырки' : 'Размер тени', ends: ['меньше', 'больше'], value: (size - 0.05) / 0.25, on: n => ((size = 0.05 + n * 0.25), aim()) });
       const again = btn('Новый лист', () => ok('hand'), 'ghost'),
         same = job.map && phase === 'base' && left === job.sec ? btn('Как в прошлый раз', () => {
           photo.import(job.map!);
@@ -142,8 +160,10 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
           left = 0;
           burn();
         }, 'ghost') : null,
-        go = phase === 'burn' ? nextBtn(acts[1], () => ok('next')) : null;
-      k.panel('hand', { title: phase === 'base' ? k.content.STEP.hand.title : acts[0], body: [row, el('div', 'lightmap', map, el('div', '', count, note)), wide], foot: [same ?? again, go] }, job);
+        next = phase === 'burn' ? nextBtn(acts[1], () => ok('next')) : null;
+      go = next;
+      sized();
+      k.panel('hand', { title: phase === 'base' ? k.content.STEP.hand.title : acts[0], body: [row, el('div', 'lightmap', map, el('div', '', count, note)), wide], foot: [same ?? again, next] }, job);
       paint();
     };
     const burn = () => {
@@ -155,7 +175,7 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
       kind = f.burn[0]?.[2] > 0.35 && f.burn[0][1] < 0.35 ? 'edge' : 'hole';
       // картон ложится дыркой туда, где не хватает света
       over(at.burn[0]);
-      if (kind === 'edge') v = clamp(toSheet(photo.crop, photo.ratio, f.burn[0][0], f.burn[0][1] + f.burn[0][3])[1], 0.1, 0.9);
+      if (kind === 'edge') v = clamp(target()![1], 0.1, 0.9);
       audio.play('timerBell');
       now = photo.stats(at)!;
       aim();
@@ -173,6 +193,7 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
         grab: () => true,
         down(p) {
           any = true;
+          k.ui.hush();
           move(p);
           lamp(true);
         },
@@ -214,15 +235,18 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
             now = photo.stats(at)!;
             paint();
           }
-          const say = k.rules.coach({ step: 'hand', phase, tool: kind, left, lit, now, strokes: strokes.length, held: Math.max(0, 1 - left / job.sec - share(at.dodge[0])), added: Math.max(0, share(at.burn[0]) - 1), under: phase === 'base' && kind ? Math.max(0, 1 - left / job.sec - shareAt(u, v)) : 0 });
+          const say = k.rules.coach({ step: 'hand', phase, tool: kind, left, lit, now, strokes: strokes.length, held: Math.max(0, 1 - left / job.sec - share(at.dodge[0])), added: added(), under: phase === 'base' && kind ? Math.max(0, 1 - left / job.sec - shareAt(u, v)) : 0 });
           k.ui.line(say);
           // места хватило: метка больше не зовёт туда, зовёт кнопка
           enough = /«Без рук»/.test(say);
           bare?.classList.toggle('call', enough);
+          // пока света мало, главная кнопка не торопит
+          if (go) go.className = at.burn.length && added() < READY.added ? 'ghost' : 'main';
         }
-        const goal = phase === 'burn' ? at.burn[0] : at.dodge[0];
+        const goal = target(),
+          done = phase === 'burn' && (!goal || added() >= READY.added);
         // пока света нет, рука показывает нужное место; за краем листа показывать нечего
-        k.ui.hint(lit || enough || (any && phase === 'burn' && strokes.some(s => s.kind === 'burn')) ? null : { at: goal && kind ? k.onSheet('sheet', ...toSheet(photo.crop, photo.ratio, goal.x, goal.y)) : k.onSheet('sheet', 0.5, 0.55), kind: 'tap', lift: finger && !!goal && !!kind });
+        k.ui.hint(lit || enough || done ? null : { at: goal && kind ? k.onSheet('sheet', goal[0], goal[1]) : k.onSheet('sheet', 0.5, 0.55), kind: 'tap', lift: finger && !!goal && !!kind });
         if (phase === 'base' && left <= 0) burn();
       },
     });

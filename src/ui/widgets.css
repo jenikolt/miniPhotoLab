@@ -87,3 +87,7 @@ dialog.late .inner > h2 { color: #d9b45a; }
   .tools button { min-height: 44px; }
 }
 .tools .call { background: var(--wine); color: var(--card); box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--wine); }
+@media (max-width: 480px) and (orientation: portrait) {
+  .proof canvas { max-height: 21vh; }
+  .versions canvas { max-height: 17vh; width: auto; max-width: 100%; margin: 0 auto; }
+}

@@ -89,7 +89,7 @@ export async function view(k: Kit, job: Job, o: Order, prev: Shown | null, keep:
       k.panel('view', {
         title: old ? 'Какой оставить на стене?' : k.rules.caption(work, f),
         line: old ? 'Оба с одного негатива. Правильного нет, есть ваш.' : k.content.STEP.view.line,
-        body: [pair, retry && el('p', 'dim', 'Можно сразу переделать одно: ', retry.text.toLowerCase(), '.'), btn('Напечатать иначе', other, 'link')],
+        body: [pair, btn('Напечатать иначе', other, 'link')],
         foot: [more, stay],
       }, job);
     };

@@ -98,7 +98,7 @@ function novice(x, seed, version = 1, from = 'frame') {
     else break;
   }
   let off = 0.8;
-  for (let i = 0; i < 200 && !/не трогайте/.test(say({ step: 'frame', phase: 'focus', on: 1, empty: 0, off })); i++) off = Math.abs(off - 0.02 - r() * 0.03);
+  for (let i = 0; i < 200 && !/Жмите «Резко»/.test(say({ step: 'frame', phase: 'focus', on: 1, empty: 0, off })); i++) off = Math.abs(off - 0.02 - r() * 0.03);
   s.paper.soft = off < 0.04 ? 0 : off;
   s.light = P.secondsFor(x.neg, s.crop, 1, 5, s.at.main, x.f.tone ?? 0.34) / s.need;
   // полоска
@@ -138,7 +138,7 @@ function novice(x, seed, version = 1, from = 'frame') {
     react(say(state('burn')), t => {
       if (/проявитель/.test(t)) done = true;
       else if (/Возьмите картон/.test(t)) (tool = 'edge'), (lit = false);
-      else if (/Прижмите|Светите/.test(t)) lit = true;
+      else if (/Прижмите|[Сс]ветите|и держите/.test(t)) lit = true;
     });
     if (!lit || done) continue;
     s.burn(s.at.burn[0], dt);
@@ -225,7 +225,7 @@ test('случайные листы: 2000 без ошибок, слова на �
     for (const l of [v.sol, v.nell, v.mae]) assert.ok(l.text.length > 8 && l.text.length <= 90 && !/[{}]|undefined|NaN/.test(l.text), `${l.text.length}: ${l.text}`);
     assert.notEqual(v.sol.text, v.nell.text);
     assert.ok(v.flaws.every(l => FLAWS.includes(l)) && new Set(v.flaws).size === v.flaws.length);
-    if (v.retry) { assert.ok(G.S.STEPS.includes(v.retry.step) && v.retry.step !== 'view' && v.retry.step !== 'pick'); assert.ok(v.retry.text.length <= 34, v.retry.text); }
+    if (v.retry) { assert.ok(G.S.STEPS.includes(v.retry.step) && v.retry.step !== 'view' && v.retry.step !== 'pick'); assert.ok(v.retry.text.length <= 25, v.retry.text); }
     if (v.retry?.main) { mains.yes++; assert.ok(w.version < 3); } else mains.no++;
     if (v.flaws.length) assert.ok(v.retry, 'изъян без совета');
     const c = rules.caption(w, s.f);

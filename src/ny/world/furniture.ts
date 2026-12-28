@@ -86,7 +86,7 @@ export function spread(ctx: Ctx, o: THREE.Object3D) {
 const CHAIR = { nell: [-1.35, 0.25, 25], guest: [-1.0, 0.2, -20] } as const;
 export function createFurniture(ctx: Ctx) {
   for (const [n, q] of Object.entries(PLACES)) for (const p of Array.isArray(q) ? q : [q]) place(ctx, n, p);
-  for (const [x, z, ry] of [[-2.95, 0.22, 0.35], [-3.42, 1.45, 1.9]]) place(ctx, 'chair_wood', { box: [0.42, 0.46, 0.44], at: [x, 0, z], ry, mat: 'oak' });
+  for (const [x, z, ry] of [[-2.95, 0.22, 0.35], [-2.16, 0.24, -0.12]]) place(ctx, 'chair_wood', { box: [0.42, 0.46, 0.44], at: [x, 0, z], ry, mat: 'oak' });
   bench(ctx);
   const chair = place(ctx, 'chair_wood', { box: [0.42, 0.46, 0.44], at: [CHAIR.nell[0], 0, CHAIR.nell[1]], mat: 'oak', live: true })!;
   chair.traverse(m => (m.castShadow = true));

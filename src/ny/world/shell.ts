@@ -1,4 +1,5 @@
 // Коробка макета: стены в разрезе с крашеным торцом, полы, перегородка-самострой, проём, балки, трубы и проводка.
+import { Color, type MeshStandardMaterial } from 'three';
 import type { Ctx } from '../types';
 import { DOOR, LAB as L, LOFT as S, RAIL, SLIT, WINDOW as W } from '../layout';
 import { BASE, T } from './base';
@@ -59,7 +60,8 @@ export function createShell(ctx: Ctx) {
   const P = [[z, L.h], [-0.5, L.h], [0.6, 2.32], [DOOR.z0, 2.32]] as ZY,
     x0 = S.x1,
     x1 = L.x0,
-    inner = 'wallDark' as const,
+    // чуть светлее чёрной краски: в янтарном свете должны читаться углы
+    inner = m.tint('wallDark', new Color().copy((m.get('wallDark') as MeshStandardMaterial).color).multiplyScalar(1.8).getHex()),
     outer: Mat = 'plasterGreen';
   faceX(outer, x0, -1, poly(z, P));
   faceX(inner, x1, 1, poly(z, P));

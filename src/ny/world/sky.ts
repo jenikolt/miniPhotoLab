@@ -15,22 +15,24 @@ export function createSky(ctx: Ctx, root: THREE.Object3D) {
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = THREE.MirroredRepeatWrapping;
   t.needsUpdate = true;
-  const nu = 60,
+  const nu = 72,
     pos: number[] = [],
     uv: number[] = [],
     col: number[] = [],
     idx: number[] = [],
     r = RING.r - 0.03,
-    A = Math.asin(RING.hx / RING.r),
-    total = 2 * A * r;
+    // дуга шире основания: при крайнем повороте сбоку не должно быть пустоты
+    A = 1.12,
+    total = 2 * A * r,
+    s0 = total / 2 - Math.asin(RING.hx / RING.r) * r;
   for (let j = 0; j < YS.length; j++)
     for (let i = 0; i <= nu; i++) {
       const a = -A + (2 * A * i) / nu,
         s = (i / nu) * total,
-        e = Math.min(1, s / 1.8, (total - s) / 1.8),
+        e = Math.min(1, s / 4, (total - s) / 4),
         w = e * e * (3 - 2 * e);
       pos.push(RING.x + Math.sin(a) * r, YS[j], RING.z - Math.cos(a) * r);
-      uv.push(0.03 + (s / (H * 1.5)), LOW + (YS[j] - HORIZON) / H);
+      uv.push(0.03 + (s - s0) / (H * 1.5), LOW + (YS[j] - HORIZON) / H);
       col.push(1, 1, 1, AL[j] * w);
       if (i < nu && j < YS.length - 1) {
         const q = j * (nu + 1) + i;

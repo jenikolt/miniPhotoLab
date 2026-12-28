@@ -16,6 +16,10 @@ export interface Lab {
   wet: { sheet: number };
   /** Кадрировка сейчас: turned — лист стоймя. */
   readonly crop: Readonly<Crop>;
+  /** Цвет луча, негатив в рамке и его ширина к высоте. */
+  readonly tint: THREE.Color;
+  readonly negative: THREE.Texture | null;
+  readonly ratio: number;
 }
 /** Кадр плёнки: src/ny/photo/frames.json. Координаты 0..1 кадра, y вниз. */
 export interface Frame {

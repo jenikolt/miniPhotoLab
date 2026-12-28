@@ -49,7 +49,8 @@ export async function strip(k: Kit, job: Job): Promise<Result> {
       key: (c, d) => void (c === 'Space' && set(d)),
       holdsCamera: () => held,
       update(dt) {
-        k.ui.hint(held || n ? null : { at: k.onSheet('strip', 0.5, 0.5), kind: 'tap' });
+        // отпустили посреди полоски: рука снова показывает, где держать
+        k.ui.hint(held ? null : { at: k.onSheet('strip', 0.5, 0.5), kind: 'tap' });
         k.ui.line(k.rules.coach({ step: 'strip', phase: 'print', band: n, right }));
         if (!held) return;
         time += dt;

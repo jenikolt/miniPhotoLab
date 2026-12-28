@@ -189,6 +189,14 @@ export function createEnlarger(ctx: Ctx, spec: EnlargerSpec) {
     get neg() {
       return neg;
     },
+    /** Цвет луча: стекло фильтра. */
+    get tint(): THREE.Color {
+      return U.uTint.value;
+    },
+    /** Негатив в рамке: яркость — плотность / 2.2. */
+    get negative(): THREE.Texture | null {
+      return tex;
+    },
     get ratio() {
       return ratio;
     },

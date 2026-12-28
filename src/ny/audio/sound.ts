@@ -7,7 +7,7 @@ import { CATALOG } from './bank';
 import { CHIMES } from './chimes';
 import { PLAYERS } from './instruments';
 import { GUESTS } from './life';
-import { BASE, LOOPS } from './loops';
+import { BASE, LOOPS, OUT } from './loops';
 import { hearAt, type Hear } from './places';
 import { SONGS } from './tunes';
 /** Интерфейс и награды звучат без отзвука комнаты, если место не указано. */
@@ -56,6 +56,9 @@ type Track = NewYork['track'];
 export class Sound extends CitySound<NewYork, Hear> {
   private want: Track | null = null;
   private on = false;
+  /** Вывеска горела в прошлый кадр; сколько молчит пускатель, с. */
+  private lit = true;
+  private wait = 0;
   private w: Heard = { gain: 1, pan: 0, lp: 17000 };
   constructor(ctx: Ctx) {
     super(ctx, KIT);
@@ -79,7 +82,20 @@ export class Sound extends CitySound<NewYork, Hear> {
   private tune() {
     super.music(this.on && (this.want === 'work' || !this.want) ? ('radio' as Track) : this.want);
   }
-  protected place(e: Engine, at: Hear) {
+  /** Вывеска зажглась: щёлкнул пускатель. Моргает она часто, поэтому не чаще раза в шесть секунд. */
+  private starter(at: Hear, dt: number) {
+    const k = this.ctx.env.sign;
+    this.wait -= dt;
+    if (k < 0.2) this.lit = false;
+    else if (k > 0.6 && !this.lit) {
+      this.lit = true;
+      if (this.wait > 0) return;
+      this.wait = 6;
+      this.emit('neon', (0.12 + 0.4 * at.win) * (1 - 0.6 * at.deep), 'far', OUT, 1, at.deep > 0.5 ? 700 : 5000);
+    }
+  }
+  protected place(e: Engine, at: Hear, dt: number) {
+    this.starter(at, dt);
     if (this.score.name !== 'radio') return;
     const { w } = this,
       now = e.ac.currentTime,

@@ -1,0 +1,2047 @@
+{
+ "files": {
+  "1204": {
+   "title": "Glass, Placed on Table",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/glass-placed-on-table-s1204.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1204.mp3",
+   "path": "bsb/1204.mp3",
+   "license": "CC0 1.0",
+   "use": "loupe, cup",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "1206": {
+   "title": "Mechanical doorbell, short",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/mechanical-doorbell-short-s1206.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1206.mp3",
+   "path": "bsb/1206.mp3",
+   "license": "CC0 1.0",
+   "use": "bell",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "1271": {
+   "title": "Match #2",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/match-2-s1271.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1271.mp3",
+   "path": "bsb/1271.mp3",
+   "license": "CC0 1.0",
+   "use": "match",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "1384": {
+   "title": "Drops of water #1",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/drops-of-water-1-s1384.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1384.mp3",
+   "path": "bsb/1384.mp3",
+   "license": "CC0 1.0",
+   "use": "drip",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "1386": {
+   "title": "Drops of Water #3",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/drops-of-water-3-s1386.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1386.mp3",
+   "path": "bsb/1386.mp3",
+   "license": "CC0 1.0",
+   "use": "sheetOut, drip",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "1515": {
+   "title": "Steps on a Wooden Floor #1",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/steps-on-a-wooden-floor-1-s1515.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1515.mp3",
+   "path": "bsb/1515.mp3",
+   "license": "CC0 1.0",
+   "use": "steps",
+   "did": [
+    "cut",
+    "eq",
+    "nr",
+    "pitch"
+   ]
+  },
+  "1517": {
+   "title": "Steps on a wooden floor #3",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/steps-on-a-wooden-floor-3-s1517.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1517.mp3",
+   "path": "bsb/1517.mp3",
+   "license": "CC0 1.0",
+   "use": "steps",
+   "did": [
+    "cut",
+    "eq",
+    "nr",
+    "pitch"
+   ]
+  },
+  "1580": {
+   "title": "Stapler on wood",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/stapler-on-wood-s1580.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/1580.mp3",
+   "path": "bsb/1580.mp3",
+   "license": "CC0 1.0",
+   "use": "peg",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "2118": {
+   "title": "Neon or transformer #1",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/neon-or-transformer-1-s2118.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/2118.mp3",
+   "path": "bsb/2118.mp3",
+   "license": "CC0 1.0",
+   "use": "beam, tube, neon",
+   "did": [
+    "cut",
+    "loop",
+    "eq"
+   ]
+  },
+  "2119": {
+   "title": "Neon or transformer #2",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/neon-or-transformer-2-s2119.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/2119.mp3",
+   "path": "bsb/2119.mp3",
+   "license": "CC0 1.0",
+   "use": "tube",
+   "did": [
+    "cut",
+    "loop",
+    "eq"
+   ]
+  },
+  "2836": {
+   "title": "Typewriter #3",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/typewriter-3-s2836.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/2836.mp3",
+   "path": "bsb/2836.mp3",
+   "license": "CC0 1.0",
+   "use": "typewriter",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "3022": {
+   "title": "Old camera trigger",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/old-camera-trigger-s3022.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/3022.mp3",
+   "path": "bsb/3022.mp3",
+   "license": "CC0 1.0",
+   "use": "carrier, filter",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "3051": {
+   "title": "Squeaking parquet #1",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/squeaking-parquet-1-s3051.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/3051.mp3",
+   "path": "bsb/3051.mp3",
+   "license": "CC0 1.0",
+   "use": "settle",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "3053": {
+   "title": "Squeaking parquet #3",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/squeaking-parquet-3-s3053.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/3053.mp3",
+   "path": "bsb/3053.mp3",
+   "license": "CC0 1.0",
+   "use": "settle",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "3058": {
+   "title": "Squeaking parquet #8",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/squeaking-parquet-8-s3058.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/3058.mp3",
+   "path": "bsb/3058.mp3",
+   "license": "CC0 1.0",
+   "use": "settle",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "3061": {
+   "title": "Industrial switch #1",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/industrial-switch-1-s3061.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/3061.mp3",
+   "path": "bsb/3061.mp3",
+   "license": "CC0 1.0",
+   "use": "lampOn, lampOff",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "3062": {
+   "title": "Industrial switch #2",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/industrial-switch-2-s3062.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/3062.mp3",
+   "path": "bsb/3062.mp3",
+   "license": "CC0 1.0",
+   "use": "lampOn",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "3063": {
+   "title": "Industrial Switch #3",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/industrial-switch-3-s3063.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/3063.mp3",
+   "path": "bsb/3063.mp3",
+   "license": "CC0 1.0",
+   "use": "lampOff",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "3236": {
+   "title": "Pencil, signature #1",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/pencil-signature-1-s3236.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/3236.mp3",
+   "path": "bsb/3236.mp3",
+   "license": "CC0 1.0",
+   "use": "crayon",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "3341": {
+   "title": "Freight train crossing",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/freight-train-crossing-s3341.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/3341.mp3",
+   "path": "bsb/3341.mp3",
+   "license": "CC0 1.0",
+   "use": "rails",
+   "did": [
+    "cut",
+    "loop",
+    "eq"
+   ]
+  },
+  "13849": {
+   "title": "8.wav",
+   "author": "adcbicycle",
+   "url": "https://freesound.org/people/adcbicycle/sounds/13849/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/13849.wav",
+   "path": "fsd/13849.wav",
+   "license": "CC0 1.0",
+   "use": "curtain",
+   "did": [
+    "cut",
+    "eq",
+    "nr",
+    "pitch"
+   ]
+  },
+  "14263": {
+   "title": "egg_timer.wav",
+   "author": "xyzr_kx",
+   "url": "https://freesound.org/people/xyzr_kx/sounds/14263/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/14263.wav",
+   "path": "fsd/14263.wav",
+   "license": "CC0 1.0",
+   "use": "timerBell",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "79440": {
+   "title": "telephone ring.wav",
+   "author": "xyzr_kx",
+   "url": "https://freesound.org/people/xyzr_kx/sounds/79440/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/79440.wav",
+   "path": "fsd/79440.wav",
+   "license": "CC0 1.0",
+   "use": "phone",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "96718": {
+   "title": "5_gustav_becker_westminster_ticking.wav",
+   "author": "claudius9uk",
+   "url": "https://freesound.org/people/claudius9uk/sounds/96718/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/96718.wav",
+   "path": "fsd/96718.wav",
+   "license": "CC0 1.0",
+   "use": "clock",
+   "did": [
+    "cut",
+    "loop",
+    "eq",
+    "nr",
+    "pitch"
+   ]
+  },
+  "99630": {
+   "title": "foghorn.wav",
+   "author": "tec studios",
+   "url": "https://freesound.org/people/tec studios/sounds/99630/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/99630.wav",
+   "path": "fsd/99630.wav",
+   "license": "CC0 1.0",
+   "use": "horn",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "119450": {
+   "title": "Girl Laugh.wav",
+   "author": "lmbubec",
+   "url": "https://freesound.org/people/lmbubec/sounds/119450/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/eval/119450.wav",
+   "path": "fsd/119450.wav",
+   "license": "CC0 1.0",
+   "use": "nell-laugh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "154529": {
+   "title": "Chuckle 2.wav",
+   "author": "ecfike",
+   "url": "https://freesound.org/people/ecfike/sounds/154529/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/154529.wav",
+   "path": "fsd/154529.wav",
+   "license": "CC0 1.0",
+   "use": "guest-laugh",
+   "did": [
+    "cut",
+    "eq",
+    "nr",
+    "pitch"
+   ]
+  },
+  "165197": {
+   "title": "Water_Schwapp_Bucket_Metal.wav",
+   "author": "Rincewind87",
+   "url": "https://freesound.org/people/Rincewind87/sounds/165197/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/165197.wav",
+   "path": "fsd/165197.wav",
+   "license": "CC0 1.0",
+   "use": "wash",
+   "did": [
+    "cut",
+    "loop",
+    "eq"
+   ]
+  },
+  "166141": {
+   "title": "Laugh_male_quiet.wav",
+   "author": "Adam_N",
+   "url": "https://freesound.org/people/Adam_N/sounds/166141/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/166141.wav",
+   "path": "fsd/166141.wav",
+   "license": "CC0 1.0",
+   "use": "sol-laugh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "181566": {
+   "title": "MatchStrike02.wav",
+   "author": "kingsrow",
+   "url": "https://freesound.org/people/kingsrow/sounds/181566/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/181566.wav",
+   "path": "fsd/181566.wav",
+   "license": "CC0 1.0",
+   "use": "match",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "187304": {
+   "title": "AMBIANCE_NYC_Subway train, in transit, screeching.aif",
+   "author": "carroll27",
+   "url": "https://freesound.org/people/carroll27/sounds/187304/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/187304.wav",
+   "path": "fsd/187304.wav",
+   "license": "CC0 1.0",
+   "use": "rails",
+   "did": [
+    "cut",
+    "loop",
+    "eq"
+   ]
+  },
+  "199441": {
+   "title": "Slosh of Liquid in Pitcher x1 FF352.aif",
+   "author": "martinimeniscus",
+   "url": "https://freesound.org/people/martinimeniscus/sounds/199441/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/199441.wav",
+   "path": "fsd/199441.wav",
+   "license": "CC0 1.0",
+   "use": "sheetIn",
+   "did": [
+    "cut",
+    "eq",
+    "nr",
+    "pitch"
+   ]
+  },
+  "199450": {
+   "title": "Sloshes In Big Bottle FF267.aif",
+   "author": "martinimeniscus",
+   "url": "https://freesound.org/people/martinimeniscus/sounds/199450/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/199450.wav",
+   "path": "fsd/199450.wav",
+   "license": "CC0 1.0",
+   "use": "slosh",
+   "did": [
+    "cut",
+    "eq",
+    "nr",
+    "pitch"
+   ]
+  },
+  "204465": {
+   "title": "typewriter at work.wav",
+   "author": "NHumphrey",
+   "url": "https://freesound.org/people/NHumphrey/sounds/204465/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/204465.wav",
+   "path": "fsd/204465.wav",
+   "license": "CC0 1.0",
+   "use": "typewriter",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "209698": {
+   "title": "Analog Timer",
+   "author": "EagleStealthTeam",
+   "url": "https://freesound.org/people/EagleStealthTeam/sounds/209698/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/209698.wav",
+   "path": "fsd/209698.wav",
+   "license": "CC0 1.0",
+   "use": "timerBell",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "212146": {
+   "title": "120307_ManhattanWide01.wav",
+   "author": "blaukreuz",
+   "url": "https://freesound.org/people/blaukreuz/sounds/212146/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/212146.wav",
+   "path": "fsd/212146.wav",
+   "license": "CC0 1.0",
+   "use": "city",
+   "did": [
+    "cut",
+    "loop",
+    "eq"
+   ]
+  },
+  "242240": {
+   "title": "ShortSoftChuckle2.wav",
+   "author": "ehohnke",
+   "url": "https://freesound.org/people/ehohnke/sounds/242240/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/242240.wav",
+   "path": "fsd/242240.wav",
+   "license": "CC0 1.0",
+   "use": "laugh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "242241": {
+   "title": "ShortSoftChuckle1.wav",
+   "author": "ehohnke",
+   "url": "https://freesound.org/people/ehohnke/sounds/242241/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/242241.wav",
+   "path": "fsd/242241.wav",
+   "license": "CC0 1.0",
+   "use": "laugh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "269380": {
+   "title": "rotary phone ring.wav",
+   "author": "lwdickens",
+   "url": "https://freesound.org/people/lwdickens/sounds/269380/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/269380.wav",
+   "path": "fsd/269380.wav",
+   "license": "CC0 1.0",
+   "use": "phone",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "275808": {
+   "title": "Hmmmm! (Male)",
+   "author": "GotSka81",
+   "url": "https://freesound.org/people/GotSka81/sounds/275808/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/275808.wav",
+   "path": "fsd/275808.wav",
+   "license": "CC0 1.0",
+   "use": "guest-hum",
+   "did": [
+    "cut",
+    "eq",
+    "nr",
+    "pitch"
+   ]
+  },
+  "318084": {
+   "title": "Sigh_1_Female",
+   "author": "Drkvixn91",
+   "url": "https://freesound.org/people/Drkvixn91/sounds/318084/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/318084.wav",
+   "path": "fsd/318084.wav",
+   "license": "CC0 1.0",
+   "use": "nell-sigh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "323510": {
+   "title": "clearing throat",
+   "author": "yugi16dm",
+   "url": "https://freesound.org/people/yugi16dm/sounds/323510/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/323510.wav",
+   "path": "fsd/323510.wav",
+   "license": "CC0 1.0",
+   "use": "guest-ahem",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "324890": {
+   "title": "Crowd Oooh.wav",
+   "author": "Adam_N",
+   "url": "https://freesound.org/people/Adam_N/sounds/324890/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/324890.wav",
+   "path": "fsd/324890.wav",
+   "license": "CC0 1.0",
+   "use": "gasp",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "332184": {
+   "title": "Domain Tunnel Reverb ",
+   "author": "Travesia_Sonora",
+   "url": "https://freesound.org/people/Travesia_Sonora/sounds/332184/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/332184.wav",
+   "path": "fsd/332184.wav",
+   "license": "CC0 1.0",
+   "use": "rumble",
+   "did": [
+    "cut",
+    "loop",
+    "eq"
+   ]
+  },
+  "332661": {
+   "title": "big thud.wav",
+   "author": "Reitanna",
+   "url": "https://freesound.org/people/Reitanna/sounds/332661/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/332661.wav",
+   "path": "fsd/332661.wav",
+   "license": "CC0 1.0",
+   "use": "press",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "333412": {
+   "title": "Gasp 1 with surprise.wav",
+   "author": "jayfrosting",
+   "url": "https://freesound.org/people/jayfrosting/sounds/333412/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/333412.wav",
+   "path": "fsd/333412.wav",
+   "license": "CC0 1.0",
+   "use": "gasp",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "334061": {
+   "title": "satisfiedSigh.wav",
+   "author": "garynoden",
+   "url": "https://freesound.org/people/garynoden/sounds/334061/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/334061.wav",
+   "path": "fsd/334061.wav",
+   "license": "CC0 1.0",
+   "use": "guest-sigh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "336672": {
+   "title": "throat_clear_female.wav",
+   "author": "merrygreen",
+   "url": "https://freesound.org/people/merrygreen/sounds/336672/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/336672.wav",
+   "path": "fsd/336672.wav",
+   "license": "CC0 1.0",
+   "use": "mae-ahem",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "345102": {
+   "title": "SHOWER CURTAIN SLIDING.wav",
+   "author": "metrostock99",
+   "url": "https://freesound.org/people/metrostock99/sounds/345102/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/eval/345102.wav",
+   "path": "fsd/345102.wav",
+   "license": "CC0 1.0",
+   "use": "curtain",
+   "did": [
+    "cut",
+    "eq",
+    "nr",
+    "pitch"
+   ]
+  },
+  "349264": {
+   "title": "Clatter wood_03.wav",
+   "author": "Adam_N",
+   "url": "https://freesound.org/people/Adam_N/sounds/349264/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/349264.wav",
+   "path": "fsd/349264.wav",
+   "license": "CC0 1.0",
+   "use": "press",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "349266": {
+   "title": "Clatter wood_01.wav",
+   "author": "Adam_N",
+   "url": "https://freesound.org/people/Adam_N/sounds/349266/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/349266.wav",
+   "path": "fsd/349266.wav",
+   "license": "CC0 1.0",
+   "use": "press",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "349270": {
+   "title": "Clatter wood_05.wav",
+   "author": "Adam_N",
+   "url": "https://freesound.org/people/Adam_N/sounds/349270/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/349270.wav",
+   "path": "fsd/349270.wav",
+   "license": "CC0 1.0",
+   "use": "peg",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "363586": {
+   "title": "Cute scared little girl gasp",
+   "author": "SkyRaeVoicing",
+   "url": "https://freesound.org/people/SkyRaeVoicing/sounds/363586/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/363586.wav",
+   "path": "fsd/363586.wav",
+   "license": "CC0 1.0",
+   "use": "nell-oh",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "369081": {
+   "title": "VSH-10-fist-thump-metal pipe-short.wav",
+   "author": "newagesoup",
+   "url": "https://freesound.org/people/newagesoup/sounds/369081/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/369081.wav",
+   "path": "fsd/369081.wav",
+   "license": "CC0 1.0",
+   "use": "pipe",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "369111": {
+   "title": "VSH-12-fist-thump-metal pipe-short.wav",
+   "author": "newagesoup",
+   "url": "https://freesound.org/people/newagesoup/sounds/369111/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/369111.wav",
+   "path": "fsd/369111.wav",
+   "license": "CC0 1.0",
+   "use": "pipe",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "377742": {
+   "title": "Girl Chuckle.wav",
+   "author": "BlueSiren",
+   "url": "https://freesound.org/people/BlueSiren/sounds/377742/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/eval/377742.wav",
+   "path": "fsd/377742.wav",
+   "license": "CC0 1.0",
+   "use": "mae-laugh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "380679": {
+   "title": "S-Bahn Train 1",
+   "author": "simgo",
+   "url": "https://freesound.org/people/simgo/sounds/380679/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/380679.wav",
+   "path": "fsd/380679.wav",
+   "license": "CC0 1.0",
+   "use": "train",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "387927": {
+   "title": "Pencil Drawing on Paper - Closer Aspect",
+   "author": "rylandbrooks",
+   "url": "https://freesound.org/people/rylandbrooks/sounds/387927/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/387927.wav",
+   "path": "fsd/387927.wav",
+   "license": "CC0 1.0",
+   "use": "pen",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "391326": {
+   "title": "Light Applause",
+   "author": "ojosdedurazno",
+   "url": "https://freesound.org/people/ojosdedurazno/sounds/391326/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/391326.wav",
+   "path": "fsd/391326.wav",
+   "license": "CC0 1.0",
+   "use": "clap",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "395042": {
+   "title": "Turn crank_Old_Metal_Machine_Loop.wav",
+   "author": "AslakHostaker",
+   "url": "https://freesound.org/people/AslakHostaker/sounds/395042/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/395042.wav",
+   "path": "fsd/395042.wav",
+   "license": "CC0 1.0",
+   "use": "crank",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "397673": {
+   "title": "short - female - laugh - chuckle - giggle -  AIFF 24 bits",
+   "author": "amoyssiadis",
+   "url": "https://freesound.org/people/amoyssiadis/sounds/397673/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/eval/397673.wav",
+   "path": "fsd/397673.wav",
+   "license": "CC0 1.0",
+   "use": "nell-laugh",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "398275": {
+   "title": "Clock Tick",
+   "author": "FlashTrauma",
+   "url": "https://freesound.org/people/FlashTrauma/sounds/398275/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/eval/398275.wav",
+   "path": "fsd/398275.wav",
+   "license": "CC0 1.0",
+   "use": "timerTick",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "398683": {
+   "title": "Tram going over a bridge (recorded from below)",
+   "author": "Dominik_W",
+   "url": "https://freesound.org/people/Dominik_W/sounds/398683/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/398683.wav",
+   "path": "fsd/398683.wav",
+   "license": "CC0 1.0",
+   "use": "train",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "399618": {
+   "title": "Clearing throat #2.MP3",
+   "author": "SoundsForHim",
+   "url": "https://freesound.org/people/SoundsForHim/sounds/399618/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/399618.wav",
+   "path": "fsd/399618.wav",
+   "license": "CC0 1.0",
+   "use": "sol-ahem",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "399619": {
+   "title": "Clearing throat #1.MP3",
+   "author": "SoundsForHim",
+   "url": "https://freesound.org/people/SoundsForHim/sounds/399619/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/399619.wav",
+   "path": "fsd/399619.wav",
+   "license": "CC0 1.0",
+   "use": "sol-ahem",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "399641": {
+   "title": "Sigh #2.MP3",
+   "author": "SoundsForHim",
+   "url": "https://freesound.org/people/SoundsForHim/sounds/399641/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/399641.wav",
+   "path": "fsd/399641.wav",
+   "license": "CC0 1.0",
+   "use": "sol-sigh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "399642": {
+   "title": "Sigh #1.MP3",
+   "author": "SoundsForHim",
+   "url": "https://freesound.org/people/SoundsForHim/sounds/399642/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/399642.wav",
+   "path": "fsd/399642.wav",
+   "license": "CC0 1.0",
+   "use": "sol-sigh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "403061": {
+   "title": "applause.wav",
+   "author": "modestos1994",
+   "url": "https://freesound.org/people/modestos1994/sounds/403061/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/403061.wav",
+   "path": "fsd/403061.wav",
+   "license": "CC0 1.0",
+   "use": "clap",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "414260": {
+   "title": "windingOldAlarmClock.wav",
+   "author": "tenkism",
+   "url": "https://freesound.org/people/tenkism/sounds/414260/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/414260.wav",
+   "path": "fsd/414260.wav",
+   "license": "CC0 1.0",
+   "use": "focusTick",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "423339": {
+   "title": "Silver Quarter 3",
+   "author": "greenvwbeetle",
+   "url": "https://freesound.org/people/greenvwbeetle/sounds/423339/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/423339.wav",
+   "path": "fsd/423339.wav",
+   "license": "CC0 1.0",
+   "use": "coin",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "423342": {
+   "title": "Silver Quarter 4",
+   "author": "greenvwbeetle",
+   "url": "https://freesound.org/people/greenvwbeetle/sounds/423342/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/423342.wav",
+   "path": "fsd/423342.wav",
+   "license": "CC0 1.0",
+   "use": "coin",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "423344": {
+   "title": "Silver Quarter 7",
+   "author": "greenvwbeetle",
+   "url": "https://freesound.org/people/greenvwbeetle/sounds/423344/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/423344.wav",
+   "path": "fsd/423344.wav",
+   "license": "CC0 1.0",
+   "use": "coin",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "425046": {
+   "title": "Ironer Steam",
+   "author": "BEDEEN",
+   "url": "https://freesound.org/people/BEDEEN/sounds/425046/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/425046.wav",
+   "path": "fsd/425046.wav",
+   "license": "CC0 1.0",
+   "use": "press, hiss",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "427722": {
+   "title": "05. Suspiro madre.wav",
+   "author": "lemigoga",
+   "url": "https://freesound.org/people/lemigoga/sounds/427722/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/427722.wav",
+   "path": "fsd/427722.wav",
+   "license": "CC0 1.0",
+   "use": "mae-sigh",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "428338": {
+   "title": "Underlining Stroke on Paper",
+   "author": "zembacraftworks",
+   "url": "https://freesound.org/people/zembacraftworks/sounds/428338/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/428338.wav",
+   "path": "fsd/428338.wav",
+   "license": "CC0 1.0",
+   "use": "crayon",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "429321": {
+   "title": "49-suspiro mujer.wav",
+   "author": "Tomycatts",
+   "url": "https://freesound.org/people/Tomycatts/sounds/429321/",
+   "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/429321.wav",
+   "path": "fsd/429321.wav",
+   "license": "CC0 1.0",
+   "use": "mae-hum",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "0009": {
+   "title": "Office stapler",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/stapler-s0009.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0009.mp3",
+   "path": "bsb/0009.mp3",
+   "license": "CC0 1.0",
+   "use": "tongs",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "0036": {
+   "title": "Switch desk lamp",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/switch-desk-lamp-s0036.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0036.mp3",
+   "path": "bsb/0036.mp3",
+   "license": "CC0 1.0",
+   "use": "filter, neon",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "0041": {
+   "title": "Faucet / hands",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/faucet-hands-s0041.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0041.mp3",
+   "path": "bsb/0041.mp3",
+   "license": "CC0 1.0",
+   "use": "steam",
+   "did": [
+    "cut",
+    "loop",
+    "eq"
+   ]
+  },
+  "0052": {
+   "title": "Electric switch #2",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/electric-switch-2-s0052.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0052.mp3",
+   "path": "bsb/0052.mp3",
+   "license": "CC0 1.0",
+   "use": "cord",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "0064": {
+   "title": "Electric transformer #1",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/electric-transformer-1-s0064.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0064.mp3",
+   "path": "bsb/0064.mp3",
+   "license": "CC0 1.0",
+   "use": "hum, beam",
+   "did": [
+    "cut",
+    "loop",
+    "eq"
+   ]
+  },
+  "0174": {
+   "title": "Ventilation #2",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/ventilation-2-s0174.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0174.mp3",
+   "path": "bsb/0174.mp3",
+   "license": "CC0 1.0",
+   "use": "fan",
+   "did": [
+    "cut",
+    "loop",
+    "eq"
+   ]
+  },
+  "0192": {
+   "title": "Swirl in the water",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/swirl-in-the-water-s0192.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0192.mp3",
+   "path": "bsb/0192.mp3",
+   "license": "CC0 1.0",
+   "use": "wash, sheetOut, slosh, lapSoft, lapHard",
+   "did": [
+    "cut",
+    "loop",
+    "eq"
+   ]
+  },
+  "0224": {
+   "title": "Light door",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/light-door-s0224.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0224.mp3",
+   "path": "bsb/0224.mp3",
+   "license": "CC0 1.0",
+   "use": "doorOpen",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "0245": {
+   "title": "Water: swirls and flow",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/water-swirls-and-flow-s0245.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0245.mp3",
+   "path": "bsb/0245.mp3",
+   "license": "CC0 1.0",
+   "use": "sheetOut",
+   "did": [
+    "cut",
+    "eq",
+    "nr"
+   ]
+  },
+  "0254": {
+   "title": "Old car horn #1",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/old-car-horn-1-s0254.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0254.mp3",
+   "path": "bsb/0254.mp3",
+   "license": "CC0 1.0",
+   "use": "car",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "0255": {
+   "title": "Old car horn #2",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/old-car-horn-2-s0255.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0255.mp3",
+   "path": "bsb/0255.mp3",
+   "license": "CC0 1.0",
+   "use": "car",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "0256": {
+   "title": "Old car horn #3",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/old-car-horn-3-s0256.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0256.mp3",
+   "path": "bsb/0256.mp3",
+   "license": "CC0 1.0",
+   "use": "car",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "0262": {
+   "title": "Ocean Liner Horn #2",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/horn-of-a-ship-2-s0262.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0262.mp3",
+   "path": "bsb/0262.mp3",
+   "license": "CC0 1.0",
+   "use": "horn",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "0340": {
+   "title": "Coin in cup #2",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/coin-in-cup-2-s0340.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0340.mp3",
+   "path": "bsb/0340.mp3",
+   "license": "CC0 1.0",
+   "use": "coin",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "0410": {
+   "title": "Spoon into a Mug of Coffee",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/spoon-into-a-mug-of-coffee-s0410.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0410.mp3",
+   "path": "bsb/0410.mp3",
+   "license": "CC0 1.0",
+   "use": "cup",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "0540": {
+   "title": "Old switch",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/old-switch-s0540.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0540.mp3",
+   "path": "bsb/0540.mp3",
+   "license": "CC0 1.0",
+   "use": "lampOn, lampOff",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "0588": {
+   "title": "Vinyl Disc: End",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/vinyl-disc-end-s0588.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0588.mp3",
+   "path": "bsb/0588.mp3",
+   "license": "CC0 1.0",
+   "use": "static",
+   "did": [
+    "cut",
+    "loop",
+    "eq"
+   ]
+  },
+  "0627": {
+   "title": "Cup on a table",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/cup-on-a-table-s0627.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0627.mp3",
+   "path": "bsb/0627.mp3",
+   "license": "CC0 1.0",
+   "use": "cup",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "0651": {
+   "title": "Stir in water #2",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/stir-in-water-2-s0651.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0651.mp3",
+   "path": "bsb/0651.mp3",
+   "license": "CC0 1.0",
+   "use": "sheetIn, sheetOut, slosh, lapSoft, lapMid, lapHard",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "0652": {
+   "title": "Faucet #3",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/faucet-3-s0652.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0652.mp3",
+   "path": "bsb/0652.mp3",
+   "license": "CC0 1.0",
+   "use": "stream, tap",
+   "did": [
+    "cut",
+    "loop",
+    "eq"
+   ]
+  },
+  "0666": {
+   "title": "Chair",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/chair-s0666.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0666.mp3",
+   "path": "bsb/0666.mp3",
+   "license": "CC0 1.0",
+   "use": "chair",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "0785": {
+   "title": "Paper",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/paper-s0785.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0785.mp3",
+   "path": "bsb/0785.mp3",
+   "license": "CC0 1.0",
+   "use": "paper, page, card, sheetIn",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "0786": {
+   "title": "Workbook",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/workbook-s0786.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0786.mp3",
+   "path": "bsb/0786.mp3",
+   "license": "CC0 1.0",
+   "use": "click, page, card",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "0803": {
+   "title": "Briefcase",
+   "author": "Joseph SARDIN",
+   "url": "https://bigsoundbank.com/briefcase-s0803.html",
+   "file": "https://bigsoundbank.com/UPLOAD/mp3/0803.mp3",
+   "path": "bsb/0803.mp3",
+   "license": "CC0 1.0",
+   "use": "carrier, peg",
+   "did": [
+    "cut",
+    "eq",
+    "pitch"
+   ]
+  },
+  "ins/mb_a1_vl2_rr1": {
+   "title": "Meatbass / pizz / a1_vl2_rr1",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.meatbass",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.meatbass/master/Samples/pizz/a1_vl2_rr1.wav",
+   "path": "ins/mb_a1_vl2_rr1.wav",
+   "license": "CC0 1.0",
+   "use": "music: bass",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/mb_a2_vl2_rr1": {
+   "title": "Meatbass / pizz / a2_vl2_rr1",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.meatbass",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.meatbass/master/Samples/pizz/a2_vl2_rr1.wav",
+   "path": "ins/mb_a2_vl2_rr1.wav",
+   "license": "CC0 1.0",
+   "use": "music: bass",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/mb_c2_vl2_rr1": {
+   "title": "Meatbass / pizz / c2_vl2_rr1",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.meatbass",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.meatbass/master/Samples/pizz/c2_vl2_rr1.wav",
+   "path": "ins/mb_c2_vl2_rr1.wav",
+   "license": "CC0 1.0",
+   "use": "music: bass",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/mb_c3_vl2_rr1": {
+   "title": "Meatbass / pizz / c3_vl2_rr1",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.meatbass",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.meatbass/master/Samples/pizz/c3_vl2_rr1.wav",
+   "path": "ins/mb_c3_vl2_rr1.wav",
+   "license": "CC0 1.0",
+   "use": "music: bass",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/mb_eb1_vl2_rr1": {
+   "title": "Meatbass / pizz / eb1_vl2_rr1",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.meatbass",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.meatbass/master/Samples/pizz/eb1_vl2_rr1.wav",
+   "path": "ins/mb_eb1_vl2_rr1.wav",
+   "license": "CC0 1.0",
+   "use": "music: bass",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/mb_eb2_vl2_rr1": {
+   "title": "Meatbass / pizz / eb2_vl2_rr1",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.meatbass",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.meatbass/master/Samples/pizz/eb2_vl2_rr1.wav",
+   "path": "ins/mb_eb2_vl2_rr1.wav",
+   "license": "CC0 1.0",
+   "use": "music: bass",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/mb_gb1_vl2_rr1": {
+   "title": "Meatbass / pizz / gb1_vl2_rr1",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.meatbass",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.meatbass/master/Samples/pizz/gb1_vl2_rr1.wav",
+   "path": "ins/mb_gb1_vl2_rr1.wav",
+   "license": "CC0 1.0",
+   "use": "music: bass",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/mb_gb2_vl2_rr1": {
+   "title": "Meatbass / pizz / gb2_vl2_rr1",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.meatbass",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.meatbass/master/Samples/pizz/gb2_vl2_rr1.wav",
+   "path": "ins/mb_gb2_vl2_rr1.wav",
+   "license": "CC0 1.0",
+   "use": "music: bass",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl1_rr1_Cs2": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl1_rr1_Cs2",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_Cs2.wav",
+   "path": "ins/pno_Player_vl1_rr1_Cs2.wav",
+   "license": "CC0 1.0",
+   "use": "music: soft",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl1_rr1_Cs3": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl1_rr1_C#3",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_C%233.wav",
+   "path": "ins/pno_Player_vl1_rr1_Cs3.wav",
+   "license": "CC0 1.0",
+   "use": "music: soft",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl1_rr1_Cs4": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl1_rr1_C#4",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_C%234.wav",
+   "path": "ins/pno_Player_vl1_rr1_Cs4.wav",
+   "license": "CC0 1.0",
+   "use": "music: soft",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl1_rr1_Cs5": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl1_rr1_C#5",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_C%235.wav",
+   "path": "ins/pno_Player_vl1_rr1_Cs5.wav",
+   "license": "CC0 1.0",
+   "use": "music: soft",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl1_rr1_G1": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl1_rr1_G1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_G1.wav",
+   "path": "ins/pno_Player_vl1_rr1_G1.wav",
+   "license": "CC0 1.0",
+   "use": "music: soft",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl1_rr1_G2": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl1_rr1_G2",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_G2.wav",
+   "path": "ins/pno_Player_vl1_rr1_G2.wav",
+   "license": "CC0 1.0",
+   "use": "music: soft",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl1_rr1_G3": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl1_rr1_G3",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_G3.wav",
+   "path": "ins/pno_Player_vl1_rr1_G3.wav",
+   "license": "CC0 1.0",
+   "use": "music: soft",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl1_rr1_G4": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl1_rr1_G4",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_G4.wav",
+   "path": "ins/pno_Player_vl1_rr1_G4.wav",
+   "license": "CC0 1.0",
+   "use": "music: soft",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl2_rr1_Cs2": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl2_rr1_Cs2",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl2_rr1_Cs2.wav",
+   "path": "ins/pno_Player_vl2_rr1_Cs2.wav",
+   "license": "CC0 1.0",
+   "use": "music: piano",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl2_rr1_Cs3": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl2_rr1_C#3",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl2_rr1_C%233.wav",
+   "path": "ins/pno_Player_vl2_rr1_Cs3.wav",
+   "license": "CC0 1.0",
+   "use": "music: piano",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl2_rr1_Cs4": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl2_rr1_C#4",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl2_rr1_C%234.wav",
+   "path": "ins/pno_Player_vl2_rr1_Cs4.wav",
+   "license": "CC0 1.0",
+   "use": "music: piano",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl2_rr1_Cs5": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl2_rr1_C#5",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl2_rr1_C%235.wav",
+   "path": "ins/pno_Player_vl2_rr1_Cs5.wav",
+   "license": "CC0 1.0",
+   "use": "music: piano",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl2_rr1_G1": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl2_rr1_G1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl2_rr1_G1.wav",
+   "path": "ins/pno_Player_vl2_rr1_G1.wav",
+   "license": "CC0 1.0",
+   "use": "music: piano",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl2_rr1_G2": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl2_rr1_G2",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl2_rr1_G2.wav",
+   "path": "ins/pno_Player_vl2_rr1_G2.wav",
+   "license": "CC0 1.0",
+   "use": "music: piano",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl2_rr1_G3": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl2_rr1_G3",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl2_rr1_G3.wav",
+   "path": "ins/pno_Player_vl2_rr1_G3.wav",
+   "license": "CC0 1.0",
+   "use": "music: piano",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/pno_Player_vl2_rr1_G4": {
+   "title": "Upright Piano, Knight / Sustains / Player_vl2_rr1_G4",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl2_rr1_G4.wav",
+   "path": "ins/pno_Player_vl2_rr1_G4.wav",
+   "license": "CC0 1.0",
+   "use": "music: piano",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/sw_buzz_kick_with_snare_buzz_vl2_rr1": {
+   "title": "Swirly Drums / kick_buzz / buzz_kick_with_snare_buzz_vl2_rr1",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.swirly-drums/main/Samples/kick_buzz/buzz_kick_with_snare_buzz_vl2_rr1.wav",
+   "path": "ins/sw_buzz_kick_with_snare_buzz_vl2_rr1.wav",
+   "license": "CC0 1.0",
+   "use": "music: kick",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "ins/sw_buzz_kick_with_snare_buzz_vl2_rr2": {
+   "title": "Swirly Drums / kick_buzz / buzz_kick_with_snare_buzz_vl2_rr2",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.swirly-drums/main/Samples/kick_buzz/buzz_kick_with_snare_buzz_vl2_rr2.wav",
+   "path": "ins/sw_buzz_kick_with_snare_buzz_vl2_rr2.wav",
+   "license": "CC0 1.0",
+   "use": "music: kick",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "ins/sw_hh_foot_vl2_rr1": {
+   "title": "Swirly Drums / hat_foot / hh_foot_vl2_rr1",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.swirly-drums/main/Samples/hat_foot/hh_foot_vl2_rr1.wav",
+   "path": "ins/sw_hh_foot_vl2_rr1.wav",
+   "license": "CC0 1.0",
+   "use": "music: hat",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "ins/sw_hh_foot_vl2_rr2": {
+   "title": "Swirly Drums / hat_foot / hh_foot_vl2_rr2",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.swirly-drums/main/Samples/hat_foot/hh_foot_vl2_rr2.wav",
+   "path": "ins/sw_hh_foot_vl2_rr2.wav",
+   "license": "CC0 1.0",
+   "use": "music: hat",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "ins/sw_ride_vl2_rr1": {
+   "title": "Swirly Drums / ride / ride_vl2_rr1",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.swirly-drums/main/Samples/ride/ride_vl2_rr1.wav",
+   "path": "ins/sw_ride_vl2_rr1.wav",
+   "license": "CC0 1.0",
+   "use": "music: ride",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "ins/sw_ride_vl2_rr2": {
+   "title": "Swirly Drums / ride / ride_vl2_rr2",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.swirly-drums/main/Samples/ride/ride_vl2_rr2.wav",
+   "path": "ins/sw_ride_vl2_rr2.wav",
+   "license": "CC0 1.0",
+   "use": "music: ride",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "ins/sw_ride_vl4_rr1": {
+   "title": "Swirly Drums / ride / ride_vl4_rr1",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.swirly-drums/main/Samples/ride/ride_vl4_rr1.wav",
+   "path": "ins/sw_ride_vl4_rr1.wav",
+   "license": "CC0 1.0",
+   "use": "music: ride",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "ins/sw_snare_hit_vl2_rr1_top": {
+   "title": "Swirly Drums / snare_main / snare_hit_vl2_rr1_top",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.swirly-drums/main/Samples/snare_main/snare_hit_vl2_rr1_top.wav",
+   "path": "ins/sw_snare_hit_vl2_rr1_top.wav",
+   "license": "CC0 1.0",
+   "use": "music: tap",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "ins/sw_snare_hit_vl2_rr2_top": {
+   "title": "Swirly Drums / snare_main / snare_hit_vl2_rr2_top",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.swirly-drums/main/Samples/snare_main/snare_hit_vl2_rr2_top.wav",
+   "path": "ins/sw_snare_hit_vl2_rr2_top.wav",
+   "license": "CC0 1.0",
+   "use": "music: tap",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "ins/sw_snare_hit_vl4_rr1_top": {
+   "title": "Swirly Drums / snare_main / snare_hit_vl4_rr1_top",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.swirly-drums/main/Samples/snare_main/snare_hit_vl4_rr1_top.wav",
+   "path": "ins/sw_snare_hit_vl4_rr1_top.wav",
+   "license": "CC0 1.0",
+   "use": "music: tap",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "ins/sw_stir_dl2_rr1": {
+   "title": "Swirly Drums / snare_stir / stir_dl2_rr1",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.swirly-drums/main/Samples/snare_stir/stir_dl2_rr1.wav",
+   "path": "ins/sw_stir_dl2_rr1.wav",
+   "license": "CC0 1.0",
+   "use": "music: stir",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "ins/sw_stir_dl2_rr2": {
+   "title": "Swirly Drums / snare_stir / stir_dl2_rr2",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.swirly-drums/main/Samples/snare_stir/stir_dl2_rr2.wav",
+   "path": "ins/sw_stir_dl2_rr2.wav",
+   "license": "CC0 1.0",
+   "use": "music: stir",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "ins/sw_stir_dl3_rr1": {
+   "title": "Swirly Drums / snare_stir / stir_dl3_rr1",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.swirly-drums/main/Samples/snare_stir/stir_dl3_rr1.wav",
+   "path": "ins/sw_stir_dl3_rr1.wav",
+   "license": "CC0 1.0",
+   "use": "music: stir",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "ins/sw_stir_dl3_rr2": {
+   "title": "Swirly Drums / snare_stir / stir_dl3_rr2",
+   "author": "Karoryfer Samples",
+   "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+   "file": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.swirly-drums/main/Samples/snare_stir/stir_dl3_rr2.wav",
+   "path": "ins/sw_stir_dl3_rr2.wav",
+   "license": "CC0 1.0",
+   "use": "music: stir",
+   "did": [
+    "cut",
+    "eq"
+   ]
+  },
+  "ins/tp_As2": {
+   "title": "Trumpet / harmonM-sus / As2_v1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "file": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_A%232_v1_rr1.wav",
+   "path": "ins/tp_As2.wav",
+   "license": "CC0 1.0",
+   "use": "music: horn",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/tp_D4": {
+   "title": "Trumpet / harmonM-sus / D4_v1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "file": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_D4_v1_rr1.wav",
+   "path": "ins/tp_D4.wav",
+   "license": "CC0 1.0",
+   "use": "music: horn",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/tp_Ds3": {
+   "title": "Trumpet / harmonM-sus / Ds3_v1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "file": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_D%233_v1_rr1.wav",
+   "path": "ins/tp_Ds3.wav",
+   "license": "CC0 1.0",
+   "use": "music: horn",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/tp_F4": {
+   "title": "Trumpet / harmonM-sus / F4_v1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "file": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_F4_v1_rr1.wav",
+   "path": "ins/tp_F4.wav",
+   "license": "CC0 1.0",
+   "use": "music: horn",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/tp_Gs3": {
+   "title": "Trumpet / harmonM-sus / Gs3_v1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "file": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_G%233_v1_rr1.wav",
+   "path": "ins/tp_Gs3.wav",
+   "license": "CC0 1.0",
+   "use": "music: horn",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/vb_A4": {
+   "title": "Vibraphone / Soft Mallets / A4_v1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_A4_v1_rr1_Main.wav",
+   "path": "ins/vb_A4.wav",
+   "license": "CC0 1.0",
+   "use": "music: vibes",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/vb_B3": {
+   "title": "Vibraphone / Soft Mallets / B3_v1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_B3_v1_rr1_Main.wav",
+   "path": "ins/vb_B3.wav",
+   "license": "CC0 1.0",
+   "use": "music: vibes",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/vb_C5": {
+   "title": "Vibraphone / Soft Mallets / C5_v1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_C5_v1_rr1_Main.wav",
+   "path": "ins/vb_C5.wav",
+   "license": "CC0 1.0",
+   "use": "music: vibes",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/vb_D4": {
+   "title": "Vibraphone / Soft Mallets / D4_v1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_D4_v1_rr1_Main.wav",
+   "path": "ins/vb_D4.wav",
+   "license": "CC0 1.0",
+   "use": "music: vibes",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/vb_E3": {
+   "title": "Vibraphone / Soft Mallets / E3_v1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_E3_v1_rr2_Main.wav",
+   "path": "ins/vb_E3.wav",
+   "license": "CC0 1.0",
+   "use": "music: vibes",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/vb_E5": {
+   "title": "Vibraphone / Soft Mallets / E5_v1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_E5_v1_rr1_Main.wav",
+   "path": "ins/vb_E5.wav",
+   "license": "CC0 1.0",
+   "use": "music: vibes",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/vb_F4": {
+   "title": "Vibraphone / Soft Mallets / F4_v1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_F4_v1_rr1_Main.wav",
+   "path": "ins/vb_F4.wav",
+   "license": "CC0 1.0",
+   "use": "music: vibes",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  },
+  "ins/vb_G3": {
+   "title": "Vibraphone / Soft Mallets / G3_v1",
+   "author": "Versilian Studios",
+   "url": "https://github.com/sgossner/VCSL",
+   "file": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_G3_v1_rr1_Main.wav",
+   "path": "ins/vb_G3.wav",
+   "license": "CC0 1.0",
+   "use": "music: vibes",
+   "did": [
+    "cut",
+    "tune"
+   ]
+  }
+ }
+}

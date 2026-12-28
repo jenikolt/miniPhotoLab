@@ -1,21 +1,22 @@
-// Записи → assets/audio/paris/*.mp3 и src/paris/audio/takes.json. Исходники (сотни мегабайт) в репозиторий не входят:
-// недостающее скачивается по адресам из credits.json в qa/tmp/sound-src.
-// node tools/audio/make.mjs [--only=hands,life]
+// Записи → assets/audio/<город>/*.mp3 и src/<город>/audio/takes.json. Исходники (сотни мегабайт) в репозиторий не входят:
+// недостающее скачивается по адресам из credits.json (у Нью-Йорка credits-ny.json) в qa/tmp/sound-src.
+// node tools/audio/make.mjs [--city=ny] [--only=hands,life]
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { clean, db, fades, ff, filt, loud, peak, read, seam, speed, tame, trim, tune } from './dsp.mjs';
-import { NOTE_LV, PACKS } from './cuts.mjs';
+const arg = n => process.argv.find(a => a.startsWith(`--${n}=`))?.slice(n.length + 3),
+  CITY = arg('city') ?? 'paris',
+  /** Париж был первым: его списки без приставки. */
+  TAIL = CITY === 'paris' ? '' : '-' + CITY,
+  { NOTE_LV, PACKS } = await import(`./cuts${TAIL}.mjs`);
 const HERE = path.dirname(fileURLToPath(import.meta.url)),
   ROOT = path.join(HERE, '../..'),
   SRC = path.join(ROOT, 'qa/tmp/sound-src'),
-  OUT = path.join(ROOT, 'assets/audio/paris'),
-  LIST = path.join(ROOT, 'src/paris/audio/takes.json'),
-  only = process.argv
-    .find(a => a.startsWith('--only='))
-    ?.slice(7)
-    .split(','),
-  credits = JSON.parse(readFileSync(path.join(HERE, 'credits.json'), 'utf8')).files;
+  OUT = path.join(ROOT, 'assets/audio', CITY),
+  LIST = path.join(ROOT, 'src', CITY, 'audio/takes.json'),
+  only = arg('only')?.split(','),
+  credits = JSON.parse(readFileSync(path.join(HERE, `credits${TAIL}.json`), 'utf8')).files;
 /** Метка в начале набора: по ней игра находит настоящий сдвиг, сколько бы тишины ни добавили кодек и браузер. */
 const MARK = 0.1,
   LEAD = 0.25,

@@ -400,6 +400,18 @@ test('поезд и вывеска звучат по обстановке без
   await go(6);
   assert.equal(layer('train').spot, null, 'ушёл — источник отпущен');
 });
+test('вывеска зажглась — пускатель щёлкает один раз, частое моргание не трещит', async () => {
+  const { s, ctx, go } = await scene(false, 'window'),
+    log = [],
+    shot = s.bank.shot.bind(s.bank);
+  s.unlock();
+  s.life.update = () => {};
+  s.bank.shot = (ac, n) => (log.push(n), shot(ac, n));
+  await go(1);
+  assert.deepEqual(log, [], 'уже горит — не щёлкает');
+  await go(3, i => (ctx.env.sign = i % 6 < 3 ? 0 : 1));
+  assert.deepEqual(log, ['neon']);
+});
 test('приёмник играет вместо рабочей темы, а не вместе с ней; громкость музыки его касается', async () => {
   const { s, go } = await scene(false, 'loft');
   s.unlock();

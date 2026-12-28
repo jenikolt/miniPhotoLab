@@ -4,8 +4,9 @@ import { AT, SLIT, WINDOW } from '../layout';
 import { at3, type P3 } from '../../audio/engine';
 import type { Base, LayerDef } from '../../audio/loops';
 import type { Hear, Place } from './places';
-const OUT: P3 = { x: (WINDOW.x0 + WINDOW.x1) / 2, y: 1.7, z: WINDOW.z - 1.5 },
-  CRACK: P3 = { x: SLIT.x, y: 2.1, z: SLIT.z };
+/** За окном: проспект, рельсы, вывеска. */
+export const OUT: P3 = { x: (WINDOW.x0 + WINDOW.x1) / 2, y: 1.7, z: WINDOW.z - 1.5 };
+const CRACK: P3 = { x: SLIT.x, y: 2.1, z: SLIT.z };
 /** Поезд и вывеска идут сами по обстановке, игра их не просит. */
 export type Own = 'train' | 'sign';
 export const LOOPS: Record<LoopName | Own, LayerDef<Env, Hear>[]> = {

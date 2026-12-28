@@ -1,5 +1,5 @@
 // Готовая сборка: звук приходит после сцены, раскодируется браузером и из кэша без сети, и из автономного файла. Сначала node tools/build.mjs.
-// node qa/audio-load.mjs
+// node qa/audio-load.mjs [--city=ny]
 import { chromium } from 'playwright-core';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -7,7 +7,8 @@ import { pathToFileURL } from 'node:url';
 import { serve } from '../tools/serve.mjs';
 import { ROOT } from '../tools/bundle.mjs';
 import { slot } from '../tools/page.mjs';
-const all = readdirSync(path.join(ROOT, 'assets/audio/paris')).filter(f => f.endsWith('.mp3')).length;
+const CITY = process.argv.find(a => a.startsWith('--city='))?.slice(7) ?? 'paris',
+  all = readdirSync(path.join(ROOT, 'assets/audio', CITY)).filter(f => f.endsWith('.mp3')).length;
 let bad = 0;
 const check = (n, ok, x = '') => (console.log(ok ? '✓' : '✗', n, x), ok || bad++),
   // считаем раскодированные наборы: у каждого должна найтись метка
@@ -36,7 +37,7 @@ const check = (n, ok, x = '') => (console.log(ok ? '✓' : '✗', n, x), ok || b
     p.on('pageerror', e => err.push(e.message));
     p.on('console', m => /недоступ/.test(m.text()) && err.push(m.text()));
     await p.addInitScript(spy);
-    await p.goto(url + '?city=paris');
+    await p.goto(url + '?city=' + CITY);
     await p.waitForFunction(() => document.body.dataset.ready, null, { timeout: 45000 });
     await p.waitForFunction(n => window.__decoded.length >= n, all, { timeout: 30000 }).catch(() => {});
     return { p, err, log: await p.evaluate(() => window.__decoded) };
@@ -61,7 +62,13 @@ try {
     a = await open(c, url);
   judge('сайт: все наборы после первого кадра', a);
   // waitForFunction не дожидается обещаний, поэтому опрашиваем сами
-  for (let i = 0; i < 150 && !(await a.p.evaluate(async () => (await (await caches.open('lat-files')).keys()).some(r => r.url.endsWith('/pack-paris')))); i++) await a.p.waitForTimeout(200);
+  for (
+    let i = 0;
+    i < 150 &&
+    !(await a.p.evaluate(async n => (await (await caches.open('lat-files')).keys()).some(r => r.url.endsWith(n)), '/pack-' + CITY));
+    i++
+  )
+    await a.p.waitForTimeout(200);
   await a.p.close();
   s.close();
   s.closeAllConnections();

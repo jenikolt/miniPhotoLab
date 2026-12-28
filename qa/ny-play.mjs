@@ -143,7 +143,7 @@ await Promise.all([
         await t.live(2);
         await t.shot('away');
         await t.next();
-        await t.until(q => /Шаг 5/.test(q.body), 'возврат');
+        await t.until(q => /осталось света/.test(q.body), 'возврат');
         check('осмотр не теряет свет на листе', (await p.locator('.lightmap b').textContent()) === was, was);
       }
       if (step !== 'view') await t.act[step]();
@@ -159,17 +159,19 @@ await Promise.all([
     await p.locator('#panel .row', { hasText: 'Выдержка' }).press('Enter');
     await t.until(s => s.job === 'strip' && s.v === 2, 'второй вариант');
     check('второй вариант с выдержки', true);
-    await p.evaluate(() => document.querySelector('#panel .ghost')?.click());
+    await t.until(s => /у Мэй/.test(s.body), 'готовая у Мэй');
+    await p.locator('#panel .ghost', { hasText: 'у Мэй' }).press('Enter');
     await t.until(s => /Коснитесь/.test(s.line), 'готовая полоска');
     await t.act.strip();
     await t.until(s => s.job === 'filter' && /Шаг/.test(s.body), 'фильтр');
+    await t.live(2);
     await t.act.filter();
-    await t.until(s => s.job === 'hand' && /Шаг/.test(s.body), 'руки');
+    await t.until(s => /осталось света/.test(s.body), 'руки');
     await t.act.hand();
-    await t.until(s => s.job === 'develop' && /Шаг/.test(s.body), 'ванночки');
+    await t.until(s => s.title === 'Ванночки', 'ванночки');
     await t.act.develop();
     await t.until(s => s.job === 'view' && s.next, 'стена');
-    for (let i = 0; i < 3; i++) await t.next(), await t.live(1);
+    for (let i = 0; i < 6 && !/Какой/.test((await t.at()).title); i++) await t.next(), await t.live(1.5);
     const s = await t.at();
     check('сравнение двух вариантов', /Какой оставить/.test(s.title), s.title);
     await t.shot('pair');

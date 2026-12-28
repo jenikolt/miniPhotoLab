@@ -1,32 +1,56 @@
 // Страница для прослушивания: каждый звук и каждый дубль на кнопке, места, качание ванночки, музыка. Играет настоящий модуль игры.
-// node qa/audio-page.mjs → qa/tmp/sounds.html (открывается двойным щелчком, сервер не нужен)
+// node qa/audio-page.mjs [--city=ny] → qa/tmp/sounds-<город>.html (открывается двойным щелчком, сервер не нужен)
 import { build } from 'esbuild';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from '../tools/bundle.mjs';
-const DIR = path.join(ROOT, 'assets/audio/paris'),
-  OUT = path.join(ROOT, 'qa/tmp/sounds.html'),
+const CITY = process.argv.find(a => a.startsWith('--city='))?.slice(7) ?? 'paris',
+  /** Что показать в городе: места, ползунки обстановки, дорожки. */
+  SHOW = {
+    paris: {
+      env: { roof: 0.5, side: 0.8, ruby: 1, sun: 1, eye: 0, cloth: 0 },
+      loops: ['studio', 'lab', 'balcony', 'stove'],
+      extra: [],
+      sliders: [],
+      places: { ателье: 'studio', 'тёмная комната': 'dev', балкон: 'sun', 'общий вид': 'home' },
+      music: ['title', 'work', 'develop', 'finale'],
+      titles: { first: 'Меню, бумага, ткань', hands: 'Работа рук', people: 'Люди (без слов)', life: 'Кот, птицы, улица, двери' },
+    },
+    ny: {
+      env: { amber: 1, white: 0, beam: 0, height: 0.35, hall: 1, show: 0.35, sign: 0, train: 0, eye: 0 },
+      loops: ['loft', 'lab'],
+      extra: ['beam', 'radio'],
+      sliders: ['train', 'sign'],
+      places: { лофт: 'loft', 'у окна': 'window', 'тёмная комната': 'dev', 'общий вид': 'home' },
+      music: ['title', 'work', 'develop', 'show', 'finale'],
+      titles: { first: 'Меню, бумага, дверь', hands: 'Работа рук', people: 'Люди (без слов)', life: 'Комната и город' },
+    },
+  }[CITY],
+  DIR = path.join(ROOT, 'assets/audio', CITY),
+  OUT = path.join(ROOT, `qa/tmp/sounds-${CITY}.html`),
   files = Object.fromEntries(
     readdirSync(DIR)
       .filter(f => f.endsWith('.mp3'))
-      .map(f => ['audio/' + f, 'data:audio/mpeg;base64,' + readFileSync(path.join(DIR, f)).toString('base64')]),
+      .map(f => [`audio/${CITY}/` + f, 'data:audio/mpeg;base64,' + readFileSync(path.join(DIR, f)).toString('base64')]),
   ),
-  credits = Object.values(JSON.parse(readFileSync(path.join(ROOT, 'tools/audio/credits.json'), 'utf8')).files),
+  credits = Object.values(
+    JSON.parse(readFileSync(path.join(ROOT, `tools/audio/credits${CITY === 'paris' ? '' : '-' + CITY}.json`), 'utf8')).files,
+  ),
   from = {};
 for (const c of credits) for (const n of c.use.split(', ')) (from[n.replace(/^music: /, 'i-')] ??= []).push(`${c.title} — ${c.author}`);
 const page = `
 import { PerspectiveCamera } from 'three';
-import { Sound } from './audio/sound';
-import { PACKS } from './audio/bank';
-import { CHIMES } from './audio/chimes';
-const FILES = ${JSON.stringify(files)}, FROM = ${JSON.stringify(from)};
+import { Sound } from './${CITY}/audio/sound';
+import { PACKS } from './${CITY}/audio/bank';
+import { CHIMES } from './${CITY}/audio/chimes';
+const SHOW = ${JSON.stringify(SHOW)}, FILES = ${JSON.stringify(files)}, FROM = ${JSON.stringify(from)};
 const cam = new PerspectiveCamera(26, 16 / 9, 0.5, 200);
 cam.position.set(0, 2, 9); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
-const env = { roof: 0.5, side: 0.8, ruby: 1, sun: 1, eye: 0, cloth: 0 },
-  rig = { pose: 'studio' },
+const env = SHOW.env,
+  rig = { pose: Object.values(SHOW.places)[0] },
   s = new Sound({ camera: cam, env, rig, entities: {}, quality: { mobile: false }, assets: { url: p => FILES[p] }, qa: false });
-for (const n of ['studio', 'lab', 'balcony', 'stove']) s.loop(n, 0);
+for (const n of SHOW.loops) s.loop(n, 0);
 const el = (t, x, p) => { const e = document.createElement(t); e.textContent = x; p.append(e); return e; },
   main = document.querySelector('main'),
   btn = (p, x, f, tip) => { const b = el('button', x, p); b.title = tip ?? ''; b.onclick = () => { s.unlock(); f(b); }; return b; },
@@ -38,7 +62,7 @@ const take = (n, i) => {
   e.shot(b, { bus: 'room', gain: 1, rate: 1 });
   say(n + ' №' + (i + 1) + ' · ' + b.duration.toFixed(2) + ' с · ' + (FROM[n] ?? []).join('; '));
 };
-const TITLE = { first: 'Меню, бумага, ткань', hands: 'Работа рук', people: 'Люди (без слов)', life: 'Кот, птицы, улица, двери' };
+const TITLE = SHOW.titles;
 { const d = box('Сигналы (сыграны инструментами)'); for (const n in CHIMES) btn(d, n, () => (s.play(n), say(n))); }
 for (const p in TITLE) {
   const d = box(TITLE[p]);
@@ -48,14 +72,17 @@ for (const p in TITLE) {
   }
 }
 { const d = box('Места: фон вместе со случайными гостями');
-  const set = (pose, on) => { rig.pose = pose; for (const n of ['studio', 'lab', 'balcony', 'stove']) s.loop(n, on ? 1 : 0); };
-  for (const [t, pose] of [['ателье', 'studio'], ['тёмная комната', 'dev'], ['балкон', 'sun'], ['общий вид', 'home']]) btn(d, t, () => (set(pose, true), say('Фон: ' + t)));
-  btn(d, 'тишина', () => (set('studio', false), say('')));
+  const set = (pose, on) => { rig.pose = pose; for (const n of SHOW.loops) s.loop(n, on ? 1 : 0); };
+  for (const [t, pose] of Object.entries(SHOW.places)) btn(d, t, () => (set(pose, true), say('Фон: ' + t)));
+  btn(d, 'тишина', () => (set(rig.pose, false), say('')));
+  const slide = (t, f) => { el('label', ' ' + t + ' ', d); const r = document.createElement('input'); Object.assign(r, { type: 'range', min: 0, max: 100, value: 0 }); r.oninput = () => (s.unlock(), f(r.value / 100)); d.append(r); };
+  for (const n of SHOW.extra) slide(n, k => s.loop(n, k));
+  for (const n of SHOW.sliders) slide(n, k => (env[n] = k));
 }
 let rock = 0;
 { const d = box('Качание ванночки: ползунок — скорость руки'); const r = document.createElement('input'); Object.assign(r, { type: 'range', min: 0, max: 100, value: 0 }); r.oninput = () => (s.unlock(), (rock = r.value / 100)); d.append(r); }
 { const d = box('Музыка');
-  for (const t of ['title', 'work', 'develop', 'finale']) btn(d, t, () => (s.music(t), say('Музыка: ' + t)));
+  for (const t of SHOW.music) btn(d, t, () => (s.music(t), say('Музыка: ' + t)));
   btn(d, 'стоп', () => (s.music(null), say('')));
   el('label', ' ход проявления (для develop) ', d); const r = document.createElement('input'); Object.assign(r, { type: 'range', min: 0, max: 100, value: 0 }); r.oninput = () => s.progress(r.value / 100); d.append(r);
 }

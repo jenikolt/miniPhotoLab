@@ -81,7 +81,7 @@ export type Live =
   | { step: 'frame'; phase: 'crop' | 'focus'; /** главное место на листе, 0..1 */ on: number; /** пустого поля, 0..1 */ empty: number; /** ошибка наводки 0..1 */ off: number }
   | { step: 'strip'; phase: 'print' | 'rock' | 'choose'; /** выбранная полоска 0..4 или -1 */ band: number; right: number }
   | { step: 'filter'; n: FilterId; now: Stats }
-  | { step: 'hand'; phase: 'base' | 'burn'; tool: ToolId | null; /** осталось секунд основной выдержки */ left: number; lit: boolean; now: Stats; strokes: number; /** секунды под тенью на месте dodge[0] и свет, добавленный на burn[0], доли основной выдержки */ held: number; added: number }
+  | { step: 'hand'; phase: 'base' | 'burn'; tool: ToolId | null; /** осталось секунд основной выдержки */ left: number; lit: boolean; now: Stats; strokes: number; /** секунды под тенью на месте dodge[0] и свет, добавленный на burn[0], доли основной выдержки */ held: number; added: number; under?: number }
   | { step: 'develop'; phase: 'dev' | 'stop' | 'fix' | 'light'; /** dev: 1 — пора; fix 0..1 */ t: number; even: number; now: Stats }
   | { step: 'view' };
 export interface StepText {

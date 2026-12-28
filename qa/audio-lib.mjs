@@ -1,4 +1,4 @@
-// Общее для проверок звука: сборка модуля, настоящие записи из assets/audio/paris (раскодирует ffmpeg), измерения, поддельный Web Audio.
+// Общее для проверок звука: сборка модуля, настоящие записи из assets/audio (раскодирует ffmpeg), измерения, поддельный Web Audio.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -6,51 +6,6 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { loud } from '../tools/audio/dsp.mjs';
 export { loud };
-const root = fileURLToPath(new URL('..', import.meta.url)),
-  out = await build({
-    stdin: {
-      contents:
-        ['bank', 'tunes', 'instruments', 'chimes', 'speaker', 'loops', 'sound', 'hand', 'places', 'life']
-          .map(n => `export * from './paris/audio/${n}';`)
-          .join('') + `export { Emitter } from './core/events';export { POSES } from './paris/layout';`,
-      resolveDir: root + 'src',
-    },
-    bundle: true,
-    write: false,
-    format: 'esm',
-    logLevel: 'error',
-  }),
-  types = readFileSync(root + 'src/paris/types.ts', 'utf8'),
-  names = m => [...m[1].matchAll(/'(\w+)'/g)].map(m => m[1]);
-export const A = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64')),
-  SOUNDS = names(types.match(/SOUNDS = \[([\s\S]*?)\] as/)),
-  LOOPS = names(types.match(/type LoopName =([\s\S]*?);/)),
-  MOODS = names(readFileSync(root + 'src/core/types.ts', 'utf8').match(/type Mood =([\s\S]*?);/)),
-  PEOPLE = A.TALKERS;
-const packs = new Map();
-/** Раскодировать набор: как в игре, но через ffmpeg. */
-export function decode(name) {
-  if (!packs.has(name)) {
-    const { rate } = A.PACKS[name],
-      r = spawnSync(
-        'ffmpeg',
-        ['-v', 'error', '-i', `${root}assets/audio/paris/${name}.mp3`, '-f', 'f32le', '-ac', '1', '-ar', String(rate), '-'],
-        {
-          maxBuffer: 1 << 30,
-        },
-      );
-    assert.equal(r.status, 0, `ffmpeg: ${r.error ?? r.stderr}`);
-    const u = r.stdout;
-    packs.set(name, { d: new Float32Array(u.buffer.slice(u.byteOffset, u.byteOffset + u.length)), sr: rate });
-  }
-  return packs.get(name);
-}
-/** Дубль звука таким, каким он попадёт в игру. */
-export function cook(n, i = 0) {
-  const p = Object.keys(A.PACKS).find(k => A.PACKS[k].takes[n]) ?? assert.fail(`нет записи ${n}`),
-    pcm = decode(p);
-  return { d: A.slice(pcm, A.mark(pcm), A.PACKS[p].takes[n][i], p === 'beds'), sr: pcm.sr };
-}
 export const peak = d => d.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
 /** Сила на частоте f (алгоритм Гёрцеля) с окном Ханна. */
 export function power(d, sr, f, at = 0, n = 8192) {
@@ -151,51 +106,6 @@ export function fake() {
     };
   return { AC, live };
 }
-/** Загрузить все наборы сразу. */
-export async function fill(bank) {
-  bank.grab = async n => decode(n);
-  while (bank.left) {
-    bank.work(100);
-    await null;
-  }
-}
-export async function scene(qa = false, pose = 'home') {
-  const { AC, live } = fake(),
-    on = {};
-  let made = null;
-  globalThis.window = {
-    AudioContext: class extends AC {
-      constructor() {
-        super();
-        made = this;
-      }
-    },
-  };
-  globalThis.document = { hidden: false, addEventListener: (n, f) => (on[n] = f) };
-  globalThis.addEventListener = (n, f) => (on[n] = f);
-  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -9, 1],
-    ctx = {
-      camera: { matrixWorldInverse: { elements: I }, projectionMatrix: { elements: [2.4, 0, 0, 0, 0, 4.3] } },
-      env: { roof: 0.5, side: 0.5, ruby: 1, sun: 1, eye: 0, cloth: 0 },
-      rig: { pose },
-      entities: { people: { head: () => ({ x: -1, y: 1.6, z: 0 }) } },
-      events: new A.Emitter(),
-      quality: { mobile: false },
-      assets: { url: p => p },
-      qa,
-    },
-    s = new A.Sound(ctx);
-  await fill(s.bank);
-  const go = async (sec, f) => {
-    for (let i = 0; i < sec * 30; i++) {
-      f?.(i);
-      s.update(1 / 30);
-      made?.go(1 / 30);
-      if (i % 30 === 0) await null;
-    }
-  };
-  return { s, ctx, live, on, go, ac: () => made };
-}
 /** Когда стартуют ноты: по журналу источников. */
 export function starts(ac) {
   const log = [],
@@ -208,32 +118,132 @@ export function starts(ac) {
   };
   return log;
 }
-/** Свести партитуру в node: ноты дорожки при ходе проявления k(t). Возвращает звук и число слышных нот. */
-export function mix(name, sec, k, seed = 7) {
-  const sr = 22050,
-    d = new Float32Array(sec * sr),
-    song = A.SONGS[name](),
-    spb = 60 / song.bpm;
-  let r = seed,
-    n = 0;
-  const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
-  for (let b = 0; b * song.beats * spb < sec; b++)
-    for (const h of song.bar(b, rnd)) {
-      const t = (b * song.beats + h.at) * spb,
-        // громкость музыки в настройках по умолчанию 0.7
-        g = h.g * song.g * 0.7 ** 1.6 * A.layer(k(t), h.from);
-      if (g < 0.004) continue;
-      n++;
-      const base = A.nearest(h.i, h.n),
-        buf = cook(A.keyOf(h.i, base)).d,
-        rate = A.DRUMS.has(h.i) ? 1 : 2 ** ((h.n - base) / 12),
-        off = h.len * spb * sr,
-        i0 = Math.round(t * sr);
-      for (let i = 0; i * rate < buf.length - 1 && i0 + i < d.length; i++) {
-        const p = i * rate,
-          q = p | 0;
-        d[i0 + i] += (buf[q] + (buf[q + 1] - buf[q]) * (p - q)) * g * (i > off ? Math.exp((off - i) / (0.11 * sr)) : 1);
-      }
+const root = fileURLToPath(new URL('..', import.meta.url));
+/** Обстановка и поза, с которых начинаются проверки. */
+const FIRST = {
+  paris: { env: { roof: 0.5, side: 0.5, ruby: 1, sun: 1, eye: 0, cloth: 0 }, pose: 'home' },
+  ny: { env: { amber: 1, white: 0, beam: 0, height: 0.35, hall: 1, show: 0.35, sign: 1, train: 0, eye: 0 }, pose: 'home' },
+};
+/** Собрать модуль звука города и всё, чем его проверяют. */
+export async function open(city) {
+  const out = await build({
+      stdin: {
+        contents:
+          ['bank', 'tunes', 'instruments', 'chimes', 'speaker', 'loops', 'sound', 'places', 'life']
+            .map(n => `export * from './${city}/audio/${n}';`)
+            .join('') +
+          `export { Hand } from './audio/hand';export { Emitter } from './core/events';export { POSES } from './${city}/layout';`,
+        resolveDir: root + 'src',
+      },
+      bundle: true,
+      write: false,
+      format: 'esm',
+      logLevel: 'error',
+    }),
+    types = readFileSync(`${root}src/${city}/types.ts`, 'utf8'),
+    names = m => [...m[1].matchAll(/'(\w+)'/g)].map(m => m[1]);
+  const A = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64')),
+    SOUNDS = names(types.match(/SOUNDS = \[([\s\S]*?)\] as/)),
+    LOOPS = names(types.match(/type LoopName =([\s\S]*?);/)),
+    MOODS = names(readFileSync(root + 'src/core/types.ts', 'utf8').match(/type Mood =([\s\S]*?);/)),
+    PEOPLE = A.TALKERS;
+  const packs = new Map();
+  /** Раскодировать набор: как в игре, но через ffmpeg. */
+  function decode(name) {
+    if (!packs.has(name)) {
+      const { rate } = A.PACKS[name],
+        r = spawnSync(
+          'ffmpeg',
+          ['-v', 'error', '-i', `${root}assets/audio/${city}/${name}.mp3`, '-f', 'f32le', '-ac', '1', '-ar', String(rate), '-'],
+          {
+            maxBuffer: 1 << 30,
+          },
+        );
+      assert.equal(r.status, 0, `ffmpeg: ${r.error ?? r.stderr}`);
+      const u = r.stdout;
+      packs.set(name, { d: new Float32Array(u.buffer.slice(u.byteOffset, u.byteOffset + u.length)), sr: rate });
     }
-  return { d, sr, n };
+    return packs.get(name);
+  }
+  /** Дубль звука таким, каким он попадёт в игру. */
+  function cook(n, i = 0) {
+    const p = Object.keys(A.PACKS).find(k => A.PACKS[k].takes[n]) ?? assert.fail(`нет записи ${n}`),
+      pcm = decode(p);
+    return { d: A.slice(pcm, A.mark(pcm), A.PACKS[p].takes[n][i], p === 'beds'), sr: pcm.sr };
+  }
+  /** Загрузить все наборы сразу. */
+  async function fill(bank) {
+    bank.grab = async n => decode(n);
+    while (bank.left) {
+      bank.work(100);
+      await null;
+    }
+  }
+  async function scene(qa = false, pose = FIRST[city].pose) {
+    const { AC, live } = fake(),
+      on = {};
+    let made = null;
+    globalThis.window = {
+      AudioContext: class extends AC {
+        constructor() {
+          super();
+          made = this;
+        }
+      },
+    };
+    globalThis.document = { hidden: false, addEventListener: (n, f) => (on[n] = f) };
+    globalThis.addEventListener = (n, f) => (on[n] = f);
+    const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -9, 1],
+      ctx = {
+        camera: { matrixWorldInverse: { elements: I }, projectionMatrix: { elements: [2.4, 0, 0, 0, 0, 4.3] } },
+        env: { ...FIRST[city].env },
+        rig: { pose },
+        entities: { people: { head: () => ({ x: -1, y: 1.6, z: 0 }) } },
+        events: new A.Emitter(),
+        quality: { mobile: false },
+        assets: { url: p => p },
+        qa,
+      },
+      s = new A.Sound(ctx);
+    await fill(s.bank);
+    const go = async (sec, f) => {
+      for (let i = 0; i < sec * 30; i++) {
+        f?.(i);
+        s.update(1 / 30);
+        made?.go(1 / 30);
+        if (i % 30 === 0) await null;
+      }
+    };
+    return { s, ctx, live, on, go, ac: () => made };
+  }
+  /** Свести партитуру в node: ноты дорожки при ходе проявления k(t). Возвращает звук и число слышных нот. */
+  function mix(name, sec, k, seed = 7) {
+    const sr = 22050,
+      d = new Float32Array(sec * sr),
+      song = A.SONGS[name](),
+      spb = 60 / song.bpm;
+    let r = seed,
+      n = 0;
+    const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    for (let b = 0; b * song.beats * spb < sec; b++)
+      for (const h of song.bar(b, rnd)) {
+        const t = (b * song.beats + h.at) * spb,
+          // громкость музыки в настройках по умолчанию 0.7
+          g = h.g * song.g * 0.7 ** 1.6 * A.layer(k(t), h.from);
+        if (g < 0.004) continue;
+        n++;
+        const base = A.nearest(h.i, h.n),
+          buf = cook(A.keyOf(h.i, base)).d,
+          rate = A.DRUMS.has(h.i) ? 1 : 2 ** ((h.n - base) / 12),
+          off = h.len * spb * sr,
+          i0 = Math.round(t * sr);
+        for (let i = 0; i * rate < buf.length - 1 && i0 + i < d.length; i++) {
+          const p = i * rate,
+            q = p | 0;
+          d[i0 + i] += (buf[q] + (buf[q + 1] - buf[q]) * (p - q)) * g * (i > off ? Math.exp((off - i) / (0.11 * sr)) : 1);
+        }
+      }
+    return { d, sr, n };
+  }
+  return { A, SOUNDS, LOOPS, MOODS, PEOPLE, decode, cook, fill, scene, mix };
 }

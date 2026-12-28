@@ -1,10 +1,11 @@
-// Звук без браузера: файлы и лицензии, края, задержка, швы и громкость записей, партитуры, поведение тракта на поддельном Web Audio.
+// Звук Парижа без браузера: файлы и лицензии, края, задержка, швы и громкость записей, партитуры, поведение тракта на поддельном Web Audio.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { A, cook, decode, fake, LOOPS, loud, mix, MOODS, peak, PEOPLE, power, scene, share, SOUNDS, starts } from './audio-lib.mjs';
+import { fake, loud, open, peak, power, share, starts } from './audio-lib.mjs';
 import { NOTE_LV, PACKS as CUTS } from '../tools/audio/cuts.mjs';
-const at = p => new URL('../' + p, import.meta.url),
+const { A, cook, decode, LOOPS, mix, MOODS, PEOPLE, scene, SOUNDS } = await open('paris'),
+  at = p => new URL('../' + p, import.meta.url),
   CREDITS = JSON.parse(readFileSync(at('tools/audio/credits.json'), 'utf8')).files,
   LV = Object.fromEntries(CUTS.flatMap(p => Object.entries({ ...p.shots, ...p.beds }).map(([n, s]) => [n, s.lv]))),
   BEDS = Object.keys(A.PACKS.beds.takes),

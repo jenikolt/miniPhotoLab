@@ -1,5 +1,5 @@
 // Прослушка без ушей: рендер всех звуков через OfflineAudioContext в Chrome, полный тракт игры.
-// node qa/audio-render.mjs [--only=develop,voice] → qa/tmp/sound/*.wav, table.json, sheet-*.png (спектрограммы: 0..16 кГц, 90 дБ)
+// node qa/audio-render.mjs [--city=ny] [--only=develop,voice] → qa/tmp/sound-<город>/*.wav, table.json, sheet-*.png (спектрограммы: 0..16 кГц, 90 дБ)
 import { chromium } from 'playwright-core';
 import { build } from 'esbuild';
 import sharp from 'sharp';
@@ -7,13 +7,23 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { ROOT } from '../tools/bundle.mjs';
 import { slot } from '../tools/page.mjs';
-const OUT = path.join(ROOT, 'qa/tmp/sound'),
+const CITY = process.argv.find(a => a.startsWith('--city='))?.slice(7) ?? 'paris',
+  OUT = path.join(ROOT, 'qa/tmp/sound-' + CITY),
   only = process.argv
     .find(a => a.startsWith('--only='))
     ?.slice(7)
     .split(',');
+/** Обычная поза, обстановка и фон места: в коротких пробах фон молчит. */
+const FIRST = {
+  paris: { POSE: 'studio', ENV: { roof: 0.4, side: 0.9, ruby: 1, sun: 1, eye: 0, cloth: 0 }, PLACES: ['studio', 'lab', 'balcony'] },
+  ny: {
+    POSE: 'loft',
+    ENV: { amber: 1, white: 0, beam: 0, height: 0.35, hall: 1, show: 0.35, sign: 0, train: 0, eye: 0 },
+    PLACES: ['loft', 'lab'],
+  },
+}[CITY];
 mkdirSync(OUT, { recursive: true });
-const types = readFileSync(path.join(ROOT, 'src/paris/types.ts'), 'utf8'),
+const types = readFileSync(path.join(ROOT, `src/${CITY}/types.ts`), 'utf8'),
   names = m => [...m[1].matchAll(/'(\w+)'/g)].map(m => m[1]),
   SOUNDS = names(types.match(/SOUNDS = \[([\s\S]*?)\] as/)),
   LOOPS = names(types.match(/type LoopName =([\s\S]*?);/));
@@ -21,10 +31,10 @@ const js = (
   await build({
     stdin: {
       contents: `import { PerspectiveCamera, Vector3 } from 'three';
-import { Sound } from './paris/audio/sound';
-import { PACKS } from './paris/audio/bank';
+import { Sound } from './${CITY}/audio/sound';
+import { PACKS } from './${CITY}/audio/bank';
 import { Emitter } from './core/events';
-import { POSES } from './paris/layout';
+import { POSES } from './${CITY}/layout';
 import { rng } from './core/anim';
 Object.assign(window, { PerspectiveCamera, Vector3, Sound, PACKS, Emitter, POSES, rng });`,
       resolveDir: path.join(ROOT, 'src'),
@@ -36,24 +46,17 @@ Object.assign(window, { PerspectiveCamera, Vector3, Sound, PACKS, Emitter, POSES
   })
 ).outputFiles[0].text;
 // ——— сцены: что звучит. s — звук, t — время, i — номер кадра, env — окружение
-const VOICES = Object.keys(JSON.parse(readFileSync(path.join(ROOT, 'src/paris/audio/takes.json'), 'utf8')).people.takes),
+const VOICES = Object.keys(JSON.parse(readFileSync(path.join(ROOT, `src/${CITY}/audio/takes.json`), 'utf8')).people.takes),
   // рука качает: скорость, сглаженная как в игре
   ROCK = (a, w) => `Math.min(1,Math.abs(Math.cos(t*${w}))*${a})`,
-  jobs = [
-    ...SOUNDS.map(n => ({ n, sec: 0, code: `if(i==10)s.play('${n}')` })),
-    ...['sparrows', 'church', 'carriage', 'settle', 'lampPop', 'lapSoft', 'lapMid', 'lapHard'].map(n => ({
-      n,
-      sec: 0,
-      code: `if(i==10)s.play('${n}')`,
-    })),
-    ...Object.entries({ studio: 'studio', lab: 'dev', balcony: 'sun' }).map(([n, pose]) => ({
-      n: 'place-' + n,
-      sec: 24,
-      pose,
-      life: true,
-      code: '',
-    })),
-    { n: 'place-home', sec: 12, pose: 'home', life: true, code: '' },
+  /** Рядовые звуки без имени в договоре. */
+  EXTRA = {
+    paris: ['sparrows', 'church', 'carriage', 'settle', 'lampPop', 'lapSoft', 'lapMid', 'lapHard'],
+    ny: ['car', 'hiss', 'settle', 'lapSoft', 'lapMid', 'lapHard'],
+  }[CITY],
+  one = n => ({ n, sec: 0, code: `if(i==10)s.play('${n}')` }),
+  music = (n, sec, code = `if(!i)s.music('${n}')`, o = {}) => ({ n: 'music-' + n, sec, mute: true, code, ...o }),
+  liquid = [
     ...[0.25, 0.55, 1].map(a => ({
       n: 'liquid-' + Math.round(a * 100),
       sec: 6,
@@ -62,31 +65,95 @@ const VOICES = Object.keys(JSON.parse(readFileSync(path.join(ROOT, 'src/paris/au
       code: `s.loop('liquid',t<5?${ROCK(a, a > 0.9 ? 3.1 : 2.2)}:0)`,
     })),
     { n: 'liquid-jitter', sec: 4, pose: 'dev', mute: true, code: `s.loop('liquid',t<3.5?Math.random():0)` },
-    ...VOICES.map((n, i) => ({ n: 'voice-' + n, sec: 2.4, mute: true, code: `if(i==5)s.play('${n}',{pos:{x:-1,y:1.6,z:0}})` })),
-    { n: 'music-title', sec: 30, mute: true, code: `if(!i)s.music('title')` },
-    { n: 'music-work', sec: 50, mute: true, code: `if(!i)s.music('work')` },
-    { n: 'music-develop', sec: 70, mute: true, pose: 'dev', code: `if(!i)s.music('develop');s.progress(t<60?t/50:1-(t-60)/3)` },
-    { n: 'music-finale', sec: 45, mute: true, code: `if(!i)s.music('finale')` },
-    {
-      n: 'mix-lab',
-      sec: 60,
-      pose: 'dev',
-      life: true,
-      code: `if(i==5)s.play('plateIn');if(i==20)s.music('develop');s.loop('liquid',t>4&&t<50?${ROCK(0.9, 3.1)}:0);s.progress(t/45);if(i==1560)s.play('plateOut')`,
-    },
-    {
-      n: 'mix-shoot',
-      sec: 12,
-      pose: 'shoot',
-      life: true,
-      code: `if(!i)s.music('work');if(i==60)s.play('cap');if(i>60&&i<=210&&i%30==0)s.play('tick');if(i==222)s.play('capOn')`,
-    },
-    {
-      n: 'mix-storm',
-      sec: 4,
-      code: `for(const l of ${JSON.stringify(LOOPS)})s.loop(l,1);const L=${JSON.stringify(SOUNDS)};s.play(L[(i*7)%L.length],{pos:{x:0,y:1,z:-2}});if(i==20)s.voice('father','НЕМЕДЛЕННО СЯДЬ!','cross')`,
-    },
-  ].filter(j => !only || only.some(o => j.n.includes(o)));
+  ],
+  voices = VOICES.map(n => ({ n: 'voice-' + n, sec: 2.4, mute: true, code: `if(i==5)s.play('${n}',{pos:{x:-1,y:1.6,z:0}})` })),
+  develop = music('develop', 70, `if(!i)s.music('develop');s.progress(t<60?t/50:1-(t-60)/3)`, { pose: 'dev' }),
+  storm = who =>
+    `for(const l of ${JSON.stringify(LOOPS)})s.loop(l,1);const L=${JSON.stringify(SOUNDS)};s.play(L[(i*7)%L.length],{pos:{x:0,y:1,z:-2}});if(i==20)s.voice('${who}','НЕМЕДЛЕННО СЯДЬ!','cross')`,
+  place = (n, pose, sec = 24, code = '') => ({ n: 'place-' + n, sec, pose, life: true, code }),
+  /** Поезд подходит, идёт мимо окна и уходит: как в мире, 14 с. */
+  TRAIN = `env.train=Math.max(0,Math.sin(Math.min(1,Math.max(0,(t-1)/14))*Math.PI))**1.3`,
+  CITIES = {
+    paris: () => [
+      place('studio', 'studio'),
+      place('lab', 'dev'),
+      place('balcony', 'sun'),
+      place('home', 'home', 12),
+      ...liquid,
+      ...voices,
+      music('title', 30),
+      music('work', 50),
+      develop,
+      music('finale', 45),
+      {
+        n: 'mix-lab',
+        sec: 60,
+        pose: 'dev',
+        life: true,
+        code: `if(i==5)s.play('plateIn');if(i==20)s.music('develop');s.loop('liquid',t>4&&t<50?${ROCK(0.9, 3.1)}:0);s.progress(t/45);if(i==1560)s.play('plateOut')`,
+      },
+      {
+        n: 'mix-shoot',
+        sec: 12,
+        pose: 'shoot',
+        life: true,
+        code: `if(!i)s.music('work');if(i==60)s.play('cap');if(i>60&&i<=210&&i%30==0)s.play('tick');if(i==222)s.play('capOn')`,
+      },
+      { n: 'mix-storm', sec: 4, code: storm('father') },
+    ],
+    ny: () => [
+      place('loft', 'loft'),
+      place('lab', 'dev'),
+      place('window', 'window', 12),
+      place('home', 'home', 12),
+      ...Object.entries({ loft: 'loft', window: 'window', lab: 'dev' }).map(([n, pose]) => ({
+        n: 'train-' + n,
+        sec: 17,
+        pose,
+        mute: true,
+        code: TRAIN,
+      })),
+      { n: 'sign-window', sec: 5, pose: 'window', mute: true, code: `env.sign=t<1||t>2.2&&t<2.4||t>3?1:0` },
+      {
+        n: 'beam',
+        sec: 5,
+        pose: 'easel',
+        mute: true,
+        code: `if(i==15){s.play('lampOn');s.loop('beam',1)}if(i==105){s.play('lampOff');s.loop('beam',0)}`,
+      },
+      ...liquid,
+      ...voices,
+      music('title', 60),
+      music('work', 60),
+      develop,
+      music('show', 75),
+      music('finale', 125),
+      { n: 'music-radio', sec: 60, pose: 'loft', mute: true, code: `if(!i){s.music('work');s.loop('radio',.6)}` },
+      {
+        n: 'mix-loft',
+        sec: 40,
+        pose: 'loft',
+        life: true,
+        code: `if(!i){s.music('work');s.loop('radio',.6)}${TRAIN.replaceAll('t-1', 't-15')};if(i==150)s.play('steps',{pos:{x:-2,y:0,z:0}});if(i==300)s.play('page')`,
+      },
+      {
+        n: 'mix-lab',
+        sec: 60,
+        pose: 'dev',
+        life: true,
+        code: `if(!i)s.loop('loft',.12);if(i==5)s.play('sheetIn');if(i==20)s.music('develop');s.loop('liquid',t>4&&t<50?${ROCK(0.7, 2.6)}:0);s.progress(t/45);${TRAIN.replaceAll('t-1', 't-20')};if(i==1560)s.play('sheetOut')`,
+      },
+      {
+        n: 'mix-expose',
+        sec: 14,
+        pose: 'easel',
+        life: true,
+        code: `if(!i){s.music('work');s.loop('loft',.12)}if(i==60){s.play('lampOn');s.loop('beam',1)}if(i>60&&i<300&&i%30==0)s.play('timerTick',{gain:.6});if(i==300){s.play('lampOff');s.loop('beam',0);s.play('timerBell')}`,
+      },
+      { n: 'mix-storm', sec: 4, code: storm('sol') },
+    ],
+  },
+  jobs = [...SOUNDS.map(one), ...EXTRA.map(one), ...CITIES[CITY]()].filter(j => !only || only.some(o => j.n.includes(o)));
 const free = await slot(),
   table = [];
 let b;
@@ -104,75 +171,78 @@ try {
   p.on('pageerror', e => console.log('ОШИБКА', e.stack?.slice(0, 600)));
   await p.addScriptTag({ content: js });
   for (const j of jobs) {
-    const r = await p.evaluate(async j => {
-      Math.random = rng(5);
-      const cam = new PerspectiveCamera(26, 16 / 9, 0.5, 200),
-        P = POSES[j.pose ?? 'studio'],
-        t2 = 2 * Math.tan((26 * Math.PI) / 360),
-        d = Math.max(P.h / t2, P.w / t2 / (16 / 9)),
-        tgt = new Vector3(...P.t);
-      cam.position
-        .set(Math.sin(P.az) * Math.cos(P.el), Math.sin(P.el), Math.cos(P.az) * Math.cos(P.el))
-        .multiplyScalar(d)
-        .add(tgt);
-      cam.lookAt(tgt);
-      cam.updateMatrixWorld();
-      cam.updateProjectionMatrix();
-      const env = { roof: 0.4, side: 0.9, ruby: 1, sun: 1, eye: 0, cloth: 0 },
-        ctx = {
-          camera: cam,
-          env,
-          rig: { pose: j.pose ?? 'studio' },
-          events: new Emitter(),
-          quality: { mobile: false },
-          assets: { url: p => p },
-          qa: true,
-        },
-        s = new Sound(ctx),
-        takes = Object.values(PACKS).find(p => p.takes[j.n])?.takes[j.n],
-        sec = j.sec || (takes ? Math.max(...takes.map(t => t[1])) : 3) + 1.1,
-        ac = new OfflineAudioContext(2, Math.round(sec * 48000), 48000),
-        step = new Function('s', 't', 'i', 'env', j.code);
-      // раскодированное — общее на все сцены
-      if (window.bank) s.bank = window.bank;
-      while (s.bank.left) {
-        s.bank.work(50);
-        await new Promise(r => setTimeout(r));
-      }
-      window.bank = s.bank;
-      s.attach(ac);
-      if (!j.life) s.life.update = () => {};
-      if (j.mute || j.sec === 0) for (const l of ['studio', 'lab', 'balcony']) s.loop(l, 0);
-      let i = 0,
-        most = 0,
-        notes = 0,
-        err = '';
-      const tick = () => {
-        try {
-          step(s, i / 30, i, env);
-          s.update(1 / 30);
-        } catch (e) {
-          err ||= e.stack;
+    const r = await p.evaluate(
+      async ({ j, POSE, ENV, PLACES }) => {
+        Math.random = rng(5);
+        const cam = new PerspectiveCamera(26, 16 / 9, 0.5, 200),
+          P = POSES[j.pose ?? POSE],
+          t2 = 2 * Math.tan((26 * Math.PI) / 360),
+          d = Math.max(P.h / t2, P.w / t2 / (16 / 9)),
+          tgt = new Vector3(...P.t);
+        cam.position
+          .set(Math.sin(P.az) * Math.cos(P.el), Math.sin(P.el), Math.cos(P.az) * Math.cos(P.el))
+          .multiplyScalar(d)
+          .add(tgt);
+        cam.lookAt(tgt);
+        cam.updateMatrixWorld();
+        cam.updateProjectionMatrix();
+        const env = { ...ENV },
+          ctx = {
+            camera: cam,
+            env,
+            rig: { pose: j.pose ?? POSE },
+            events: new Emitter(),
+            quality: { mobile: false },
+            assets: { url: p => p },
+            qa: true,
+          },
+          s = new Sound(ctx),
+          takes = Object.values(PACKS).find(p => p.takes[j.n])?.takes[j.n],
+          sec = j.sec || (takes ? Math.max(...takes.map(t => t[1])) : 3) + 1.1,
+          ac = new OfflineAudioContext(2, Math.round(sec * 48000), 48000),
+          step = new Function('s', 't', 'i', 'env', j.code);
+        // раскодированное — общее на все сцены
+        if (window.bank) s.bank = window.bank;
+        while (s.bank.left) {
+          s.bank.work(50);
+          await new Promise(r => setTimeout(r));
         }
-        most = Math.max(most, s.engine.count + s.engine.held);
-        notes = Math.max(notes, s.score.playing);
-        i++;
-      };
-      tick();
-      for (let k = 1; k < sec * 30 - 1; k++)
-        ac.suspend(k / 30).then(() => {
-          tick();
-          ac.resume();
-        });
-      const buf = await ac.startRendering(),
-        pack = c => {
-          const u = new Uint8Array(buf.getChannelData(c).buffer);
-          let o = '';
-          for (let q = 0; q < u.length; q += 32768) o += String.fromCharCode(...u.subarray(q, q + 32768));
-          return btoa(o);
+        window.bank = s.bank;
+        s.attach(ac);
+        if (!j.life) s.life.update = () => {};
+        if (j.mute || j.sec === 0) for (const l of PLACES) s.loop(l, 0);
+        let i = 0,
+          most = 0,
+          notes = 0,
+          err = '';
+        const tick = () => {
+          try {
+            step(s, i / 30, i, env);
+            s.update(1 / 30);
+          } catch (e) {
+            err ||= e.stack;
+          }
+          most = Math.max(most, s.engine.count + s.engine.held);
+          notes = Math.max(notes, s.score.playing);
+          i++;
         };
-      return { l: pack(0), r: pack(1), most, notes, err };
-    }, j);
+        tick();
+        for (let k = 1; k < sec * 30 - 1; k++)
+          ac.suspend(k / 30).then(() => {
+            tick();
+            ac.resume();
+          });
+        const buf = await ac.startRendering(),
+          pack = c => {
+            const u = new Uint8Array(buf.getChannelData(c).buffer);
+            let o = '';
+            for (let q = 0; q < u.length; q += 32768) o += String.fromCharCode(...u.subarray(q, q + 32768));
+            return btoa(o);
+          };
+        return { l: pack(0), r: pack(1), most, notes, err };
+      },
+      { j, ...FIRST },
+    );
     if (r.err) console.log('СБОЙ', j.n, r.err.slice(0, 400));
     const ch = [r.l, r.r].map(x => {
       const u = Buffer.from(x, 'base64');

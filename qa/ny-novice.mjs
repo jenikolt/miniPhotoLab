@@ -67,6 +67,7 @@ try {
         pick: vis(q('#panel [data-pick]')),
         tape: vis(q('#panel .scale .win:has(.tape)')),
         rhythm: !!q('#panel .rhythm'),
+        bare: q('#panel [data-tool=wand]') && !q('#panel .tools button').classList.contains('on') ? vis(q('#panel .tools button')) : null,
         burn: !!q('#panel [data-tool=hole]'),
         base: !!q('#panel [data-tool=wand]'),
         hint: hint.hidden ? null : { k: hint.dataset.kind, x: m.e, y: m.f },
@@ -74,12 +75,13 @@ try {
       };
     });
   const tap = async q => (a.touch ? p.touchscreen.tap(q.x, q.y) : p.mouse.click(q.x, q.y));
-  const press = async (q, sec, sway = 0) => {
+  const press = async (q, sec, sway = 0, name = '') => {
     await p.mouse.move(q.x, q.y);
     await p.mouse.down();
     for (let i = 0; i < sec * 5; i++) {
       if (sway) await p.mouse.move(q.x + Math.sin(i / 1.2) * sway, q.y);
       await live(0.2);
+      if (name && i === 3) await shot(name);
     }
     await p.mouse.up();
   };
@@ -144,10 +146,17 @@ try {
       await press(o.hint ?? mid, 1.6, Math.min(80, w * 0.18));
       continue;
     }
+    if (o.bare && /уберите|уведите|отведите|довольно|хватит/i.test(o.line)) {
+      // просят убрать тень: дальше светим на весь лист
+      await tap(o.bare);
+      await live(0.3);
+      continue;
+    }
     if (o.base || (o.burn && o.hint && burnt++ < 2)) {
       const t = o.hint ?? mid;
       // рука выше пальца: подсказка показывает место на листе, палец чуть ниже
-      await press({ x: t.x, y: t.y + (a.touch ? 60 : 0) }, 1.4, 10);
+      await press({ x: t.x, y: t.y + (a.touch ? 60 : 0) }, 1.4, 10, stay ? '' : o.base ? 'свет' : 'добавка');
+      await live(0.2);
       continue;
     }
     if (o.hint && !o.next?.main) {

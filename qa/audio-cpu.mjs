@@ -1,14 +1,20 @@
 // Нагрузка звука в Chrome: загрузка и нарезка наборов, память, update и рендер тракта; обычный процессор и замедленный вчетверо.
-// node qa/audio-cpu.mjs
+// node qa/audio-cpu.mjs [--city=ny]
 import { chromium } from 'playwright-core';
 import { build } from 'esbuild';
 import path from 'node:path';
 import { ROOT } from '../tools/bundle.mjs';
 import { slot } from '../tools/page.mjs';
+const CITY = process.argv.find(a => a.startsWith('--city='))?.slice(7) ?? 'paris',
+  /** Обстановка города и самые тяжёлые его минуты. */
+  FIRST = {
+    paris: { env: { roof: 1, side: 1, ruby: 1, sun: 1, eye: 0, cloth: 0 }, who: 'perrin', big: 'finale' },
+    ny: { env: { amber: 1, white: 0, beam: 1, height: 0.35, hall: 1, show: 1, sign: 1, train: 1, eye: 1 }, who: 'sol', big: 'show' },
+  }[CITY];
 const js = (
   await build({
     stdin: {
-      contents: `import {Sound} from './audio/sound';import {Emitter} from './core/events';import {PerspectiveCamera} from 'three';Object.assign(window,{Sound,Emitter,PerspectiveCamera})`,
+      contents: `import {Sound} from './${CITY}/audio/sound';import {Emitter} from './core/events';import {PerspectiveCamera} from 'three';Object.assign(window,{Sound,Emitter,PerspectiveCamera})`,
       resolveDir: 'src',
     },
     bundle: true,
@@ -17,8 +23,8 @@ const js = (
     minify: true,
   })
 ).outputFiles[0].text;
-const only = (await build({ entryPoints: ['src/paris/audio/index.ts'], bundle: true, write: false, format: 'iife', minify: true })).outputFiles[0]
-  .text;
+const only = (await build({ entryPoints: [`src/${CITY}/audio/index.ts`], bundle: true, write: false, format: 'iife', minify: true }))
+  .outputFiles[0].text;
 console.log('код, КБ', (only.length / 1024).toFixed(0));
 const free = await slot();
 let b;
@@ -39,7 +45,7 @@ try {
     console.log(
       'замедление',
       slow,
-      await p.evaluate(async () => {
+      await p.evaluate(async FIRST => {
         const mk = () => {
           const cam = new PerspectiveCamera(26, 1.7, 0.5, 200);
           cam.position.set(0, 2, 12);
@@ -47,7 +53,7 @@ try {
           return new Sound({
             camera: cam,
             rig: { pose: 'dev' },
-            env: { roof: 1, side: 1, ruby: 1, sun: 1, eye: 0, cloth: 0 },
+            env: { ...FIRST.env },
             events: new Emitter(),
             quality: { mobile: false },
             assets: { url: p => p },
@@ -111,16 +117,24 @@ try {
               s.progress(1);
               s.loop('liquid', Math.abs(Math.cos(i / 10)));
             }),
-            finale: await run((s, i) => {
-              if (!i) s.music('finale');
-              if (i % 150 == 20) s.voice('perrin', 'Ха-ха!', 'laugh');
+            [FIRST.big]: await run((s, i) => {
+              if (!i) s.music(FIRST.big);
+              if (i % 150 == 20) s.voice(FIRST.who, 'Ха-ха!', 'laugh');
               if (i % 30 == 9) s.play('sparkle');
+            }),
+            // всё сразу: петли, приёмник, руки
+            storm: await run((s, i) => {
+              if (!i) {
+                s.music('work');
+                for (const l of s.loops.list) s.loop(l.n, 1);
+              }
+              if (i % 4 == 0) s.play(['paper', 'slosh', 'drip', 'steps'][(i / 4) % 4], { pos: { x: 0, y: 1, z: -1 } });
             }),
           },
           null,
           1,
         );
-      }),
+      }, FIRST),
     );
   }
 } finally {

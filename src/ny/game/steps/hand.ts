@@ -74,12 +74,13 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
     note = el('span', '', ''),
     ratio = () => sheetRatio(photo.crop);
   const shade = (): Shadow | null => (kind && kind !== 'strip' ? { kind, u, v, size } : null);
-  /** Доля основной выдержки в месте кадра. */
+  /** Доля основной выдержки в точке листа. */
+  const shareAt = (a: number, b: number) => (a < 0 || b < 0 || a >= 1 || b >= 1 ? 1 : photo.seconds[Math.floor(b * MAP.h) * MAP.w + Math.floor(a * MAP.w)] / job.sec);
+  /** То же в месте кадра. */
   const share = (m?: { x: number; y: number }) => {
     if (!m) return 1;
     const [a, b] = toSheet(photo.crop, photo.ratio, m.x, m.y);
-    if (a < 0 || b < 0 || a >= 1 || b >= 1) return 1;
-    return photo.seconds[Math.floor(b * MAP.h) * MAP.w + Math.floor(a * MAP.w)] / job.sec;
+    return shareAt(a, b);
   };
   /** Поставить тень над местом кадра, чуть в стороне: довести её должна рука игрока. */
   const over = (m?: { x: number; y: number }) => {
@@ -208,10 +209,11 @@ export async function hand(k: Kit, job: Job): Promise<Result> {
             now = photo.stats(at)!;
             paint();
           }
-          k.ui.line(k.rules.coach({ step: 'hand', phase, tool: kind, left, lit, now, strokes: strokes.length, held: Math.max(0, 1 - left / job.sec - share(at.dodge[0])), added: Math.max(0, share(at.burn[0]) - 1) }));
+          k.ui.line(k.rules.coach({ step: 'hand', phase, tool: kind, left, lit, now, strokes: strokes.length, held: Math.max(0, 1 - left / job.sec - share(at.dodge[0])), added: Math.max(0, share(at.burn[0]) - 1), under: phase === 'base' && kind ? Math.max(0, 1 - left / job.sec - shareAt(u, v)) : 0 }));
         }
         const goal = phase === 'burn' ? at.burn[0] : at.dodge[0];
-        k.ui.hint(any && (phase === 'base' || strokes.some(s => s.kind === 'burn')) ? null : { at: goal && kind ? k.onSheet('sheet', ...toSheet(photo.crop, photo.ratio, goal.x, goal.y)) : k.onSheet('sheet', 0.5, 0.55), kind: 'tap' });
+        // пока света нет, рука показывает нужное место; за краем листа показывать нечего
+        k.ui.hint(lit || (any && phase === 'burn' && strokes.some(s => s.kind === 'burn')) ? null : { at: goal && kind ? k.onSheet('sheet', ...toSheet(photo.crop, photo.ratio, goal.x, goal.y)) : k.onSheet('sheet', 0.5, 0.55), kind: 'tap' });
         if (phase === 'base' && left <= 0) burn();
       },
     });
